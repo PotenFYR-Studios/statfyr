@@ -37,7 +37,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Restore Gradle dependencies across build script changes
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build, test and checksum all distributions
         id: package
