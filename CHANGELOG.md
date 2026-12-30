@@ -2,7 +2,7 @@
 
 Install `Statfyr-1.0.0-bukkit.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API.
 
-Built from [890ac62](https://github.com/PotenFYR-Studios/statfyr/commit/890ac627733af6946e6dba8aff38a814d9bb6ecd).
+Built from [aa4831d](https://github.com/PotenFYR-Studios/statfyr/commit/aa4831d7f72f7b1389303e66205874da49a72c58).
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
 
