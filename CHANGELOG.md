@@ -1,8 +1,8 @@
 ## 1.0.0 — 2026-12-30
 
-Install `Statfyr-1.0.0-plugin.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API.
+Install `Statfyr-1.0.0-plugin.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API. Both JARs include the website and admin panel. Install Node.js 22.9+ on the server for automatic startup.
 
-Built from [c2c3bc5](https://github.com/PotenFYR-Studios/statfyr/commit/c2c3bc59d6aef2601d37947c0453a36804fe4a13).
+Built from [8474421](https://github.com/PotenFYR-Studios/statfyr/commit/847442101d0aa52ec8f3197d156f44c8bc45d55c).
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
 
@@ -30,6 +30,7 @@ Built from [c2c3bc5](https://github.com/PotenFYR-Studios/statfyr/commit/c2c3bc59
 
 ### Other Changes
 
+- Embed the website and admin panel in both JARs and manage their lifecycle with Statfyr ([8474421](https://github.com/PotenFYR-Studios/statfyr/commit/8474421))
 - Integrate customizable Statfyr website, authenticated admin and first-boot setup into plugin and mod builds ([c2c3bc5](https://github.com/PotenFYR-Studios/statfyr/commit/c2c3bc5))
 
 ---
