@@ -25,61 +25,65 @@ public final class VanillaStats {
                             .parse(reader)
                             .getAsJsonObject();
 
-            JsonObject statsNode =
-                    root.has("stats")
-                            ? root.getAsJsonObject("stats")
-                            : null;
+            read(root, rawStats);
+        }
+    }
 
-            if (statsNode != null) {
+    public static void read(JsonObject root, Map<String, Map<String, Long>> rawStats) {
+        JsonObject statsNode =
+                root.has("stats")
+                        ? root.getAsJsonObject("stats")
+                        : null;
+
+        if (statsNode != null) {
+
+            for (Map.Entry<String, JsonElement>
+                    categoryEntry
+                    : statsNode.entrySet()) {
+
+                String category =
+                        categoryEntry.getKey();
+
+                JsonObject categoryObject =
+                        categoryEntry.getValue()
+                                .getAsJsonObject();
+
+                Map<String, Long> statMap =
+                        new HashMap<>();
 
                 for (Map.Entry<String, JsonElement>
-                        categoryEntry
-                        : statsNode.entrySet()) {
+                        statEntry
+                        : categoryObject.entrySet()) {
 
-                    String category =
-                            categoryEntry.getKey();
+                    try {
 
-                    JsonObject categoryObject =
-                            categoryEntry.getValue()
-                                    .getAsJsonObject();
+                        String normalizedKey =
+                                statEntry.getKey();
 
-                    Map<String, Long> statMap =
-                            new HashMap<>();
+                        if (normalizedKey.equals(
+                                "minecraft:play_one_minute"
+                        ) || normalizedKey.equals(
+                                "minecraft:play_time"
+                        )) {
 
-                    for (Map.Entry<String, JsonElement>
-                            statEntry
-                            : categoryObject.entrySet()) {
-
-                        try {
-
-                            String normalizedKey =
-                                    statEntry.getKey();
-
-                            if (normalizedKey.equals(
-                                    "minecraft:play_one_minute"
-                            ) || normalizedKey.equals(
-                                    "minecraft:play_time"
-                            )) {
-
-                                normalizedKey =
-                                        StatKeys.PLAY_TIME;
-                            }
-
-                            statMap.put(
-                                    normalizedKey,
-                                    statEntry.getValue()
-                                            .getAsLong()
-                            );
-
-                        } catch (Exception ignored) {
+                            normalizedKey =
+                                    StatKeys.PLAY_TIME;
                         }
-                    }
 
-                    rawStats.put(
-                            category,
-                            statMap
-                    );
+                        statMap.put(
+                                normalizedKey,
+                                statEntry.getValue()
+                                        .getAsLong()
+                        );
+
+                    } catch (Exception ignored) {
+                    }
                 }
+
+                rawStats.put(
+                        category,
+                        statMap
+                );
             }
         }
     }

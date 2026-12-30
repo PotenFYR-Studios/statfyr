@@ -535,7 +535,7 @@ Read-only Vault economy analytics (returns `{ "enabled": false }` when Vault is 
 
 ## GET `/dashboard`
 
-Both builds serve the same page. On Fabric, Forge and NeoForge, the dashboard is on by default and reads `config/statfyr-dashboard.properties` on startup. Its modules use saved player statistics and all-time leaderboards. See the [mod setup](README.md#dedicated-server-mods-experimental).
+Both builds serve the same page. On Fabric, Forge and NeoForge, the dashboard is on by default and reads `config/statfyr-dashboard.properties` on startup. Its modules show live presence, session durations, online counters and all-time leaderboards. Mod session totals cover observed connections only. Offline counters come from Minecraft saves. See the [mod setup](README.md#dedicated-server-mods-experimental).
 
 On Bukkit, set `enabled: true` in `plugins/statfyr/dashboard.yml`. The YAML settings below apply to Bukkit.
 

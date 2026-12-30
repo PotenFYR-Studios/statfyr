@@ -41,7 +41,7 @@ class ModServerTest {
             String html = page(base + "/dashboard");
             assertTrue(html.contains("Hall of fame"));
             assertTrue(html.contains("\"auth_required\":true"));
-            assertTrue(html.contains("\"saved_stats\":true"));
+            assertTrue(html.contains("\"mod\":true"));
             assertFalse(html.contains("private-test-value"));
             assertFalse(html.contains("${STATFYR_CONFIG}"));
             api.stop();
@@ -165,6 +165,121 @@ class ModServerTest {
         } finally {
             api.stop();
         }
+    }
+
+    static class Profile {
+        final UUID uuid = new UUID(0, 1);
+        public UUID id() { return uuid; }
+        public String name() { return "Alex"; }
+        public UUID getId() { return uuid; }
+        public String getName() { return "Alex"; }
+    }
+
+    static class FabricConnection {
+        public Player field_14140 = new Player();
+    }
+
+    static class Player {
+        final Profile profile = new Profile();
+        int ticks = 240;
+        public Profile method_7334() { return profile; }
+        public Player method_14248() { return this; }
+        protected String method_14911() { return "{\"stats\":{\"minecraft:custom\":{\"minecraft:play_time\":" + ticks + "}}}"; }
+    }
+
+    static class ForgePlayer extends Player {
+        public Profile m_36316_() { return profile; }
+        public Player m_8951_() { return this; }
+        protected JsonObject m_12845_() { return JsonParser.parseString(method_14911()).getAsJsonObject(); }
+    }
+
+    static class NeoPlayer extends Player {
+        public Profile getGameProfile() { return profile; }
+        public Player getStats() { return this; }
+        protected JsonObject toJson() { return JsonParser.parseString(method_14911()).getAsJsonObject(); }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"fabric", "forge", "neoforge"})
+    void tracksUnsavedPlayersAndRestoresOnlyClosedSessions(String loader) throws Exception {
+        Files.createDirectory(root.resolve("config"));
+        Files.createDirectory(root.resolve("world"));
+        Files.write(root.resolve("config/statfyr.properties"), "port=0\nworld=world\n".getBytes(UTF_8));
+        Object event = loader.equals("fabric") ? new FabricConnection() : loader.equals("forge")
+                ? new Object() { final ForgePlayer player = new ForgePlayer(); public Player getPlayer() { return player; } }
+                : new Object() { final NeoPlayer player = new NeoPlayer(); public Player getEntity() { return player; } };
+        ModServer api = new ModServer(loader);
+        try {
+            String base = "http://127.0.0.1:" + api.start(root) + "/api";
+            assertEquals(0, get(base + "/server/summary").get("online").getAsInt());
+            api.playerEvent(event, true);
+            api.playerEvent(event, true);
+            assertEquals(1, get(base + "/players?online_only=true").get("total").getAsInt());
+            assertEquals(12, get(base + "/server/summary").get("total_playtime_seconds").getAsInt());
+            assertEquals("live", get(base + "/player/Alex/summary").get("source").getAsString());
+            assertEquals(1, get(base + "/player/Alex/sessions").get("sessions").getAsInt());
+            api.playerEvent(event, false);
+            assertEquals(0, get(base + "/players?online_only=true").get("total").getAsInt());
+            api.playerEvent(event, true);
+            assertEquals(2, get(base + "/leaderboard/sessions").getAsJsonArray("entries")
+                    .get(0).getAsJsonObject().get("value").getAsInt());
+            api.stop();
+            base = "http://127.0.0.1:" + api.start(root) + "/api";
+            JsonObject history = get(base + "/player/Alex/sessions");
+            assertFalse(history.get("online").getAsBoolean());
+            assertEquals(2, history.get("sessions").getAsInt());
+            assertEquals(0, history.get("current_session").getAsInt());
+        } finally {
+            api.stop();
+        }
+    }
+
+    @Test
+    void refreshesCountersOnServerExecutorAndDropsDisconnectedPlayers() throws Exception {
+        var tasks = new java.util.concurrent.LinkedBlockingQueue<Runnable>();
+        var connection = new FabricConnection();
+        var player = connection.field_14140;
+        var sessions = new ModSessions(root);
+        var live = new LiveStats();
+        try {
+            live.start((java.util.concurrent.Executor) tasks::add, sessions);
+            live.playerEvent(connection, true, sessions);
+            player.ticks = 400;
+            Runnable sample = tasks.poll(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertNotNull(sample);
+            sample.run();
+            assertEquals(400L, live.snapshots.get(player.profile.uuid).summary().get("playTimeTicks"));
+            live.playerEvent(connection, false, sessions);
+            assertTrue(live.snapshots.isEmpty());
+        } finally {
+            live.stop();
+        }
+    }
+
+    @Test
+    void measuresDurationsWithoutIncludingOfflineGaps() {
+        ModSessions sessions = new ModSessions(root);
+        UUID id = UUID.randomUUID();
+        sessions.update(id, "Alex", true, 1000);
+        sessions.update(id, "Alex", false, 6000);
+        sessions.update(id, "Alex", false, 8000);
+        sessions.update(id, "Alex", true, 16000);
+        assertEquals(3L, sessions.get(id).analytics(19000).get("current_session_seconds"));
+        sessions.update(id, "Alex", false, 19000);
+        sessions.save();
+        ModSessions restored = new ModSessions(root);
+        assertEquals(8L, restored.get(id).analytics(25000).get("total_session_seconds"));
+        assertEquals(5L, restored.get(id).analytics(25000).get("longest_session_seconds"));
+    }
+
+    @Test
+    void preservesDamagedSessionHistory() throws IOException {
+        Path file = root.resolve("statfyr-sessions.json");
+        Files.write(file, "{".getBytes(UTF_8));
+        ModSessions sessions = new ModSessions(root);
+        sessions.update(UUID.randomUUID(), "Alex", true, 1000);
+        sessions.save();
+        assertArrayEquals("{".getBytes(UTF_8), Files.readAllBytes(file));
     }
 
     private JsonObject get(String url) throws Exception {

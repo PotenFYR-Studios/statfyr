@@ -37,21 +37,24 @@ The mod targets Java 17 bytecode. Use the Java runtime required by your Minecraf
 
 Start the server once to create `config/statfyr.properties`. By default the API listens on `127.0.0.1:8080` and uses `level-name` from `server.properties`. Set `world` to the actual world directory if you use a custom launch path. Set `port` or a bearer `token` as needed, then restart. Use a TLS reverse proxy and set a token before allowing remote access.
 
-The mod reads saved vanilla statistics from `stats/` or `players/stats/`. Changes appear after Minecraft saves. Names come from `usercache.json`. Use UUIDs for players missing from that cache.
+The mod tracks joins and disconnects through loader events. It reads online players' counters on the server thread about every five seconds. Offline players and unsupported counters use saved vanilla statistics from `stats/` or `players/stats/`. Names come from player profiles and `usercache.json`.
+
+Session counts and durations start when tracking is installed. The mod checkpoints `<world>/statfyr-sessions.json` every 30 seconds and saves on shutdown. A crash can lose the last 30 seconds. After restart, players are offline until they reconnect.
 
 **Open [the built-in dashboard](http://127.0.0.1:8080/dashboard) on the server host.** Fabric, Forge and NeoForge serve the same page as Bukkit without a separate web adapter. The mod enables it by default. The dashboard uses the same port, HTTPS setting and API token as the mod. For remote hosting, proxy both `/dashboard` and `/api` on the same HTTPS origin.
 
-Edit `config/statfyr-dashboard.properties` and restart the server to change branding, theme, refresh interval, leaderboard metric or visible modules. Set `enabled=false` to disable the website. The overview and leaderboard share saved metrics for ten seconds. The dashboard shows saved players and all-time totals because save files do not provide live presence or session history.
+Edit `config/statfyr-dashboard.properties` and restart the server to change branding, theme, refresh interval, leaderboard metric or visible modules. Set `enabled=false` to disable the website. The dashboard shows online players, current and longest sessions, and all-time leaderboards. Offline metrics are cached for ten seconds.
 
 | GET path | Result |
 |---|---|
 | `/api`, `/api/health` | Loader and data source |
-| `/api/docs` | Saved-statistics endpoints and metrics |
-| `/api/server/summary` | Player count, playtime, kills, deaths, mining, crafting and jumps |
-| `/api/players` | Players with saved statistics |
+| `/api/docs` | Available endpoints and metrics |
+| `/api/server/summary` | Online count, sessions, playtime, kills, deaths, mining, crafting and jumps |
+| `/api/players` | Known players. Add `?online_only=true` for live presence |
 | `/api/player/{name-or-uuid}` | Summary and raw namespaced stats |
-| `/api/player/{name-or-uuid}/summary` | Summary, metrics and favorites |
-| `/api/leaderboard/{metric}?limit=10` | All-time saved metrics such as kills, playtime in seconds and blocks mined |
+| `/api/player/{name-or-uuid}/summary` | Summary, metrics, sessions and favorites |
+| `/api/player/{name-or-uuid}/sessions` | Session count, durations in seconds and first/last seen in epoch milliseconds |
+| `/api/leaderboard/{metric}?limit=10` | All-time metrics such as sessions, kills, playtime in seconds and blocks mined |
 
 Try `curl http://127.0.0.1:8080/api/health`. If configured, add `-H "Authorization: Bearer <token>"`.
 
@@ -64,7 +67,7 @@ HTTPS is off by default. Supply a JKS keystore with a private key and certificat
 
 Use `https://` on the same configured port. Bearer authentication is configured separately.
 
-The remaining sections describe the **Bukkit plugin**. Live tracking, session history, commands, network reporting and plugin integrations remain Bukkit-only.
+The remaining sections describe the **Bukkit plugin**. AFK tracking, period archives, commands, network reporting and plugin integrations remain Bukkit-only.
 
 ## ✨ Features
 

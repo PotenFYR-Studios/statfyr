@@ -8,6 +8,7 @@
   "entrypoints": { "server": ["in.potenfyr.statfyr.mod.FabricMod"] },
   "depends": {
     "fabricloader": ">=0.14.0",
+    "fabric-networking-api-v1": "*",
     "fabric-lifecycle-events-v1": "*",
     "minecraft": ">=1.18.2 <=26.4.1",
     "java": ">=17"

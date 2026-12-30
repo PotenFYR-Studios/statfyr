@@ -24,8 +24,11 @@ import java.util.logging.Logger;
 
 public final class ModServer {
     private static final Logger LOG = Logger.getLogger("Statfyr");
-    private static final Set<String> SAVED_METRICS =
-            Metrics.extract(new PlayerStats(new UUID(0, 0), "", Map.of())).keySet();
+    private static final Set<String> METRICS = new HashSet<>(
+            Metrics.extract(new PlayerStats(new UUID(0, 0), "", Map.of())).keySet());
+    static { METRICS.add(Metrics.SESSIONS); }
+    private ModSessions sessions;
+    private LiveStats live;
     private final String loader;
     private HttpServer server;
     private Path world;
@@ -38,10 +41,11 @@ public final class ModServer {
         this.loader = loader;
     }
 
-    public void start() {
+    public void start(Object event) {
         try {
             start(Path.of("."));
-        } catch (IOException | GeneralSecurityException | RuntimeException e) {
+            live.start(event, sessions);
+        } catch (IOException | GeneralSecurityException | ReflectiveOperationException | RuntimeException e) {
             LOG.log(Level.SEVERE, "Could not start Statfyr HTTP API", e);
             stop();
         }
@@ -82,6 +86,9 @@ public final class ModServer {
         } catch (IOException | IllegalArgumentException e) {
             LOG.log(Level.WARNING, "Dashboard unavailable. Check config/statfyr-dashboard.properties", e);
         }
+        sessions = new ModSessions(world);
+        live = new LiveStats();
+        scores = Map.of();
         refreshAt = 0;
         server.start();
         LOG.info("Statfyr listening on " + (server instanceof com.sun.net.httpserver.HttpsServer ? "https" : "http")
@@ -89,10 +96,19 @@ public final class ModServer {
         return server.getAddress().getPort();
     }
 
+    public void playerEvent(Object event, boolean join) {
+        if (live != null) live.playerEvent(event, join, sessions);
+    }
+
     public void stop() {
         if (server != null) {
             server.stop(0);
             server = null;
+        }
+        if (live != null) {
+            live.stop();
+            live = null;
+            sessions.save();
         }
     }
 
@@ -121,23 +137,25 @@ public final class ModServer {
             }
             if (path.equals("/api") || path.equals("/api/health")) {
                 ResponseUtil.sendOk(exchange, new JsonBuilder().add("status", "ok")
-                        .add("platform", loader).add("source", "saved_stats")
+                        .add("platform", loader).add("source", "live_and_saved")
                         .add("system", Map.of("platform", loader, "plugin_version",
                                 Objects.toString(ModServer.class.getPackage().getImplementationVersion(), "dev"))).build());
                 return;
             }
             if (path.equals("/api/docs")) {
-                ResponseUtil.sendOk(exchange, new JsonBuilder().add("source", "saved_stats")
+                ResponseUtil.sendOk(exchange, new JsonBuilder().add("source", "live_and_saved")
                         .add("endpoints", List.of("/api/health", "/api/server/summary", "/api/players",
                                 "/api/player/{name-or-uuid}", "/api/player/{name-or-uuid}/summary",
-                                "/api/leaderboard/{metric}")).add("metrics", SAVED_METRICS.stream().sorted().toList()).build());
+                                "/api/player/{name-or-uuid}/sessions", "/api/leaderboard/{metric}")).add("metrics", METRICS.stream().sorted().toList()).build());
                 return;
             }
             Path modern = world.resolve("players/stats");
             Path dir = Files.isDirectory(modern) ? modern : world.resolve("stats");
             if (path.equals("/api/server/summary")) {
                 var rows = scores(dir);
-                JsonBuilder json = new JsonBuilder().add("total_players", rows.size());
+                JsonBuilder json = new JsonBuilder().add("total_players", rows.size())
+                        .add("online", sessions.players.values().stream().filter(ModSessions.Session::online).count())
+                        .add("sessions_total", sessions.players.values().stream().mapToLong(ModSessions.Session::count).sum());
                 for (String metric : List.of(Metrics.PLAYTIME, Metrics.KILLS, Metrics.DEATHS,
                         Metrics.BLOCKS_MINED, Metrics.ITEMS_CRAFTED, Metrics.JUMPS)) {
                     long total = rows.values().stream().mapToLong(row -> row.get(metric)).sum();
@@ -148,10 +166,13 @@ public final class ModServer {
             }
             if (path.equals("/api/players")) {
                 var names = names();
-                var ids = ids(dir);
-                int limit = HttpQuery.parseInt(HttpQuery.parse(exchange.getRequestURI()), "limit", ids.size(), 1, 100);
+                var query = HttpQuery.parse(exchange.getRequestURI());
+                var ids = Boolean.parseBoolean(query.get("online_only"))
+                        ? sessions.players.keySet().stream().filter(id -> sessions.get(id).online()).sorted().toList()
+                        : ids(dir);
+                int limit = HttpQuery.parseInt(query, "limit", ids.size(), 1, 100);
                 var players = ids.stream().limit(limit).map(id -> Map.of("uuid", id.toString(),
-                        "name", names.getOrDefault(id, "unknown"))).toList();
+                        "name", names.getOrDefault(id, "unknown"), "online", sessions.get(id).online())).toList();
                 ResponseUtil.sendOk(exchange, new JsonBuilder().add("players", players).add("total", ids.size()).build());
                 return;
             }
@@ -160,16 +181,31 @@ public final class ModServer {
                 leaderboard(exchange, dir, Metrics.canonical(parts[3]));
                 return;
             }
-            if ((parts.length == 4 || (parts.length == 5 && parts[4].equals("summary"))) && parts[2].equals("player")) {
+            if ((parts.length == 4 || (parts.length == 5 && Set.of("summary", "sessions").contains(parts[4]))) && parts[2].equals("player")) {
                 var names = names();
                 UUID id = uuid(parts[3]);
                 if (id == null) {
                     id = names.entrySet().stream().filter(e -> e.getValue().equalsIgnoreCase(parts[3]))
                             .map(Map.Entry::getKey).findFirst().orElse(null);
                 }
-                if (id != null && Files.isRegularFile(dir.resolve(id + ".json"))) {
+                if (id != null && (sessions.players.containsKey(id) || Files.isRegularFile(dir.resolve(id + ".json")))) {
+                    var session = sessions.get(id);
+                    var analytics = session.analytics(System.currentTimeMillis());
+                    if (parts.length == 5 && parts[4].equals("sessions")) {
+                        ResponseUtil.sendOk(exchange, new JsonBuilder().add("uuid", id.toString())
+                                .add("player", names.getOrDefault(id, "unknown")).add("online", session.online())
+                                .add("sessions", session.count()).add("first_seen", session.first())
+                                .add("last_seen", analytics.get("last_seen"))
+                                .add("total_playtime", analytics.get("total_session_seconds"))
+                                .add("average_session", analytics.get("average_session_seconds"))
+                                .add("longest_session", analytics.get("longest_session_seconds"))
+                                .add("current_session", analytics.get("current_session_seconds")).build());
+                        return;
+                    }
                     PlayerStats stats = load(dir, id, names);
                     JsonBuilder json = new JsonBuilder().add("uuid", id.toString()).add("name", stats.getPlayerName())
+                            .add("online", session.online()).add("analytics", analytics)
+                            .add("source", live.snapshots.containsKey(id) ? "live" : "saved_stats")
                             .add("readTimestamp", stats.getReadTimestamp()).add("summary", stats.summary());
                     if (parts.length == 4) json.add("stats", stats.getRawStats());
                     else {
@@ -177,7 +213,9 @@ public final class ModServer {
                         favorite(favorites, "block", stats, StatKeys.CATEGORY_MINED);
                         favorite(favorites, "mob", stats, StatKeys.CATEGORY_KILLED);
                         favorite(favorites, "item", stats, StatKeys.CATEGORY_USED);
-                        json.add("favorites", favorites).add("metrics", Metrics.extract(stats));
+                        var metrics = Metrics.extract(stats);
+                        metrics.put(Metrics.SESSIONS, session.count());
+                        json.add("favorites", favorites).add("metrics", metrics);
                     }
                     ResponseUtil.sendOk(exchange, json.build());
                     return;
@@ -196,8 +234,8 @@ public final class ModServer {
 
     private void leaderboard(HttpExchange exchange, Path dir, String metric) throws IOException {
         var query = HttpQuery.parse(exchange.getRequestURI());
-        if (!"all_time".equals(query.getOrDefault("period", "all_time")) || !SAVED_METRICS.contains(metric)) {
-            ResponseUtil.sendBadRequest(exchange, "Expected a saved metric and all_time period");
+        if (!"all_time".equals(query.getOrDefault("period", "all_time")) || !METRICS.contains(metric)) {
+            ResponseUtil.sendBadRequest(exchange, "Expected a supported metric and all_time period");
             return;
         }
         int limit = HttpQuery.parseInt(query, "limit", 10, 1, 100);
@@ -206,7 +244,7 @@ public final class ModServer {
         var entries = scores.entrySet().stream().sorted(Comparator.comparingLong(
                         (Map.Entry<UUID, Map<String, Long>> e) -> e.getValue().get(metric)).reversed())
                 .limit(limit).map(e -> Map.of("uuid", e.getKey().toString(), "name", names.getOrDefault(e.getKey(), "unknown"),
-                        "value", e.getValue().get(metric))).toList();
+                        "online", sessions.get(e.getKey()).online(), "value", e.getValue().get(metric))).toList();
         ResponseUtil.sendOk(exchange, new JsonBuilder().add("stat", metric).add("period", "all_time")
                 .add("total", scores.size()).add("limit", limit).add("entries", entries).build());
     }
@@ -220,11 +258,24 @@ public final class ModServer {
 
     // The overview and leaderboard share a scan. Keep numeric metrics only, never raw player files.
     private Map<UUID, Map<String, Long>> scores(Path dir) throws IOException {
-        if (System.currentTimeMillis() < refreshAt) return scores;
+        if (System.currentTimeMillis() >= refreshAt) refreshSaved(dir);
+        for (var entry : sessions.players.entrySet()) {
+            UUID id = entry.getKey();
+            PlayerStats snapshot = live.snapshots.get(id);
+            if (snapshot != null) scores.put(id, Metrics.extract(snapshot));
+            scores.computeIfAbsent(id, key -> Metrics.extract(new PlayerStats(key, "", Map.of())))
+                    .put(Metrics.SESSIONS, entry.getValue().count());
+        }
+        return scores;
+    }
+
+    private void refreshSaved(Path dir) throws IOException {
         Map<UUID, Map<String, Long>> next = new LinkedHashMap<>();
         for (UUID id : ids(dir)) {
             try {
-                next.put(id, Metrics.extract(load(dir, id, Map.of())));
+                var metrics = Metrics.extract(load(dir, id, Map.of()));
+                metrics.put(Metrics.SESSIONS, sessions.get(id).count());
+                next.put(id, metrics);
             } catch (IOException | RuntimeException e) {
                 LOG.log(Level.WARNING, "Skipping unreadable saved statistics for " + id, e);
                 if (scores.containsKey(id)) next.put(id, scores.get(id));
@@ -232,12 +283,14 @@ public final class ModServer {
         }
         scores = next;
         refreshAt = System.currentTimeMillis() + 10_000;
-        return scores;
     }
 
-    private static PlayerStats load(Path dir, UUID id, Map<UUID, String> names) throws IOException {
+    private PlayerStats load(Path dir, UUID id, Map<UUID, String> names) throws IOException {
+        PlayerStats snapshot = live.snapshots.get(id);
+        if (snapshot != null) return snapshot;
         Map<String, Map<String, Long>> raw = new HashMap<>();
-        VanillaStats.read(dir.resolve(id + ".json").toFile(), raw);
+        Path file = dir.resolve(id + ".json");
+        if (Files.isRegularFile(file)) VanillaStats.read(file.toFile(), raw);
         return new PlayerStats(id, names.getOrDefault(id, "unknown"), raw);
     }
 
@@ -250,12 +303,14 @@ public final class ModServer {
         }
     }
 
-    private static List<UUID> ids(Path dir) throws IOException {
-        if (Files.notExists(dir)) return List.of();
+    private List<UUID> ids(Path dir) throws IOException {
+        Set<UUID> ids = new TreeSet<>(sessions.players.keySet());
+        if (Files.notExists(dir)) return List.copyOf(ids);
         try (var files = Files.list(dir)) {
-            return files.filter(Files::isRegularFile).map(p -> p.getFileName().toString())
+            files.filter(Files::isRegularFile).map(p -> p.getFileName().toString())
                     .filter(name -> name.endsWith(".json")).map(name -> uuid(name.substring(0, name.length() - 5)))
-                    .filter(Objects::nonNull).sorted().toList();
+                    .filter(Objects::nonNull).forEach(ids::add);
+            return List.copyOf(ids);
         }
     }
 
@@ -272,6 +327,7 @@ public final class ModServer {
                 LOG.log(Level.WARNING, "Could not read usercache.json, using UUIDs", e);
             }
         }
+        sessions.players.forEach((id, s) -> names.put(id, s.name()));
         return names;
     }
 }

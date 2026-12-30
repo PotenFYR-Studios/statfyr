@@ -40,7 +40,7 @@ The compiled plugin, universal mod and combined sources archive land in `build/l
 | `src/mods/{fabric,forge,neoforge}` | Loader entry points and metadata. Forge EventBus 7 has a separate compile classpath. |
 | `src/test` | Tests for both distributions |
 
-Keep mapped game classes out of the mod adapters. Add loader API versions in `gradle/mods.gradle`. The build compares the compiled adapter classes to the universal JAR and fails if a target produces different bytecode. On a dedicated server, verify startup, query `/api/health`, save a player's statistics, query the player by UUID, then stop and restart to check port cleanup.
+Keep mapped game classes out of the mod adapters. Add loader API versions in `gradle/mods.gradle`. The build compares the compiled adapter classes to the universal JAR and fails if a target produces different bytecode. On a dedicated server, verify startup, query `/api/health`, join before the first save, check `/api/players?online_only=true` and confirm `/api/player/{uuid}` reports `source=live` and changing stats. Reconnect and check `/api/player/{uuid}/sessions` increments once. Restart to verify offline status, retained totals and port cleanup.
 
 Useful tasks:
 

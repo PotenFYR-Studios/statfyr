@@ -40,8 +40,7 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html.saved .on-dot { display: none; }
-  html.saved .pcard .nm { overflow-wrap: anywhere; }
+  html.mod .pcard .nm { overflow-wrap: anywhere; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 400 15px/1.55 var(--sans);
@@ -332,15 +331,13 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   "use strict";
 
   var CFG = window.STATFYR_CONFIG || {};
-  var saved = CFG.saved_stats === true;
+  var mod = CFG.mod === true;
   document.documentElement.classList.toggle("light", CFG.theme === "light");
-  if (saved) {
-    document.documentElement.classList.add("saved");
-    document.getElementById("hero-sub").textContent = "All-time totals from the latest Minecraft saves.";
-    document.querySelector("#sec-live h3").textContent = "Saved players";
+  if (mod) {
+    document.documentElement.classList.add("mod");
+    document.getElementById("hero-sub").textContent = "Live players and all-time statistics.";
     document.getElementById("q").placeholder = "Player name or UUID";
     document.getElementById("period").hidden = true;
-    document.querySelector('#metric option[value="sessions"]').remove();
     document.querySelector('#metric option[value="kdr"]').remove();
   }
 
@@ -398,7 +395,6 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   function notError(d) { if (d && d.error) throw new Error(d.message || "failed"); return d; }
 
   function status(text, err) {
-    if (saved && text === "live") text = "saved stats";
     document.getElementById("live-text").textContent = text;
     document.getElementById("live").classList.toggle("err", !!err);
   }
@@ -407,13 +403,13 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
     document.getElementById("hero-line").innerHTML =
       esc(num(s.total_players)) + (s.total_players === 1 ? " player," : " players,") +
       "<br />" + esc(dur(s.total_playtime_seconds)) + " played.";
-    var cells = saved ? [
-      { k: "Players", v: num(s.total_players) },
+    var cells = mod ? [
+      { k: "Online now", v: num(s.online) },
+      { k: "Sessions", v: num(s.sessions_total) },
       { k: "Kills", v: num(s.kills) },
       { k: "Deaths", v: num(s.deaths) },
       { k: "Blocks mined", v: num(s.blocks_mined) },
-      { k: "Items crafted", v: num(s.items_crafted) },
-      { k: "Jumps", v: num(s.jumps) }
+      { k: "Items crafted", v: num(s.items_crafted) }
     ] : [
       { k: "Online now", v: num(s.online) },
       { k: "Unique today", v: num(s.unique_players_today) },
@@ -432,13 +428,13 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
 
   function fmtValue(e) {
     if (e.formatted !== undefined && e.formatted !== null) return e.formatted;
-    if (saved && currentMetric === "playtime") return dur(e.value);
-    if (saved && currentMetric === "distance_traveled") return (Number(e.value) / 100000).toFixed(2) + " km";
+    if (mod && currentMetric === "playtime") return dur(e.value);
+    if (mod && currentMetric === "distance_traveled") return (Number(e.value) / 100000).toFixed(2) + " km";
     return num(e.value);
   }
 
   function playerName(p) {
-    return saved && p.name === "unknown" ? p.uuid : p.name;
+    return mod && p.name === "unknown" ? p.uuid : p.name;
   }
 
   function renderPodium(entries) {
@@ -457,7 +453,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   function renderBoard(entries) {
     document.getElementById("board").innerHTML =
       entries.slice(0, 10).map(function (e, i) {
-        return '<tr class="top' + (i + 1) + '" data-name="' + esc(saved ? e.uuid : e.name) + '">' +
+        return '<tr class="top' + (i + 1) + '" data-name="' + esc(mod ? e.uuid : e.name) + '">' +
                '<td class="rk">#' + (i + 1) + "</td>" +
                '<td><span class="on-dot' + (e.online ? "" : " off") + '"></span>' + esc(playerName(e)) + "</td>" +
                '<td class="num">' + esc(fmtValue(e)) + "</td></tr>";
@@ -492,7 +488,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   }
 
   function findUuid(name) {
-    if (saved) return Promise.resolve(name);
+    if (mod) return Promise.resolve(name);
     return api("/api/players?limit=100").then(notError).then(function (data) {
       rememberNames(data.players);
       return nameCache[name.toLowerCase()] || null;
@@ -508,15 +504,18 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
            '<span class="d">' + esc(d) + (count ? ' <small>(' + num(count) + ")</small>" : "") + "</span></span></div>";
   }
 
-  function showProfile(name) {
+  var selectedPlayer = "";
+  function showProfile(name, refresh) {
     if (CFG.module_lookup === false) return;
+    selectedPlayer = name;
     var box = document.getElementById("profile");
     box.classList.add("show");
-    box.innerHTML = '<div class="profile-card"><div class="profile-sub">Looking up ' + esc(name) + "...</div></div>";
+    if (!refresh) box.innerHTML = '<div class="profile-card"><div class="profile-sub">Looking up ' + esc(name) + "...</div></div>";
     findUuid(name).then(function (uuid) {
       if (!uuid) throw new Error("player not found");
       return api("/api/player/" + encodeURIComponent(uuid) + "/summary").then(notError);
     }).then(function (p) {
+      if (name !== selectedPlayer) return;
       var a = p.analytics || {};
       var c = p.combat || {};
       var mv = p.movement || {};
@@ -528,14 +527,18 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
         '<div class="profile-card">' +
         '<div class="profile-head">' +
         '<span class="pname">' + esc(playerName(p)) + "</span>" +
-        (saved ? '<span class="badge">Saved stats</span></div>' :
         '<span class="badge' + (p.online ? " on" : "") + '">' + (p.online ? "online" : "offline") + "</span>" +
-        '<span class="badge">rank #' + esc(a.rank_playtime > 0 ? a.rank_playtime : "-") + " playtime</span>" +
+        (mod ? (p.online && p.source === "saved_stats" ? '<span class="badge">Saved stats</span>' : "") :
+        '<span class="badge">rank #' + esc(a.rank_playtime > 0 ? a.rank_playtime : "-") + " playtime</span>") +
         "</div>" +
         '<div class="profile-sub">First seen ' + esc(prettyDate(a.first_seen)) +
-        " &middot; last seen " + esc(prettyDate(a.last_seen)) + "</div>") +
+        " &middot; last seen " + esc(prettyDate(a.last_seen)) + "</div>" +
         '<div class="stat-grid">' +
-        (saved ?
+        (mod ?
+        stat("Sessions", num(a.sessions)) +
+        stat("Current session", dur(a.current_session_seconds)) +
+        stat("Longest session", dur(a.longest_session_seconds)) +
+        stat("Average session", dur(a.average_session_seconds)) +
         stat("Playtime", summary.playTimeFormatted || dur(m.playtime)) +
         stat("Kills", num(m.kills)) +
         stat("Deaths", num(m.deaths)) +
@@ -564,6 +567,8 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
         "</div></div>";
       status("live", false);
     }).catch(function (e) {
+      if (name !== selectedPlayer) return;
+      if (!refresh) selectedPlayer = "";
       box.innerHTML =
         '<div class="profile-card"><div class="profile-sub">Could not find "' +
         esc(name) + '" (' + esc(e.message) + ").</div></div>";
@@ -572,19 +577,19 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
 
   function loadLive() {
     if (CFG.module_live === false) return;
-    api("/api/players?limit=50" + (saved ? "" : "&online_only=true")).then(notError).then(function (data) {
+    api("/api/players?limit=50&online_only=true").then(notError).then(function (data) {
       rememberNames(data.players);
       var players = data.players || [];
-      document.getElementById("live-count").textContent = num(players.length) + (saved ? " of " + num(data.total) : " online");
+      document.getElementById("live-count").textContent = num(mod ? data.total : players.length) + " online";
       var grid = document.getElementById("live-grid");
       if (!players.length) {
-        grid.textContent = saved ? "No saved players yet." : "Nobody is online right now.";
+        grid.textContent = "Nobody is online right now.";
         return;
       }
       grid.innerHTML = players.map(function (p) {
-        return '<div class="pcard" data-name="' + esc(saved ? p.uuid : p.name) + '">' +
+        return '<div class="pcard" data-name="' + esc(mod ? p.uuid : p.name) + '">' +
                '<div class="top"><span class="on-dot"></span><span class="nm">' + esc(playerName(p)) +
-               '</span><span class="st">' + (saved ? "saved" : "online") + '</span></div>' +
+               '</span><span class="st">online</span></div>' +
                (CFG.module_lookup === false ? "" : '<div class="row"><span>view stats</span><b>click</b></div>') + '</div>';
       }).join("");
       status("live", false);
@@ -629,6 +634,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
     }).catch(function (e) { status("api: " + e.message, true); });
     loadBoard();
     loadLive();
+    if (mod && selectedPlayer) showProfile(selectedPlayer, true);
   }
 
   function connect() {

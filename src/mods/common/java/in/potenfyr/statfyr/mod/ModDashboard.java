@@ -29,7 +29,7 @@ final class ModDashboard {
         String accent = config.getProperty("accent", "#3ecf8e");
         int refresh = Integer.parseInt(config.getProperty("refresh-seconds", "30").trim());
         String settings = new JsonBuilder()
-                .add("saved_stats", true)
+                .add("mod", true)
                 .add("auth_required", auth)
                 .add("title", config.getProperty("title", "StatFYR"))
                 .add("subtitle", config.getProperty("subtitle", "Server Stats"))
