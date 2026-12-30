@@ -1,3 +1,31 @@
+## 1.0.0 — 2026-12-30
+
+Install `Statfyr-1.0.0-bukkit.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API.
+
+Built from [890ac62](https://github.com/PotenFYR-Studios/statfyr/commit/890ac627733af6946e6dba8aff38a814d9bb6ecd).
+
+[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
+
+### Features
+
+- build Statfyr 1.0.0 for Bukkit, Fabric, Forge and NeoForge ([a4d4be2](https://github.com/PotenFYR-Studios/statfyr/commit/a4d4be2))
+
+### Documentation
+
+- fix broken badges and wrong-repo references ([096fc9f](https://github.com/PotenFYR-Studios/statfyr/commit/096fc9f))
+- point README documentation links at the unified hub (docs.potenfyr.in/repo) ([6228e03](https://github.com/PotenFYR-Studios/statfyr/commit/6228e03))
+- retire per-repo docs site — consolidated into PotenFYR-Studios/docs ([35e9738](https://github.com/PotenFYR-Studios/statfyr/commit/35e9738))
+
+### Continuous Integration
+
+- publish verified builds on master and replace same-version release notes and assets ([890ac62](https://github.com/PotenFYR-Studios/statfyr/commit/890ac62))
+
+### Chores
+
+- split license into LICENSE (Apache-2.0) + COMMONS-CLAUSE ([039d229](https://github.com/PotenFYR-Studios/statfyr/commit/039d229))
+
+---
+
 ## 1.0.2-BETA — 2026-10-08
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.1-BETA...v1.0.2-BETA)
