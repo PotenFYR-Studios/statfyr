@@ -2,12 +2,13 @@
 
 Install `Statfyr-1.0.0-bukkit.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API.
 
-Built from [32ad136](https://github.com/PotenFYR-Studios/statfyr/commit/32ad136682a66f2e7112e9c8a681a3eaae69e873).
+Built from [da89fb1](https://github.com/PotenFYR-Studios/statfyr/commit/da89fb1e9cd76b9b1745dcc85c405d4e432386bf).
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
 
 ### Features
 
+- add public dashboard privacy controls, configurable mod binding and responsive player views ([da89fb1](https://github.com/PotenFYR-Studios/statfyr/commit/da89fb1))
 - track live counters, online players and persistent sessions on Fabric, Forge and NeoForge ([32ad136](https://github.com/PotenFYR-Studios/statfyr/commit/32ad136))
 - serve the built-in Statfyr dashboard on Fabric, Forge and NeoForge ([7e2f7c9](https://github.com/PotenFYR-Studios/statfyr/commit/7e2f7c9))
 - build Statfyr 1.0.0 for Bukkit, Fabric, Forge and NeoForge ([a4d4be2](https://github.com/PotenFYR-Studios/statfyr/commit/a4d4be2))
