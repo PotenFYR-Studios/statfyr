@@ -27,9 +27,11 @@ public final class Metrics {
     public static final String PLAYER_KILLS = "player_kills";
     public static final String MOB_KILLS = "mob_kills";
     public static final String KDR = "kdr";
+    public static final String PLAYER_KDR = "player_kdr";
     public static final String DAMAGE_DEALT = "damage_dealt";
     public static final String DAMAGE_TAKEN = "damage_taken";
     public static final String BLOCKS_MINED = "blocks_mined";
+    public static final String DIAMONDS_MINED = "diamonds_mined";
     public static final String BLOCKS_BROKEN = "blocks_broken";
     public static final String ITEMS_CRAFTED = "items_crafted";
     public static final String ITEMS_USED = "items_used";
@@ -43,6 +45,9 @@ public final class Metrics {
     public static final String DISTANCE_SWUM = "distance_swum";
     public static final String DISTANCE_FLOWN = "distance_flown";
     public static final String BALANCE = "balance";
+    public static final java.util.List<String> SUMMARY = java.util.Collections.unmodifiableList(
+            java.util.Arrays.asList(KILLS, PLAYER_KILLS, MOB_KILLS, DEATHS, BLOCKS_MINED, DIAMONDS_MINED,
+                    ITEMS_CRAFTED, CHESTS_OPENED, DISTANCE_TRAVELED, JUMPS));
 
     /**
      * Human readable aliases accepted by commands/API.
@@ -188,6 +193,7 @@ public final class Metrics {
                 ACTIVE_TIME,
                 SESSIONS,
                 BLOCKS_MINED,
+                DIAMONDS_MINED,
                 BLOCKS_BROKEN,
                 ITEMS_CRAFTED,
                 ITEMS_USED,
@@ -261,6 +267,7 @@ public final class Metrics {
         metrics.put(DAMAGE_TAKEN, stats.getDamageTaken());
         metrics.put(PLAYTIME, stats.getPlayTimeSeconds());
         metrics.put(BLOCKS_MINED, stats.getBlocksMined());
+        metrics.put(DIAMONDS_MINED, stats.getMined("minecraft:diamond_ore") + stats.getMined("minecraft:deepslate_diamond_ore"));
         metrics.put(BLOCKS_BROKEN, stats.getItemsBroken());
         metrics.put(ITEMS_CRAFTED, stats.getItemsCrafted());
         metrics.put(ITEMS_USED, stats.getItemsUsed());

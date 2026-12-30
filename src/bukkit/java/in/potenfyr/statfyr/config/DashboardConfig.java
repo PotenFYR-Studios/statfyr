@@ -26,6 +26,7 @@ public final class DashboardConfig {
     private File configFile;
 
     private volatile boolean enabled;
+    private volatile String websiteUrl;
 
     private volatile String title = "StatFYR";
 
@@ -96,6 +97,7 @@ public final class DashboardConfig {
 
         enabled =
                 yaml.getBoolean("enabled", false);
+        websiteUrl = yaml.getString("website-url", "");
 
         title =
                 sanitize(yaml.getString("title", defaults.getString("title", "StatFYR")));
@@ -219,6 +221,10 @@ public final class DashboardConfig {
                 .add("module_board", isModuleEnabled("board"))
                 .add("module_lookup", isModuleEnabled("lookup"))
                 .add("module_live", isModuleEnabled("live")).build();
+    }
+
+    public String getWebsiteUrl() {
+        return websiteUrl;
     }
 
     public boolean isEnabled() {

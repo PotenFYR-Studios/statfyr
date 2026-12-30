@@ -38,3 +38,7 @@ Statfyr exposes an HTTP API on your server. Keep these in mind when assessing a 
 - Fresh installs listen on loopback. Existing installations keep their configured address and CORS policy. Review both before upgrading. Require authentication and TLS before exposing player statistics to a network.
 - Rotate any API key previously embedded in the dashboard. Peer reporting requires a separate shared key.
 - Reports about the plugin's own code (auth bypass, injection into responses, rate-limit or whitelist bypass, path traversal, etc.) are exactly what we want.
+
+## Website admin and API credentials
+
+See the [website security and customization reference](website/README.md#security-and-privacy). The Node service publishes player information using a server-side API credential. Use a separate admin token and an exact HTTPS admin origin. Keep the API port private. Rotate either credential immediately if exposed and restart the affected services.

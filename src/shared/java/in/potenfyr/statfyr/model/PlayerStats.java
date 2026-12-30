@@ -279,7 +279,7 @@ public final class PlayerStats {
 
     public long getChestsOpened() {
 
-        return custom(StatKeys.OPEN_CHEST)
+        return Math.max(custom(StatKeys.OPEN_CHEST), custom("minecraft:chest_opened"))
                 + custom(StatKeys.OPEN_SHULKER_BOX);
     }
 

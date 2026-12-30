@@ -473,6 +473,7 @@ public final class StatfyrCommand
             case Metrics.AFK_TIME:
                 return TimeFormat.duration(entry.value);
 
+            case Metrics.PLAYER_KDR:
             case Metrics.KDR:
                 return String.format(
                         Locale.ROOT,

@@ -1,0 +1,503 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@font-face {
+  font-family: "Monocraft";
+  src: url("./assets/fonts/monocraft-18px-square.woff2") format("woff2");
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-tile: 22px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-glass: var(--glass);
+  --color-hair: var(--hair);
+  --color-crimson: var(--crimson);
+  --color-crimson-foreground: var(--primary-foreground);
+  --color-crimson-glow: var(--crimson-glow);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --font-mc: "Monocraft", ui-monospace, monospace;
+  --color-cyan: var(--cyan);
+  --color-ember: var(--ember);
+  --color-book-paper: var(--book-paper);
+  --color-book-ink: var(--book-ink);
+  --color-book-muted: var(--book-muted);
+}
+
+:root {
+  --radius: 0.75rem;
+  --ink: oklch(0.11 0 0);
+  --ink-soft: oklch(0.15 0 0);
+  --glass: oklch(0.18 0 0);
+  --hair: oklch(0.28 0 0);
+  --crimson: var(--brand-accent, oklch(0.64 0.23 25));
+  --crimson-glow: color-mix(in srgb, var(--crimson), white 16%);
+  --live: #00ff00;
+  --live-soft: oklch(0.8 0.2 145);
+  --cyan: oklch(0.96 0 0);
+  --ember: oklch(0.7 0.19 28);
+  --background: oklch(0.06 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: var(--glass);
+  --card-foreground: var(--foreground);
+  --popover: var(--ink-soft);
+  --popover-foreground: var(--foreground);
+  --primary: var(--crimson);
+  --primary-foreground: oklch(0.98 0.01 25);
+  --secondary: var(--hair);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--ink-soft);
+  --muted-foreground: oklch(0.68 0 0);
+  --accent: var(--cyan);
+  --accent-foreground: var(--ink);
+  --destructive: var(--ember);
+  --destructive-foreground: var(--foreground);
+  --border: var(--hair);
+  --input: var(--hair);
+  --ring: var(--crimson);
+  --book-paper: oklch(0.97 0.025 88);
+  --book-ink: oklch(0.23 0.015 45);
+  --book-muted: oklch(0.45 0.035 55);
+  --book-shadow: 0 24px 70px oklch(0 0 0 / .5);
+  --desk-shadow: oklch(0 0 0 / .75);
+  --desk-portal: oklch(0.62 0.27 305);
+  --desk-warm: oklch(0.75 0.17 65);
+  --desk-screen: oklch(0.8 0.07 230);
+  --nether-void: oklch(0 0 0);
+  --nether-frame-edge: oklch(0.32 0.025 300);
+  --nether-portal-shadow: 0 0 65px color-mix(in oklab, var(--desk-portal) 30%, transparent);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes glow { 0%,100% { opacity: .55; transform: translate(-50%,-50%) scale(1); } 50% { opacity: .95; transform: translate(-50%,-50%) scale(1.12); } }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+@utility rise { animation: rise .55s cubic-bezier(.32,.72,0,1) both; }
+@utility blink { animation: blink 1.8s ease-in-out infinite; }
+@utility tile {
+  border-radius: var(--radius-tile);
+  border: 1px solid color-mix(in oklab, var(--hair) 70%, transparent);
+  background: color-mix(in oklab, var(--glass) 50%, transparent);
+  backdrop-filter: blur(24px);
+}
+@utility eyebrow {
+  font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--color-muted-foreground);
+}
+@utility sky-glow {
+  background: radial-gradient(60% 100% at 50% 0%, oklch(1 0 0 / 0.09) 0%, transparent 70%);
+}
+@utility orb-glow {
+  background: radial-gradient(circle, oklch(1 0 0 / 0.07) 0%, transparent 68%);
+  animation: glow 8s ease-in-out infinite;
+}
+@utility red-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--crimson) 45%, transparent) 0%, transparent 65%);
+}
+@utility pixel-grid {
+  background-image: linear-gradient(color-mix(in oklab, var(--hair) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--hair) 35%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@utility bob { animation: bob 3.2s ease-in-out infinite; }
+
+/* Never show a horizontal page scrollbar; hide scrollbars on swipe rows */
+html, body { overflow-x: clip; }
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Leaderboard podium tiers */
+.podium-card { background: linear-gradient(180deg, oklch(0.12 0 0), oklch(0.08 0 0)); }
+.podium-1 { --tier: oklch(0.85 0.17 90); }
+.podium-2 { --tier: oklch(0.82 0 0); }
+.podium-3 { --tier: oklch(0.68 0.13 55); }
+.podium-card { border-color: color-mix(in oklab, var(--tier) 30%, transparent); }
+.podium-name { color: var(--tier); }
+.podium-base { color: var(--tier); background: linear-gradient(180deg, color-mix(in oklab, var(--tier) 45%, transparent), color-mix(in oklab, var(--tier) 6%, transparent)); text-shadow: 0 2px 12px color-mix(in oklab, var(--tier) 50%, transparent); }
+.podium-glow { box-shadow: 0 0 40px -10px color-mix(in oklab, var(--tier) 60%, transparent); }
+.podium-stage { --gold: oklch(0.85 0.17 90); background:
+  radial-gradient(ellipse 50% 60% at 50% 55%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 70%),
+  radial-gradient(1px 1px at 12% 30%, oklch(1 0 0 / .5), transparent),
+  radial-gradient(1px 1px at 22% 70%, oklch(1 0 0 / .35), transparent),
+  radial-gradient(1px 1px at 80% 25%, oklch(1 0 0 / .45), transparent),
+  radial-gradient(1px 1px at 88% 65%, oklch(1 0 0 / .3), transparent),
+  radial-gradient(1.5px 1.5px at 70% 85%, oklch(1 0 0 / .35), transparent),
+  radial-gradient(1px 1px at 33% 15%, oklch(1 0 0 / .3), transparent); }
+.podium-title { color: var(--gold); text-shadow: 0 0 24px color-mix(in oklab, var(--gold) 55%, transparent); }
+.podium-card { background: linear-gradient(180deg, color-mix(in oklab, var(--tier) 7%, oklch(0.1 0 0)), oklch(0.07 0 0) 60%); }
+
+/* Minecraft item icons: crisp pixel drop shadow (like in-game inventory), lift + glow on hover/active */
+.mc-icon { filter: drop-shadow(1.5px 1.5px 0 oklch(0 0 0 / 0.55)) drop-shadow(0 0 0 transparent); transition: transform .3s ease-in-out, filter .3s ease-in-out; }
+.group:hover .mc-icon-hover { transform: translateY(-1px) scale(1.08); filter: drop-shadow(1.5px 1.5px 0 oklch(0 0 0 / 0.55)) drop-shadow(0 0 6px color-mix(in oklab, var(--crimson-glow) 55%, transparent)); }
+.mc-icon-active { transform: scale(1.1); filter: drop-shadow(1.5px 1.5px 0 oklch(0 0 0 / 0.6)) drop-shadow(0 0 10px color-mix(in oklab, var(--crimson-glow) 60%, transparent)); }
+/* Inventory-slot style backing for category icons */
+.mc-slot { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 10px;
+  background: linear-gradient(180deg, oklch(0.16 0 0), oklch(0.11 0 0));
+  box-shadow: inset 2px 2px 0 oklch(0 0 0 / .45), inset -2px -2px 0 oklch(1 0 0 / .05); }
+.mc-slot-on { background: radial-gradient(circle at 50% 55%, color-mix(in oklab, var(--crimson) 28%, transparent), oklch(0.11 0 0) 70%);
+  box-shadow: inset 2px 2px 0 oklch(0 0 0 / .45), inset -2px -2px 0 oklch(1 0 0 / .06), 0 0 0 1px color-mix(in oklab, var(--crimson) 45%, transparent); }
+
+/* Soft motion for icon buttons (filters, logo, Discord): gentle lift + eased settle */
+.btn-soft { transition: transform .3s ease-in-out, border-color .3s ease-in-out, box-shadow .3s ease-in-out, background-color .3s ease-in-out, color .3s ease-in-out; }
+@media (hover: hover) {
+  .btn-soft:hover { transform: translateY(-2px); }
+  .btn-soft:active { transform: translateY(0) scale(.98); transition-duration: .12s; }
+}
+
+/* Podium v2 */
+.podium-card { background: linear-gradient(180deg, color-mix(in oklab, var(--tier) 14%, oklch(0.13 0 0)) 0%, oklch(0.09 0 0) 55%, oklch(0.07 0 0)); border-color: color-mix(in oklab, var(--tier) 35%, transparent); }
+.podium-shine { background: linear-gradient(120deg, transparent 30%, oklch(1 0 0 / .06) 45%, transparent 60%); }
+/* Gentle lift, without a moving glint. */
+.podium-card { transition: transform .55s ease-in-out, border-color .55s ease-in-out, box-shadow .55s ease-in-out; }
+@media (hover: hover) {
+  .group:hover .podium-card { transform: translateY(-4px); border-color: color-mix(in oklab, var(--tier) 55%, transparent);
+    box-shadow: 0 0 28px -10px color-mix(in oklab, var(--tier) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-card { transition: none; }
+  .group:hover .podium-card { transform: none; }
+  .btn-soft, .btn-soft:hover, .btn-soft:active { transform: none !important; transition: none; }
+}
+.podium-halo::before { content: ""; position: absolute; left: 50%; bottom: 18%; width: 75%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 9999px; opacity: .75; transition: opacity .35s;
+  background: radial-gradient(circle, color-mix(in oklab, var(--tier) 28%, transparent), transparent 65%); }
+.podium-halo::after { content: ""; position: absolute; left: 50%; bottom: 10px; width: 55%; height: 14px; transform: translateX(-50%); border-radius: 50%; background: oklch(0 0 0 / .5); filter: blur(6px); }
+.podium-base { background: linear-gradient(180deg, color-mix(in oklab, var(--tier) 16%, oklch(0.1 0 0)), oklch(0.08 0 0)); border-color: color-mix(in oklab, var(--tier) 30%, transparent); text-shadow: none; color: inherit; }
+.podium-chip { color: oklch(0.15 0 0); background: var(--tier); box-shadow: 0 0 14px -2px color-mix(in oklab, var(--tier) 70%, transparent); }
+@keyframes pose-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.pose-in { animation: pose-in .5s ease-out both; }
+@keyframes podium-float { 0%,100% { transform: translateY(-50%) rotate(0deg); } 50% { transform: translateY(calc(-50% - 12px)) rotate(var(--tilt, 2deg)); } }
+.podium-float-l { animation: podium-float 7s ease-in-out infinite; --tilt: -2deg; }
+.podium-float-r { animation: podium-float 7s ease-in-out -3.5s infinite; --tilt: 2deg; }
+@media (prefers-reduced-motion: reduce) { .podium-float-l, .podium-float-r { animation: none; transform: translateY(-50%); } }
+
+/* Soft drifting particles behind the podium */
+.podium-particle { background: oklch(1 0 0 / .35); box-shadow: 0 0 6px 1px oklch(1 0 0 / .25); opacity: 0; animation: podium-particle 12s ease-in-out infinite; }
+.podium-stage .podium-particle:nth-child(3n) { background: color-mix(in oklab, var(--gold) 60%, transparent); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--gold) 40%, transparent); }
+@keyframes podium-particle {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: .8; }
+  50% { transform: translate(calc(var(--drift, 16px) * .6), calc(var(--drift, 16px) * -1)); opacity: .5; }
+  85% { opacity: .7; }
+}
+@media (prefers-reduced-motion: reduce) { .podium-particle { animation: none; opacity: .25; } }
+
+/* Podium character click emotes: playful jump/tilt on the skin render. */
+@keyframes pose-cheer {
+  0% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-16px) rotate(-7deg); }
+  55% { transform: translateY(0) rotate(6deg); }
+  78% { transform: translateY(-8px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+@keyframes pose-tilt {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-11deg); }
+  70% { transform: rotate(9deg); }
+  100% { transform: rotate(0deg); }
+}
+.pose-cheer { animation: pose-cheer .7s ease-in-out; transform-origin: 50% 100%; }
+.pose-tilt { animation: pose-tilt .6s ease-in-out; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { .pose-cheer, .pose-tilt { animation: none; } }
+
+/* ---------- Motion ---------- */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.page-in { animation: page-in .35s cubic-bezier(.22,1,.36,1) both; }
+@keyframes drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-60px,40px) scale(1.12); } }
+@keyframes drift-b { 0%,100% { transform: translateX(-50%) scale(1); opacity: .8; } 50% { transform: translateX(-46%) scale(1.08); opacity: 1; } }
+@keyframes breathe { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+.drift-a { animation: drift-a 18s ease-in-out infinite; }
+.drift-b { animation: drift-b 14s ease-in-out infinite; }
+.breathe { animation: breathe 8s ease-in-out infinite; }
+.tile { transition: transform .35s cubic-bezier(.22,1,.36,1), border-color .35s, box-shadow .35s; box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 9%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--crimson) 6%, transparent); }
+.tile:hover { border-color: color-mix(in oklab, var(--crimson) 35%, var(--hair)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 14%, transparent), 0 0 24px -12px color-mix(in oklab, var(--crimson) 45%, transparent); }
+@media (hover: hover) { .tile-lift:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--foreground) 25%, transparent); } }
+@keyframes shimmer { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(220%) skewX(-18deg); } }
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 12%, transparent), transparent); transform: translateX(-120%) skewX(-18deg); pointer-events: none; }
+.shine:hover::after { animation: shimmer .9s ease; }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.creator-ring { background: conic-gradient(from 0deg, var(--crimson), transparent 40%, var(--foreground) 60%, transparent 80%, var(--crimson)); animation: ring-spin 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .page-in,.drift-a,.drift-b,.breathe,.creator-ring { animation: none !important; } }
+
+/* Authentic book texture with a readable, naturally expanding paper area. */
+.minecraft-book { position: relative; isolation: isolate; width: 100%; max-width: 460px; margin-inline: auto; color: var(--book-ink); filter: drop-shadow(var(--book-shadow)); }
+.minecraft-book-art { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: -1; }
+.minecraft-book-inner { min-height: 570px; padding: 38px 48px 34px; display: flex; flex-direction: column; }
+.book-page-copy { flex: 1; padding-block: 24px; overflow-wrap: anywhere; }
+.book-entry + .book-entry { margin-top: 26px; }
+.book-entry h2 { font-family: var(--font-mc); font-size: 23px; font-weight: 700; line-height: 1.2; }
+.book-entry p, .book-entry li { font-size: 15px; line-height: 1.7; }
+.book-entry p { margin-top: 9px; }
+.book-entry ol { margin-top: 14px; padding-left: 20px; list-style: decimal; }
+.book-entry li + li { margin-top: 8px; }
+.book-arrow { width: 42px; height: 34px; padding: 6px; background: transparent; border-radius: 0; }
+.book-arrow:hover { background: transparent; transform: translateX(2px); }
+.book-arrow-previous:hover { transform: translateX(-2px); }
+.book-arrow img { width: 30px; height: 18px; object-fit: fill; image-rendering: pixelated; filter: drop-shadow(0 1px 0 var(--book-muted)) drop-shadow(1px 0 0 var(--book-muted)); }
+@keyframes book-page-in { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: translateX(0); } }
+.book-page-copy { animation: book-page-in .3s ease-in-out; }
+.book-stage { position: relative; max-width: 560px; margin-inline: auto; padding: 24px 0 0; }
+.book-stage::before { content: ""; position: absolute; inset: -40px -10% 30px; background: radial-gradient(50% 45% at 30% 30%, color-mix(in oklab, var(--ember) 22%, transparent), transparent 70%); filter: blur(10px); pointer-events: none; z-index: -1; animation: torch 4s ease-in-out infinite; }
+@keyframes torch { 0%,100% { opacity: .8 } 45% { opacity: 1 } 60% { opacity: .7 } }
+.book-lectern { height: 26px; margin: -6px 6% 0; border-radius: 4px; background: linear-gradient(180deg, oklch(0.33 0.05 55), oklch(0.2 0.03 50)); box-shadow: 0 18px 30px -10px oklch(0 0 0 / .8), inset 0 1px 0 oklch(1 0 0 / .12); }
+.book-lectern::after { content: ""; display: block; width: 26%; height: 60px; margin: 26px auto 0; background: linear-gradient(180deg, oklch(0.22 0.03 50), transparent); }
+.minecraft-book-inner { position: relative; }
+.minecraft-book-inner::before { content: ""; position: absolute; inset: 14px auto 14px 14px; width: 34px; background: linear-gradient(90deg, oklch(0.3 0.04 60 / .28), transparent); pointer-events: none; }
+@keyframes book-curl { from { opacity: 0; transform: perspective(900px) rotateY(-14deg); transform-origin: left center; filter: brightness(.85); } to { opacity: 1; transform: none; filter: none; } }
+.book-page-copy { animation: book-curl .45s cubic-bezier(.22,.8,.3,1); }
+.book-tabs { position: absolute; right: -30px; top: 70px; display: flex; flex-direction: column; gap: 8px; z-index: -2; }
+.book-tab { width: 40px; padding: 8px 4px 8px 14px; font-family: var(--font-mc); font-size: 11px; color: var(--crimson-foreground); background: var(--crimson); border-radius: 0 4px 4px 0; transition: transform .2s ease; writing-mode: vertical-rl; text-align: center; }
+.book-tab:hover, .book-tab[aria-current="true"] { transform: translateX(6px); }
+.book-tab:nth-child(2) { background: var(--ember); } .book-tab:nth-child(3) { background: oklch(0.55 0.12 220); } .book-tab:nth-child(4) { background: oklch(0.5 0.12 150); }
+@media (prefers-reduced-motion: reduce) { .book-stage::before { animation: none; } }
+.news-card { position: relative; isolation: isolate; min-width: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--hair) 70%, transparent); background: color-mix(in oklab, var(--ink) 70%, transparent); transition: border-color .4s ease-in-out; }
+.news-card:hover, .news-card:focus-within { border-color: color-mix(in oklab, var(--crimson) 45%, var(--hair)); }
+.news-card-copy { position: relative; z-index: 1; min-height: 174px; flex: 1; }
+.news-card-link { position: relative; z-index: 1; border-top: 1px solid color-mix(in oklab, var(--hair) 35%, transparent); }
+.news-card-scene-space { height: 112px; flex: 0 0 112px; }
+.news-desk { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.news-desk-landscape { position: absolute; bottom: 34px; left: 0; width: 100%; height: 180px; object-fit: cover; object-position: center 60%; opacity: .65; mask-image: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--foreground) 4%, transparent) 12%, color-mix(in oklab, var(--foreground) 18%, transparent) 28%, color-mix(in oklab, var(--foreground) 44%, transparent) 46%, color-mix(in oklab, var(--foreground) 78%, transparent) 66%, var(--foreground) 85%, color-mix(in oklab, var(--foreground) 85%, transparent) 100%); pointer-events: none; user-select: none; }
+.desk-object, .desk-particles { z-index: 2; }
+.desk-object { --object-x: 0px; --object-y: 0px; --drag-tilt: 0deg; position: absolute; left: 0; top: 0; width: var(--object-size); height: var(--object-size); min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: grab; touch-action: none; user-select: none; pointer-events: auto; transform: translate(var(--object-x), var(--object-y)); transition: none; }
+.desk-object::before { content: ""; position: absolute; bottom: 4px; left: 10%; width: 80%; height: 13px; border-radius: 50%; background: var(--desk-shadow); filter: blur(5px); opacity: .65; transition: opacity .4s, transform .4s; pointer-events: none; }
+.desk-object img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform: rotate(calc(var(--object-angle) + var(--drag-tilt))); filter: drop-shadow(0 5px 4px var(--desk-shadow)); transition: transform .5s cubic-bezier(.22,1.35,.4,1), filter .4s ease-in-out; }
+.desk-object:hover { background: transparent; }
+.desk-object:focus-visible { outline: 1px dashed var(--crimson-glow); outline-offset: 3px; box-shadow: none; }
+.desk-object:hover img { transform: rotate(var(--object-angle)) translateY(-3px) scale(1.035); }
+.desk-object[data-dragging="true"] { cursor: grabbing; z-index: 20; }
+.desk-object[data-dragging="true"] img { transform: rotate(calc(var(--object-angle) + var(--drag-tilt))) scale(1.08); filter: drop-shadow(0 12px 7px var(--desk-shadow)); transition: transform .12s ease-out; }
+.desk-object[data-dragging="true"]::before { opacity: .3; transform: scale(.8); }
+.desk-object-portal { --item-light: var(--desk-portal); }
+.desk-object-warm { --item-light: var(--desk-warm); }
+.desk-object-screen { --item-light: var(--desk-screen); }
+.desk-object-portal img, .desk-object-warm img, .desk-object-screen img { filter: drop-shadow(0 5px 4px var(--desk-shadow)) drop-shadow(0 0 9px color-mix(in oklab, var(--item-light) 20%, transparent)); }
+.desk-object-portal img { animation: portal-light 5s ease-in-out infinite; }
+.desk-particles { position: absolute; inset: 0; pointer-events: none; color: var(--desk-warm); }
+.news-desk-nether .desk-particles { color: var(--desk-portal); }
+.desk-particles i { position: absolute; width: 2px; height: 2px; background: currentColor; opacity: .18; animation: desk-mote 7s ease-in-out infinite; }
+.desk-particles i:nth-child(1) { left: 15%; top: 36%; }
+.desk-particles i:nth-child(2) { left: 74%; top: 19%; animation-delay: -3s; }
+.desk-particles i:nth-child(3) { left: 44%; top: 76%; animation-delay: -5s; }
+.desk-particles i:nth-child(4) { left: 87%; top: 68%; animation-delay: -1s; }
+@keyframes portal-light { 0%,100% { filter: drop-shadow(0 5px 4px var(--desk-shadow)) drop-shadow(0 0 7px color-mix(in oklab, var(--desk-portal) 20%, transparent)); } 50% { filter: drop-shadow(0 5px 4px var(--desk-shadow)) drop-shadow(0 0 12px color-mix(in oklab, var(--desk-portal) 35%, transparent)); } }
+@keyframes desk-mote { 0%,100% { opacity: .1; transform: translateY(0); } 50% { opacity: .4; transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .desk-object img, .desk-particles i { animation: none; transition: none; } .desk-object:hover img, .desk-object[data-dragging="true"] img { transform: rotate(var(--object-angle)); } }
+@media (max-width: 480px) {
+  .minecraft-book-inner { min-height: 520px; padding: 28px 30px; }
+  .book-page-copy { padding-block: 22px; }
+  .book-entry h2 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-page-copy { animation: none; }
+  .book-arrow:hover, .book-arrow-previous:hover { transform: none; }
+}
+
+/* The Nether announcement: real game textures with an accessible ignition ritual. */
+.nether-article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 64px; margin-top: 36px; align-items: start; }
+.nether-countdown-row { display: flex; gap: 20px; align-items: center; padding-block: 18px; border-block: 1px solid var(--hair); }
+.nether-flint { position: relative; z-index: 5; flex: 0 0 68px; width: 68px; height: 80px; padding: 10px; background: transparent; border-radius: 0; touch-action: none; cursor: grab; transform: translate(var(--flint-x), var(--flint-y)); transition: filter .3s; }
+.nether-flint img { width: 48px; height: 48px; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 6px 3px var(--desk-shadow)); }
+.nether-flint:hover, .nether-flint[aria-pressed="true"] { background: transparent; filter: drop-shadow(0 0 8px var(--desk-warm)); }
+.nether-flint[data-dragging="true"] { z-index: 30; cursor: grabbing; }
+.nether-flint:disabled { opacity: .25; }
+.nether-portal-stage { display: flex; flex-direction: column; align-items: center; padding-top: 26px; }
+.nether-portal { position: relative; width: 240px; height: 300px; padding: 0; border: 0; border-radius: 0; background: transparent; isolation: isolate; transform: perspective(1000px) rotateY(-12deg); transition: filter .8s, transform .6s ease-in-out; }
+.nether-portal:hover { background: transparent; }
+.nether-portal[data-lit="true"] { filter: drop-shadow(0 0 25px color-mix(in oklab, var(--desk-portal) 45%, transparent)); }
+.nether-portal[data-lit="true"]:hover { transform: perspective(1000px) rotateY(-6deg) scale(1.025); }
+.nether-portal[data-armed="true"] { outline: 1px dashed var(--desk-warm); outline-offset: 10px; }
+.nether-portal-frame { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); pointer-events: none; filter: drop-shadow(10px 12px 0 var(--nether-void)); }
+.nether-frame-block { background-size: 100% 100%; image-rendering: pixelated; box-shadow: inset 1px 1px 0 var(--nether-frame-edge), inset -2px -2px 0 var(--nether-void); }
+.nether-portal-opening { position: absolute; inset: 20% 25%; overflow: hidden; pointer-events: none; }
+.nether-portal-surface { position: absolute; inset: 0; background-size: 100% 3200%; image-rendering: pixelated; animation: nether-texture 2.4s steps(32) infinite, nether-ignite 1s ease-out both; box-shadow: var(--nether-portal-shadow); }
+.nether-portal-caption { margin-top: 32px; color: var(--muted-foreground); text-align: center; }
+.nether-portal[data-lit="true"] + .nether-portal-caption { color: var(--foreground); }
+.nether-blaze-stage { display: flex; align-items: center; gap: 36px; margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--hair); }
+.nether-blaze { width: 138px; height: 240px; object-fit: contain; filter: drop-shadow(0 0 18px color-mix(in oklab, var(--desk-warm) 18%, transparent)); animation: nether-hover 6s ease-in-out infinite; }
+.nether-cinematic-backdrop { position: fixed; inset: 0; z-index: 100; background: var(--nether-void); animation: nether-blackout 1.2s ease-in-out both; }
+.nether-cinematic { position: fixed; inset: 0; z-index: 101; display: flex; align-items: center; justify-content: center; padding: 64px 24px; color: var(--foreground); overflow-y: auto; }
+.nether-cinematic-copy { width: 100%; max-width: 760px; text-align: center; animation: nether-reveal 1.2s ease-out .8s both; }
+.nether-cinematic-close { position: absolute; top: 24px; right: 24px; color: var(--foreground); animation: nether-reveal .8s ease-out 1.2s both; }
+@keyframes nether-texture { from { background-position-y: 0%; } to { background-position-y: 103.2258%; } }
+@keyframes nether-ignite { from { opacity: 0; filter: brightness(3); } to { opacity: 1; filter: brightness(1); } }
+@keyframes nether-hover { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes nether-blackout { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nether-reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) {
+  .nether-article-layout { gap: 32px; grid-template-columns: minmax(0, 1fr) 220px; }
+  .nether-portal { width: 192px; height: 240px; }
+  .nether-countdown-row { gap: 8px; }
+  .nether-flint { flex-basis: 52px; width: 52px; padding: 4px; }
+}
+@media (max-width: 640px) {
+  .nether-article-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .nether-article-copy { display: contents; }
+  .nether-countdown-row { grid-row: 1; }
+  .nether-countdown-row [role="timer"] > div { padding-inline: 3px; }
+  .nether-countdown-row [role="timer"] > div > div:last-child { font-size: 9px; letter-spacing: 0; }
+  .nether-portal-stage { grid-row: 2; padding-top: 8px; }
+  .nether-article-body { grid-row: 3; margin-top: 8px; }
+  .nether-portal { width: 176px; height: 220px; }
+  .nether-portal-caption { margin-top: 24px; }
+  .nether-blaze-stage { gap: 20px; margin-top: 40px; }
+  .nether-blaze { width: 90px; height: 172px; flex-shrink: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nether-blaze, .nether-portal-surface, .nether-cinematic-backdrop, .nether-cinematic-copy, .nether-cinematic-close { animation: none; }
+  .nether-portal { transition: none; transform: none; }
+  .nether-portal[data-lit="true"]:hover { transform: none; }
+}
+
+
+/* Minecraft chat easter egg */
+.mc-chat { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 80; max-width: 720px; font-family: var(--font-mc); animation: mc-chat-in .22s ease-out; }
+.mc-chat-log { max-height: 40vh; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; margin-bottom: 4px; padding: 6px 10px; background: color-mix(in oklab, var(--background) 70%, transparent); backdrop-filter: blur(6px); font-size: 15px; line-height: 1.45; }
+.mc-chat-log::-webkit-scrollbar { display: none; }
+.mc-chat-log p { text-shadow: 2px 2px 0 rgb(0 0 0 / .6); white-space: pre-wrap; }
+.mc-chat-hint { color: oklch(0.95 0.17 105); }
+.mc-chat-ok { color: var(--live); }
+.mc-chat-err { color: var(--crimson); }
+.mc-chat-info { color: var(--foreground); }
+.mc-chat-input { width: 100%; padding: 8px 10px; background: color-mix(in oklab, var(--background) 80%, transparent); color: var(--foreground); font-size: 16px; outline: none; border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); caret-color: var(--foreground); }
+.mc-chat-suggest { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; padding: 5px 10px; background: color-mix(in oklab, var(--background) 70%, transparent); backdrop-filter: blur(6px); font-size: 13px; }
+.mc-chat-suggest button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--muted-foreground); text-shadow: 2px 2px 0 rgb(0 0 0 / .6); }
+.mc-chat-suggest button:hover, .mc-chat-suggest button:focus-visible { color: var(--foreground); outline: none; }
+.mc-chat-suggest .mc-chat-suggest-desc { color: oklch(0.95 0.17 105 / .7); }
+.mc-death { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgb(40 0 0 / .9); animation: mc-death-in .35s ease-out both; font-family: var(--font-mc); }
+.mc-death-panel { text-align: center; animation: mc-death-panel-in .45s ease-out both; }
+.mc-death-title { font-size: clamp(34px, 6vw, 56px); color: var(--foreground); text-shadow: 3px 3px 0 rgb(0 0 0 / .8); }
+.mc-death-score { margin-top: 10px; font-size: 16px; color: oklch(0.95 0.17 105); text-shadow: 2px 2px 0 rgb(0 0 0 / .7); }
+.mc-death-btns { margin-top: 34px; display: grid; gap: 12px; justify-items: center; }
+.mc-death-btn { width: min(320px, 78vw); padding: 10px 16px; font: inherit; font-size: 17px; cursor: pointer; color: var(--foreground); background: color-mix(in oklab, var(--foreground) 14%, transparent); border: 2px solid rgb(0 0 0 / .9); box-shadow: inset 0 2px 0 rgb(255 255 255 / .18), inset 0 -2px 0 rgb(0 0 0 / .35); text-shadow: 2px 2px 0 rgb(0 0 0 / .6); }
+.mc-death-btn:hover, .mc-death-btn:focus-visible { background: color-mix(in oklab, var(--foreground) 24%, transparent); outline: none; }
+.mc-death-joke { margin-top: 22px; font-size: 20px; color: var(--crimson); text-shadow: 2px 2px 0 rgb(0 0 0 / .8); }
+@keyframes mc-death-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mc-death-panel-in { 0% { opacity: 0; transform: scale(1.6); } 100% { opacity: 1; transform: none; } }
+@keyframes mc-chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mc-chat { animation: none; } .mc-death, .mc-death-panel { animation-duration: .01s; } }
+
+/* Vanilla item lore tooltip ("hover an item" box): near-black fill, dark purple
+   border with the faint #5000ff inner hairline, pixel text with drop shadows. */
+.mc-lore {
+  background: rgb(16 0 16 / .94);
+  border: 2px solid #2d0a63;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgb(80 0 255 / .32);
+}
+.mc-lore-line { text-shadow: 2px 2px 0 #2a2a2a; }
+.mc-lore-id { text-shadow: 2px 2px 0 #151515; }
+.mc-rarity-common { color: #ffffff; text-shadow: 2px 2px 0 #3f3f3f; }
+.mc-rarity-uncommon { color: #ffff55; text-shadow: 2px 2px 0 #3f3f15; }
+.mc-rarity-rare { color: #55ffff; text-shadow: 2px 2px 0 #153f3f; }
+.mc-rarity-epic { color: #ff55ff; text-shadow: 2px 2px 0 #3f153f; }
+
+/* Podium rank medals on profile pills */
+.rank-gold { border-color: #f5c542; color: #ffe08a; box-shadow: 0 0 12px rgb(245 197 66 / 0.45); }
+.rank-silver { border-color: #cfd6df; color: #eef2f6; box-shadow: 0 0 10px rgb(207 214 223 / 0.35); }
+.rank-bronze { border-color: #c9824a; color: #f0b98a; box-shadow: 0 0 10px rgb(201 130 74 / 0.35); }
+
+/* ---------- World FX ---------- */
+:root { --biome-a: oklch(0.55 0.2 30 / .10); --biome-p: oklch(0.72 0.19 45); }
+html[data-biome="overworld"] { --biome-a: oklch(0.6 0.14 145 / .09); --biome-p: oklch(0.8 0.17 140); }
+html[data-biome="end"] { --biome-a: oklch(0.55 0.15 310 / .11); --biome-p: oklch(0.82 0.12 310); }
+html[data-biome="overworld"] { --crimson: oklch(0.66 0.19 145); --crimson-glow: oklch(0.76 0.18 145); }
+html[data-biome="end"] { --crimson: oklch(0.63 0.22 305); --crimson-glow: oklch(0.74 0.18 305); }
+html[data-biome="deep"] { --crimson: oklch(0.68 0.14 205); --crimson-glow: oklch(0.78 0.13 200); }
+html[data-biome="none"] .biome-fx, html[data-biome="none"] .sky-fx { display: none; }
+.route-progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; z-index: 70; background: var(--crimson); box-shadow: 0 0 8px var(--crimson-glow); opacity: 0; transition: width .2s, opacity .3s; }
+.route-progress.is-on { width: 80%; opacity: 1; transition: width 2.5s cubic-bezier(.1,.6,.2,1), opacity .1s; }
+html[data-biome="deep"] { --biome-a: oklch(0.45 0.09 210 / .14); --biome-p: oklch(0.78 0.13 200); }
+.biome-tint { background: radial-gradient(80% 60% at 50% 110%, var(--biome-a), transparent 70%); transition: background 1s ease; }
+.biome-p { bottom: -10px; background: var(--biome-p); opacity: 0; border-radius: 1px; box-shadow: 0 0 6px var(--biome-p); animation: biome-rise linear infinite; }
+html[data-biome="deep"] .biome-p, html[data-biome="end"] .biome-p { border-radius: 50%; }
+@keyframes biome-rise { 0% { transform: translate(0,0); opacity: 0 } 15% { opacity: .55 } 85% { opacity: .35 } 100% { transform: translate(30px,-105vh); opacity: 0 } }
+.sky-sun, .sky-moon { position: absolute; width: 34px; height: 34px; transform: translate(-50%,-50%); transition: left 60s linear, top 60s linear; }
+.sky-sun { background: oklch(0.92 0.15 95); box-shadow: 0 0 40px 12px oklch(0.85 0.17 80 / .35); opacity: .55; }
+.sky-moon { background: oklch(0.92 0.01 250); box-shadow: inset -8px -6px 0 oklch(0.78 0.01 250), 0 0 30px 6px oklch(0.9 0.02 250 / .2); opacity: .45; }
+.sky-dusk { background: linear-gradient(to bottom, oklch(0.6 0.16 40 / .12), transparent); }
+.sky-star { width: 2px; height: 2px; background: oklch(0.95 0 0); animation: twinkle 3.5s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .15 } 50% { opacity: .8 } }
+.signal { height: 18px; } .signal i { width: 3px; border-radius: 1px; background: var(--hair); display: block; }
+.signal-ok i.on { background: var(--live); box-shadow: 0 0 6px var(--live); animation: sig-pulse 2.4s ease-in-out infinite; }
+.signal-bad i.on { background: var(--crimson); animation: sig-pulse 1.2s ease-in-out infinite; }
+@keyframes sig-pulse { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+.podium-trail { z-index: 5; overflow: hidden; }
+.podium-trail i { position: absolute; bottom: 10%; width: 3px; height: 3px; opacity: 0; animation: trail-up 3.6s ease-out infinite; }
+.trail-1 i { background: #ffc94d; box-shadow: 0 0 8px #ffb020; }
+.trail-2 i { background: #dff4ff; box-shadow: 0 0 6px #9fd8ff; transform: rotate(45deg); }
+.trail-3 i { background: #ff8a3d; box-shadow: 0 0 6px #ff5a1f; }
+@keyframes trail-up { 0% { opacity: 0; transform: translateY(0) } 20% { opacity: .9 } 100% { opacity: 0; transform: translateY(-160px) translateX(10px) } }
+.nameplate { animation: plate-glow 3s ease-in-out infinite; }
+.nameplate-gold { color: #ffcc33; --g: #ffcc33 } .nameplate-red { color: #ff5555; --g: #ff5555 } .nameplate-aqua { color: #55ffff; --g: #55ffff }
+.nameplate-green { color: #55ff55; --g: #55ff55 } .nameplate-purple { color: #d16bff; --g: #d16bff }
+@keyframes plate-glow { 0%,100% { text-shadow: 0 0 4px color-mix(in oklab, var(--g) 50%, transparent) } 50% { text-shadow: 0 0 10px var(--g), 1px 0 0 color-mix(in oklab, var(--g) 30%, transparent) } }
+.sig-preview::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 40%, rgb(255 255 255 / .08) 50%, transparent 60%); background-size: 250% 100%; animation: sig-shine 4s linear infinite; pointer-events: none; }
+@keyframes sig-shine { from { background-position: 150% 0 } to { background-position: -100% 0 } }
+@media (prefers-reduced-motion: reduce) { .biome-p, .podium-trail, .sky-star, .nameplate, .signal i, .sig-preview::after { animation: none !important; } .biome-p, .podium-trail { display: none; } }
+
+/* ---------- Player archetype radar: vanilla map parchment ---------- */
+.map-panel { position: relative; padding: 20px 12px 8px;
+  background-position: center; background-repeat: no-repeat; background-size: cover;
+  box-shadow: none; }
+.radar-tick { fill: #5b4326; font-family: var(--font-mc); font-size: 10px; letter-spacing: .08em; }
+
+/* Optional Minecraft crosshair cursor (footer toggle) */
+html.mc-cursor, html.mc-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath d='M8 1h2v16H8zM1 8h16v2H1z' fill='%23fff' stroke='%23000' stroke-width='.6'/%3E%3C/svg%3E") 9 9, crosshair; }
+html.mc-cursor :is(a, button, [role="button"], summary, label), html.mc-cursor :is(a, button, [role="button"]) * { cursor: pointer; }
+
+/* Player wheel marquee */
+.wheel-flare{position:absolute;inset:-12%;border-radius:9999px;background:radial-gradient(circle,#ff7a1a55 0%,#c4161c33 45%,transparent 70%);opacity:.5;transition:opacity .4s;pointer-events:none}
+.wheel-flare[data-spin="true"]{opacity:1;animation:wheel-flare .5s ease-in-out infinite alternate}
+.wheel-rim{position:absolute;inset:0;border-radius:9999px;background:radial-gradient(circle,transparent 62%,#7a0c10 63%,#c4161c 70%);border:3px solid #f7b500;box-shadow:0 0 24px -4px #f7b500}
+.wheel-rim span{position:absolute;inset:0;pointer-events:none}
+.wheel-rim span::before{content:"";position:absolute;left:50%;top:1.6%;width:8px;height:8px;margin-left:-4px;border-radius:9999px;background:#ffe9a8;box-shadow:0 0 6px #ffd24a}
+.wheel-rim[data-spin="true"] span::before{animation:wheel-bulb .36s steps(1) infinite;animation-delay:inherit}
+@keyframes wheel-bulb{0%{opacity:1}50%{opacity:.2;box-shadow:none}}
+@keyframes wheel-flare{to{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.wheel-rim span,.wheel-flare{animation:none!important}}
+.news-desk-end .news-desk-landscape { filter: hue-rotate(200deg) saturate(.7) brightness(.75); }
+.news-desk-end .desk-particles { color: hsl(280 80% 75%); }

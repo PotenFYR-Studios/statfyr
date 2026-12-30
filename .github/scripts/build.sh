@@ -26,8 +26,8 @@ else
 fi
 
 cd build/libs
-for suffix in -bukkit -mod -sources; do
-  jar="Statfyr-$version$suffix.jar"
+for suffix in plugin.jar mod.jar sources.jar website.zip; do
+  jar="Statfyr-$version-$suffix"
   test -s "$jar"
   sha256sum "$jar" > "$jar.sha256"
   sha256sum --check "$jar.sha256"

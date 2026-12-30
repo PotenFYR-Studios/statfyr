@@ -8,7 +8,7 @@
  *   ./gradlew build        # compile + jar
  *   ./gradlew clean jar    # just the plugin JAR
  *
- * Outputs: build/libs/Statfyr-<version>-bukkit.jar and Statfyr-<version>-mod.jar
+ * Outputs: build/libs/Statfyr-<version>-plugin.jar and Statfyr-<version>-mod.jar
  *
  * The resulting JAR contains ZERO runtime dependencies (the embedded HTTP
  * server and JSON writer are part of the JDK / this codebase). The Bukkit
@@ -156,7 +156,7 @@ processResources {
 tasks.named('jar', Jar) {
     archiveBaseName = 'Statfyr'
     archiveVersion = project.version
-    archiveFileName = "Statfyr-${project.version}-bukkit.jar"
+    archiveFileName = "Statfyr-${project.version}-plugin.jar"
 
     manifest {
         attributes(
@@ -177,6 +177,39 @@ tasks.named('jar', Jar) {
 def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
 def releaseMod = tasks.named('modJar', Jar).flatMap { it.archiveFile }
 
+def websiteInstall = tasks.register('websiteInstall', Exec) {
+    workingDir 'website'
+    commandLine 'bun', 'install', '--frozen-lockfile'
+    inputs.files('website/package.json', 'website/bun.lock', 'website/bunfig.toml')
+}
+def websiteBuild = tasks.register('websiteBuild', Exec) {
+    dependsOn websiteInstall
+    workingDir 'website'
+    commandLine 'bun', 'run', 'build'
+    inputs.files(fileTree('website') {
+        include 'src/**', 'public/**', 'site.example.json', 'package.json', 'package-server.mjs', 'bun.lock', 'vite.config.ts', 'tsconfig.json'
+    })
+    outputs.dir('website/dist')
+}
+def websiteCheck = tasks.register('websiteCheck', Exec) {
+    dependsOn websiteBuild
+    workingDir 'website'
+    commandLine 'bun', 'run', 'check'
+}
+def websiteZip = tasks.register('websiteZip', Zip) {
+    dependsOn websiteBuild
+    mustRunAfter 'clean'
+    archiveFileName = "Statfyr-${project.version}-website.zip"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from('website') {
+        include 'dist/public/**', 'dist/server/**', 'start.mjs', '.env.example', 'README.md'
+        exclude '**/*.map'
+    }
+    from('website/site.example.json') { rename { 'site.json' } }
+}
+tasks.named('assemble') { dependsOn websiteZip }
+tasks.named('check') { dependsOn websiteCheck }
+
 // Gradle does not order sibling dependencies of buildRelease.
 tasks.withType(JavaCompile).configureEach { mustRunAfter 'clean' }
 tasks.withType(ProcessResources).configureEach { mustRunAfter 'clean' }
@@ -190,6 +223,7 @@ tasks.register('buildRelease') {
     doLast {
         println "Release artifact: ${releaseJar.get().asFile}"
         println "Release artifact: ${releaseMod.get().asFile}"
+        println "Website: ${websiteZip.get().archiveFile.get().asFile}"
     }
 }
 

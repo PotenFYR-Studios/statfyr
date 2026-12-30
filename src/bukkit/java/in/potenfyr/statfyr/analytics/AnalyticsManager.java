@@ -1546,15 +1546,15 @@ public final class AnalyticsManager {
             long value;
             long decimalScaled;
 
-            if (Metrics.KDR.equals(metric)) {
+            if (Metrics.KDR.equals(metric) || Metrics.PLAYER_KDR.equals(metric)) {
 
                 long kills =
-                        periodValue(profile, Metrics.KILLS, period, now);
+                        periodValue(profile, Metrics.PLAYER_KDR.equals(metric) ? Metrics.PLAYER_KILLS : Metrics.KILLS, period, now);
 
                 long deaths =
                         periodValue(profile, Metrics.DEATHS, period, now);
 
-                if (kills < kdrMinKills) {
+                if (kills < (Metrics.PLAYER_KDR.equals(metric) ? 1 : kdrMinKills)) {
                     continue;
                 }
 
@@ -1640,12 +1640,12 @@ public final class AnalyticsManager {
 
         double myValue;
 
-        if (Metrics.KDR.equals(metric)) {
+        if (Metrics.KDR.equals(metric) || Metrics.PLAYER_KDR.equals(metric)) {
 
             long kills =
-                    periodValue(mine, Metrics.KILLS, period, now);
+                    periodValue(mine, Metrics.PLAYER_KDR.equals(metric) ? Metrics.PLAYER_KILLS : Metrics.KILLS, period, now);
 
-            if (kills < kdrMinKills) {
+            if (kills < (Metrics.PLAYER_KDR.equals(metric) ? 1 : kdrMinKills)) {
                 return -1;
             }
 
@@ -1678,12 +1678,12 @@ public final class AnalyticsManager {
 
             double otherValue;
 
-            if (Metrics.KDR.equals(metric)) {
+            if (Metrics.KDR.equals(metric) || Metrics.PLAYER_KDR.equals(metric)) {
 
                 long kills =
-                        periodValue(other, Metrics.KILLS, period, now);
+                        periodValue(other, Metrics.PLAYER_KDR.equals(metric) ? Metrics.PLAYER_KILLS : Metrics.KILLS, period, now);
 
-                if (kills < kdrMinKills) {
+                if (kills < (Metrics.PLAYER_KDR.equals(metric) ? 1 : kdrMinKills)) {
                     continue;
                 }
 
@@ -1917,12 +1917,12 @@ public final class AnalyticsManager {
                 continue;
             }
 
-            if (Metrics.KDR.equals(metric)) {
+            if (Metrics.KDR.equals(metric) || Metrics.PLAYER_KDR.equals(metric)) {
 
                 long kills =
-                        windowValue(profile, baseline, Metrics.KILLS);
+                        windowValue(profile, baseline, Metrics.PLAYER_KDR.equals(metric) ? Metrics.PLAYER_KILLS : Metrics.KILLS);
 
-                if (kills < kdrMinKills) {
+                if (kills < (Metrics.PLAYER_KDR.equals(metric) ? 1 : kdrMinKills)) {
                     continue;
                 }
 
@@ -2075,6 +2075,9 @@ public final class AnalyticsManager {
 
         for (PlayerProfile profile : profiles.values()) {
             playtime += profile.totalPlaytimeSeconds;
+            for (String metric : Metrics.SUMMARY) {
+                stats.totals.merge(metric, profile.total(metric), Long::sum);
+            }
         }
 
         stats.totalPlaytimeSeconds = playtime;

@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Supplier;
 
@@ -15,9 +16,24 @@ import java.util.function.Supplier;
 public final class DashboardHandler implements HttpHandler {
     private final Supplier<String> config;
     private final String template;
+    private final String website;
 
-    public DashboardHandler(Supplier<String> config) throws IOException {
+    public DashboardHandler(Supplier<String> config, String websiteUrl) throws IOException {
         this.config = config;
+        website = websiteUrl.trim();
+        if (!website.isEmpty()) {
+            try {
+                URI url = URI.create(website);
+                if (url.getHost() == null || url.getUserInfo() != null ||
+                        !("http".equalsIgnoreCase(url.getScheme()) || "https".equalsIgnoreCase(url.getScheme()))) {
+                    throw new IllegalArgumentException();
+                }
+            } catch (IllegalArgumentException invalid) {
+                throw new IOException("Expected an HTTP or HTTPS website-url without credentials");
+            }
+            template = null;
+            return;
+        }
         try (InputStream input = DashboardHandler.class.getResourceAsStream("/dashboard/index.html")) {
             if (input == null) throw new IOException("Missing dashboard/index.html");
             ByteArrayOutputStream page = new ByteArrayOutputStream();
@@ -40,13 +56,19 @@ public final class DashboardHandler implements HttpHandler {
             ResponseUtil.sendMethodNotAllowed(exchange);
             return;
         }
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        exchange.getResponseHeaders().set("Referrer-Policy", "no-referrer");
+        if (!website.isEmpty()) {
+            exchange.getResponseHeaders().set("Location", website);
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
+            return;
+        }
         String html = template.replace("${STATFYR_CONFIG}", config.get().replace("<", "\\u003c"));
         byte[] body = html.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
-        exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.getResponseHeaders().set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
-        exchange.getResponseHeaders().set("Referrer-Policy", "no-referrer");
         exchange.sendResponseHeaders(200, head ? -1 : body.length);
         try (OutputStream output = exchange.getResponseBody()) {
             if (!head) output.write(body);

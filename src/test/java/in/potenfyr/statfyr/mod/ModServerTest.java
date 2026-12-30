@@ -53,6 +53,15 @@ class ModServerTest {
             assertTrue(html.contains("\"module_live\":false"));
             api.stop();
 
+            Files.writeString(dashboard, "website-url=https://example.org/site/\n");
+            base = "http://127.0.0.1:" + api.start(root);
+            HttpURLConnection redirect = (HttpURLConnection) new URL(base + "/dashboard/?key=secret").openConnection();
+            redirect.setInstanceFollowRedirects(false);
+            assertEquals(302, redirect.getResponseCode());
+            assertEquals("https://example.org/site/", redirect.getHeaderField("Location"));
+            redirect.disconnect();
+            api.stop();
+
             Files.write(dashboard, "enabled=false\n".getBytes(UTF_8));
             base = "http://127.0.0.1:" + api.start(root);
             HttpURLConnection disabled = (HttpURLConnection) new URL(base + "/dashboard").openConnection();
@@ -151,10 +160,21 @@ class ModServerTest {
             assertEquals(401, unauthorized.getResponseCode());
             unauthorized.disconnect();
             assertEquals("test", get(base + "/health").get("platform").getAsString());
+            assertEquals(0, get(base + "/health").getAsJsonObject("players").get("online").getAsInt());
+            assertEquals(0, get(base + "/players?search=Steve").get("total").getAsInt());
+            assertEquals(0, get(base + "/players?page=2&limit=1").getAsJsonArray("players").size());
+            assertEquals(42, get(base + "/player/Alex").getAsJsonObject("mined").get("minecraft:stone").getAsInt());
+            assertEquals(1, get(base + "/leaderboard/playtime").getAsJsonArray("entries")
+                    .get(0).getAsJsonObject().get("rank").getAsInt());
+            assertEquals("0.00", get(base + "/leaderboard/player_kdr").getAsJsonArray("entries")
+                    .get(0).getAsJsonObject().get("formatted").getAsString());
+            assertEquals(0, get(base + "/leaderboard/playtime?page=2&limit=1").getAsJsonArray("entries").size());
             assertEquals(1, get(base + "/players").get("total").getAsInt());
             JsonObject overview = get(base + "/server/summary");
             assertEquals(6, overview.get("total_playtime_seconds").getAsInt());
             assertEquals(42, overview.get("blocks_mined").getAsInt());
+            assertEquals(0, overview.get("diamonds_mined").getAsInt());
+            assertTrue(get(base + "/health").getAsJsonObject("system").get("all_time_only").getAsBoolean());
             JsonObject profile = get(base + "/player/alex/summary");
             assertEquals("minecraft:stone", profile.getAsJsonObject("favorites").get("block").getAsString());
             assertEquals(42, profile.getAsJsonObject("metrics").get("blocks_mined").getAsInt());

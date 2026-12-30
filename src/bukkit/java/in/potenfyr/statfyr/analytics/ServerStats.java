@@ -29,6 +29,7 @@ public final class ServerStats {
     public int returningPlayersToday;
 
     public long sessionsTotal;
+    final Map<String, Long> totals = new LinkedHashMap<>();
 
     /**
      * @return a JSON-friendly ordered map
@@ -54,6 +55,7 @@ public final class ServerStats {
         map.put("new_players_today", newPlayersToday);
         map.put("returning_players_today", returningPlayersToday);
         map.put("sessions_total", sessionsTotal);
+        map.putAll(totals);
 
         return map;
     }

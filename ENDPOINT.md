@@ -258,8 +258,8 @@ Returns leaderboard data.
 
 # Supported Types
 
-`kills`, `deaths`, `kdr`, `player_kills`, `mob_kills`, `damage_dealt`, `damage_taken`,
-`playtime`, `active_time`, `sessions`, `blocks_mined`, `blocks_broken`, `items_crafted`,
+`kills`, `deaths`, `kdr`, `player_kdr`, `player_kills`, `mob_kills`, `damage_dealt`, `damage_taken`,
+`playtime`, `active_time`, `sessions`, `blocks_mined`, `diamonds_mined`, `blocks_broken`, `items_crafted`,
 `items_used`, `items_picked_up`, `items_dropped`, `chests_opened`, `jumps`,
 `distance_traveled`, `distance_walked`, `distance_sprinted`, `distance_swum`, `distance_flown`, `balance`.
 
@@ -531,9 +531,17 @@ Read-only Vault economy analytics (returns `{ "enabled": false }` when Vault is 
 
 ---
 
+# Website statistics
+
+The website uses `GET /api/server/summary` for all-player totals. Both builds include `kills`, `player_kills`, `mob_kills`, `deaths`, `blocks_mined`, `diamonds_mined`, `items_crafted`, `chests_opened`, `distance_traveled` in centimetres and `jumps`. Diamond totals count both diamond ore types. They reflect the tracked lifetime of each player, independent of the season label.
+
+Use `/api/leaderboard/player_kdr` for player kills divided by deaths. A player with no deaths uses their kill count. Values are scaled by 1000 and `formatted` contains the decimal ratio. The original `kdr` board still uses total kills. Mods set `system.all_time_only` in health and provide ranks and pagination on leaderboards. The player list supports `page`, `limit`, `search`, `order` and `online_only`.
+
 # Web Dashboard
 
 ## GET `/dashboard`
+
+With a configured `website-url`, this endpoint returns a 302 redirect to the [custom website](README.md#custom-website-and-admin-panel). The following settings describe the bundled page served when the URL is blank.
 
 [Public dashboard mode](README.md#public-dashboard-on-either-build) uses `/public/api` for health, server summary, online players, selected leaderboards and player summaries. Responses contain only fields allowed by the public privacy settings. Use the private authenticated API for integrations.
 

@@ -100,7 +100,7 @@ fi
 {
   echo "## ${VERSION} — ${DATE}"
   echo
-  echo "Install \`Statfyr-${VERSION}-bukkit.jar\` in \`plugins/\` or \`Statfyr-${VERSION}-mod.jar\` in \`mods/\` for Fabric, Forge or NeoForge. Fabric also requires Fabric API."
+  echo "Install \`Statfyr-${VERSION}-plugin.jar\` in \`plugins/\` or \`Statfyr-${VERSION}-mod.jar\` in \`mods/\` for Fabric, Forge or NeoForge. Fabric also requires Fabric API."
   echo
   echo "Built from [$(git rev-parse --short HEAD)](${SERVER}/${REPO}/commit/$(git rev-parse HEAD))."
   echo

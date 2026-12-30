@@ -26,7 +26,7 @@ Install **one** JAR from the [release assets](https://github.com/PotenFYR-Studio
 
 | Server | Minecraft targets | Install |
 |---|---|---|
-| Bukkit, Spigot, Paper, Purpur, Folia | 1.8.x through 26.x | `Statfyr-<version>-bukkit.jar` in `plugins/` |
+| Bukkit, Spigot, Paper, Purpur, Folia | 1.8.x through 26.x | `Statfyr-<version>-plugin.jar` in `plugins/` |
 | Fabric with matching Fabric API | 1.18.2 through 26.4.1 | `Statfyr-<version>-mod.jar` in `mods/` |
 | Forge | 1.18.2, 1.20.1, 1.20.4, 1.21.1, 1.21.11, 26.3, 26.4.1 | Same `-mod.jar` in `mods/` |
 | NeoForge | 1.21.1, 1.21.11, 26.3, 26.4.1 | Same `-mod.jar` in `mods/` |
@@ -58,9 +58,19 @@ Edit `config/statfyr-dashboard.properties` and restart the server to change bran
 
 Try `curl http://127.0.0.1:8080/api/health`. If configured, add `-H "Authorization: Bearer <token>"`.
 
+### Custom website and admin panel
+
+Download `Statfyr-<version>-website.zip` alongside the plugin or mod. Extract it to its own directory. Follow the [website setup, security and customization reference](website/README.md) to start the site. On first boot the website generates a private `STATFYR_ADMIN_TOKEN` in `.env` for sign-in at `/admin`. Existing tokens are preserved.
+
+The Node site reads the private API on port 8080. Keep that API private. The website publishes player profiles, UUIDs, sessions and statistics independently of the built-in public dashboard filters.
+
+New plugin installations redirect `/dashboard` to `http://127.0.0.1:3000`. Existing installations can set `enabled: true` and `website-url: "https://stats.example.org"` in `plugins/statfyr/dashboard.yml`. Mods use `enabled=true` and `website-url=https://stats.example.org` in `config/statfyr-dashboard.properties`. Use your actual public HTTPS address for remote visitors. Leave the URL blank for the bundled page. Restart after editing.
+
+From source, use JDK 21 or newer, Node.js 22.9 or newer and Bun. Run `./gradlew clean build` to test and package the plugin, mod, sources and website in `build/libs/`.
+
 ### Public dashboard on either build
 
-Both builds default to `127.0.0.1:8080`. Public mode serves the website at `/dashboard` and a separate, read-only set of dashboard responses under `/public/api`. Visitors never need the private API token. Public mode is off by default.
+Clear `website-url` for this mode. Both builds default to `127.0.0.1:8080`. Public mode serves the website at `/dashboard` and a separate, read-only set of dashboard responses under `/public/api`. Visitors never need the private API token. Public mode is off by default.
 
 For Fabric, Forge and NeoForge, merge these settings into `config/statfyr.properties`. This example listens on every IPv4 interface. Use a specific local interface address to narrow access. For a same-host reverse proxy, keep `bind-address=127.0.0.1` and proxy only `/dashboard` and `/public/api/`.
 
@@ -129,7 +139,7 @@ The remaining sections describe the **Bukkit plugin**. AFK tracking, period arch
 - 📊 **Full stat access**: all nine vanilla statistic categories, live for online players and parsed from vanilla stat files for offline ones
 - 🧮 **Analytics engine**: sessions, playtime / active time / AFK time, first & last seen, derived stats (KDR, averages) and player segmentation
 - 🕒 **Historical data**: append-only, restart-safe snapshots with configurable retention — query yesterday, this week, this month or all time
-- 🏆 **Leaderboards**: 24 ranked metrics with `daily` / `weekly` / `monthly` / `all_time` periods, configurable minimums and resettable windows
+- 🏆 **Leaderboards**: ranked metrics with `daily` / `weekly` / `monthly` / `all_time` periods, configurable minimums and resettable windows
 - 🗺️ **Server analytics**: peak & average concurrency, unique players, new vs returning, sessions per day, retention cohorts (D1/D7/D14/D30) and activity heatmaps
 - 🧩 **Commands & placeholders**: `/statfyr` + `/sf` with tab completion, and a full PlaceholderAPI expansion
 - 🔌 **Optional integrations** (none required): PlaceholderAPI, Vault economy analytics, Discord webhooks, Prometheus `/metrics`
@@ -384,7 +394,7 @@ Server placeholders:
 
 ## 🖥️ Web Dashboard
 
-An optional built-in dashboard is served at `/dashboard` when `enabled: true` is set in
+An optional built-in dashboard is served at `/dashboard` when `website-url` is empty and `enabled: true` is set in
 `plugins/statfyr/dashboard.yml`. It is configured separately from the API (branding, theme,
 accent color, refresh interval, default leaderboard view) and each section can be toggled
 independently under `modules:` in that file (overview, charts, leaderboards, players,

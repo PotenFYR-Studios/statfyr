@@ -1,0 +1,21 @@
+# Tasks
+- [x] Fix creator channel identity, subscriber count and portrait using public YouTube data; verify uploads.
+- [x] Remove active Lovable Cloud connections and hosted tooling from the website for local use.
+- [ ] Disconnect provisioned Cloud service (owner must use Cloud → Advanced → Disconnect).
+- [x] Update creator identity, icon and compact subscriber counts.
+- [x] Add and verify latest three YouTube uploads in an in-page window.
+- [x] Make breakdown sprites portable to Vercel and verify item and mob pictures.
+- [x] Make Nether artwork independent of Lovable image paths and verify ignition images.
+- [x] Add internet-sourced Nether article artwork and ignition interaction.
+- [x] Verify portal ignition, cinematic countdown, return control and narrow-screen layout.
+- [x] Add matching landscape backgrounds while retaining movable news objects.
+- [x] Reduce news card heights by approximately 25% and verify text, dragging and links.
+- [x] Enhance news cards with lightweight draggable voxel desks and preserve article access.
+- [x] Verify mouse/touch dragging, card boundaries, article navigation and reduced motion.
+- [x] Use pyrlune.png as favicon.
+- [x] Remove em dashes from website copy and metadata.
+- [x] Fetch live player count independently of Statfyr.
+- [x] Make book artwork portable to Vercel and verify pagination.
+- [x] Download authentic Minecraft book artwork and store it as a site asset.
+- [x] Present configurable Rules and FAQ in paginated books.
+- [x] Check reading and page navigation at desktop and narrow widths.

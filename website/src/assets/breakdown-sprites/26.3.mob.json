@@ -1,0 +1,242 @@
+{
+  "minecraft:armadillo": {
+    "readable": "Armadillo",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAmUlEQVR4nGNgIADWFub+JwVvqy4jCTOMOmDIR8E2AhYc62jBixlGHTDgUbCWwkRGyIJRBxwbclGwjUCiItXBC1IS8GKGUQesHego2EZlC6ZFhpCEGUYdsG2go2AthQVRoZ0dCo7RNSAJM4w6YO1AR8E2EhuRTR4eKJhUC0cdEDPooiAGTQA9UZGayNDVozsYHTOMOiBmgKMAAMpV4RmvvgxXAAAAAElFTkSuQmCC"
+  },
+  "minecraft:axolotl": {
+    "readable": "Axolotl",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAgklEQVR4nO2UIQrAMAxFc64dZSeYmNwZqgs9QGVloGeanJ3OdCvyqSodP/BcIA9+Ekn7bR5azWWT06VkawjxbRAKpNkRKBiAQAN6+n6hgK4WQQEDj+sZQiigsyNANSqIlrDvFwqgYgTKJayLnWHJPhRQRlC5hPbzMwyzH1GgQByL4AOpOrj3F9SeUAAAAABJRU5ErkJggg=="
+  },
+  "minecraft:bee": {
+    "readable": "Bee",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAArUlEQVR4nGNgIADeHnb+j4z/XctAwYTkCWGGUQcM+ij4R6GFhNQzjDpgwKPgH4mJhtoOYhh1wL+BjoK3JBY0BtrmKJiQekL6GUYd8Hago+DJOuv/yPhCnwdejK6ekIXoDkTXzzDqgCcDHQVvCSQSOTkNFFxz8iIKJuQAdIyun2HUAW8HWxTIoVlIyEGkOgBdP8OoA94OtigwIGAhujyhggldnmB7wGDUAdr0jQIAoJQxZ84EC6sAAAAASUVORK5CYII="
+  },
+  "minecraft:bogged": {
+    "readable": "Bogged",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAzElEQVR4nO2VIQ4CMRBFx2KRnIATrMVAcLglKMSGkKxBk2DWr+EGPUATJLY3wPY4xbZP7GRVV4x4qj9/fvObqfTdPuW457WA57vTuuB43kxCPREL0NeuoL1t0xQ0bA6rAi0Qz8fhUiAWoK1dQXCPlKMZ+ve9gIE0PeeJBQhLq6BRDKnnAF6AegsQFldB/A4phwYM9Pu8CrQBml4sQFxaBSM+CwaiXls01BOxALF2BR4GFPARaYbUa/5iAXztCsLMxTF38aiLKFgAV7eCP1E6l7ijtsHWAAAAAElFTkSuQmCC"
+  },
+  "minecraft:breeze": {
+    "readable": "Breeze",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAqklEQVR4nO2RIRLCQBAE5z95AlX3CEwcKjIagcSgkOcSiTqBisZgApLiMVGLDSPuauvERqxoObO9NZhuL1nzuM8qOM+k4Z0FLjBZTxCvH8nBgdJBrTBcIG5tgkQHtYWcLz0IF4hbm+B0fmYpFWrzcIFoPUHbj1JDf0wqOA8XaK0nCIeL5NAKlfoYuECwnmD5drKm2e3/0BYy3Mf34AKL9QSh8kAtcIFgPMEPEDqgt5ATNEAAAAAASUVORK5CYII="
+  },
+  "minecraft:creaking": {
+    "readable": "Creaking",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAtUlEQVR4nO2WMQrDMAxFdYhcpGQobZeC91LIriF0FiW7T5PrBXKEdK1+ho8nedDwJtvSgy9sy7YMxz/2mR2v8nSUx81Rl68D9yM6vR2SAlt0BAYNcQMrgAK4jsJYT1LAoiNQOIBDua9XBxtaJoBICmh0BAYFcKgQ1hC5jxdHCpTuIlBSgDVk6yhweow0BabgCHZy0bQ+TuwDkwLaXQS18aJpFWD1JAVqdATW2JAJ4NClgPUewQ/qIChpZLKIIQAAAABJRU5ErkJggg=="
+  },
+  "minecraft:drowned": {
+    "readable": "Drowned",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAfUlEQVR4nGNQD/T+P5CYYdQB6qNREDiaCL1Hs+H/0YJIfSCLYsOCjv+kYEIGkmoew6gDDAdbFPR/vI4XEzKQVP0Mow4wHGxRYLh2O16c+uAuXkxI/6gDDAddFKgTKEgIJSpSEx3BfoHhqAMKBlkUGBJKVCQmulEHqA+2KAAArOrNWQJTyJUAAAAASUVORK5CYII="
+  },
+  "minecraft:endermite": {
+    "readable": "Endermite",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAA4UlEQVR4nO3UyQqCYBQF4P8NGjFpIIqitFEJstQG0wYaqQgbtr3/I9jWcxe1/BfdC99O/nPggGLWu0Rxfj8Ew8YKVHI6yKcrQE2VgZIsgWK2BgQXmMmewBvcojga6LQOoKp2QClbBzRQSRRBIVMFggt4siewtV0UN2ysga3vQGA8wNJ8gkX/Bibt01eCC9jSJ9AxgBaipp0zoIG+EYJ59wrG2hYILmDLnsBtHaO4UXMDHH0PDtYbBMYd/CpA3xdcwJU9gUMC6AcWsTJfgP6IaAH6nts+AsEFHNkT8PHx/f19AJkw7t1dNJeLAAAAAElFTkSuQmCC"
+  },
+  "minecraft:fox": {
+    "readable": "Fox",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAjElEQVR4nGN4VKP4Hxk/73ekCKObdyZTAQVf3TYfBTOMOuDRaBTUjCZCxcGdDR+RKD/qgEdDPgoeURmjOwAdM4w64NFoFNSMJkLFgc2GZ9AEqG3hhkAlvJhh1AFnBjoKfn758h8Zk9pEQ1ePbh4bCx8KRpdnGHXAz4GOgjMECgpqY4LlwJlRB2TSNwoARIszV7CPN1oAAAAASUVORK5CYII="
+  },
+  "minecraft:frog": {
+    "readable": "Frog",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAArElEQVR4nGPwzJb7TwlmoBR4jjoge4CjIKxB6T8ytoqSxIsN3URQ8KgDGIZdFCyb4I+CN86LR8H71mbhxej6Rx3AMOijwLfB4D8yJmQhugXo8oT0o8szjDrAd6CjwC1b6z8yJtUCihOp26gDsgc4CtBB8gS9/8gYvaAitcGCrh/dfIZRBwz6KEhGw+gWoDdY0OUJmccw6oBBFwVhBBINoURJqn6GUQcwDHAUAACO1QjqGK8WjQAAAABJRU5ErkJggg=="
+  },
+  "minecraft:glow_squid": {
+    "readable": "Glow Squid",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAjElEQVR4nGNgoBAI5eb9x4eV6htQsNHChSiYYdQBQz4KOMPC/iNjUh3EMOqAERcFQmiYYdQBwy4KOEl0EMOoAwY8CoTQBAgZSCoedYDQkIsCIQodRKjysdq6CQUzjDpAaKCjQKOn9z8yRtdAaSLTnz4TBWM0SjVGHdAzwFGgj6aAUgeg6x91gP5gjwIAvMve/EWe+nkAAAAASUVORK5CYII="
+  },
+  "minecraft:magmacube": {
+    "readable": "Magmacube",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAlUlEQVR4nO2WsQ2AMAwEfwMYwAukjLz/bKGNnuIUUZjCxTeY2Cf9y4mGtHbdJq+nic6T1ACj2oKQ1q4B8v+9IdW9nxogqi1ICBXVfSABvEKYDaBiC+altcsHkmgROZCfVwPMagvSPhDQ18vL+6sBstqCgJC4aNHQwAaYv7dgQIhOFw1JDRDVFuRhyE4fnbTI1ABZbMEDUO6TrRrDrIIAAAAASUVORK5CYII="
+  },
+  "minecraft:pufferfish": {
+    "readable": "Pufferfish",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAArUlEQVR4nGPYVqH2Hxnvb5HGi29MlcKLCelHt49h1AHbBlsUyOqg4l+/fqFgdPXoGF09unmjDtg26KNgG4FE+efpHryYUKIbdcC2QRcFl5b4/kfGhCyMdZfHiwmZhy7PMOqASwMdBX8IJKp352ejYHQD0DG6ekLmM4w64M9AR8E7AhrQLSDkQFL1M4w64N1AR8EfAomE1phh1AF/BjoKLtE4kRHSzzDqgEsDHAUAoP/VZg6z0bcAAAAASUVORK5CYII="
+  },
+  "minecraft:rabbit": {
+    "readable": "Rabbit",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAgUlEQVR4nO2VwQbAQAxE5y8q9FKixxL9/29rr20OGyFkl1nmtFbeekOA4Mi2P9/Ydf+ixzmMf+/vQYDlFGhyIAFkegXmShWVLBqQBQYBrFuBFpcq+wEQQLsVSLJU0XLKLisQQLoVaHHpCGDLKZDi5RIB+HsQQGZXoMHAbAhgsyl4AUpQPfxfI1EAAAAAAElFTkSuQmCC"
+  },
+  "minecraft:slime": {
+    "readable": "Slime",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAmklEQVR4nO2WIQ6AMAxFezYcR0DWoet2JfTwWAR3wm6fhJ8mJB1JxVd020te0yJ2aG1TrvU1j/qzD37HLNvURRLAohXoPtc27ID3QRZJAI1WYKSAASIQAieA/U6BwoMMwBsElgSw0RWYc/lgE+J9CVCGU6CkwNtkeB8bTJIAGq2gkGXCBpO3afEnVxKgRCsw56D5ejlJAliwghuBFOdJMcB6GAAAAABJRU5ErkJggg=="
+  },
+  "minecraft:wandering_trader": {
+    "readable": "Wandering Trader",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAlUlEQVR4nGPQcc35j4zNQ5poitHtYxh1gM5AR4GKZdx/fBhdA6mYkPkMow5QGexRoEJjzDDqAJXRKLAcTYRxA5sNk/gY/pOCG4XwY1LNYxh1QNJAR8GGqoz/yNhYRZCmGN0+hlEHbBhsUYAOGKYJouC93UUoGMNANPXoYNQBGwZdFCShFQzoCqiNCdYFG0YdUEXfKAAAHqyzykQ0cIcAAAAASUVORK5CYII="
+  },
+  "minecraft:wither": {
+    "readable": "Wither",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAApUlEQVR4nO2WMQ4FIQhEuQQVBTW9pc0ewXhGz7m/djbZifnJ5xcUr1KGSYag0lq733D3DXY/IjZYvZSBlh1BQAHyrSGGlIH4twj6dW2MOTdQAM8R1MN+UgYiOwJVvU9gDU71pAxodgQDBNdar7AhZfWPRTTKwEyOoIMga3AK05cy0LMjUFgMZrbBhoqBevQtsDJgP47A4ZPJHg8UZKA+nksZ8OQIPtxl63sqL+q+AAAAAElFTkSuQmCC"
+  },
+  "minecraft:allay": {
+    "readable": "Allay",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAQklEQVR4nGOc8+f//ycMCCDDwMDAcuI/A8PNpz/ggurSHAwMtg++/wcBZJqJn5MDrAKZZtS5+ua/IDc3XPv7r18ZABxbIOM8WJHDAAAAAElFTkSuQmCC"
+  },
+  "minecraft:bat": {
+    "readable": "Bat",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAcklEQVR4nGNgYGBgMNRQ+g/CIDY6n0ldSf6/qaITTA4OQGIgOSZ7dVeGL9++MHz79RcuCWKDxEByLCAGCMiICoDw/3cfPzMI8fOCxcByctKS/0GYgYHhf1N8/f8o+wgwGybOiOwwmDVcbMwM52/cA8sBAEU9M6oNG5HJAAAAAElFTkSuQmCC"
+  },
+  "minecraft:cod": {
+    "readable": "Cod",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAECAYAAACk7+45AAAAIklEQVR4nGOcVBj1n4GBgYHFwFwbRDOwiMhqQBhvHt8AMwB1+gX8Au0MrwAAAABJRU5ErkJggg=="
+  },
+  "minecraft:donkey": {
+    "readable": "Donkey",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAHCAYAAAArkDztAAAAVklEQVR4nGMMcrP6z8DAwLBu1zFGEA3jM4EIbIAxys/5PzcnG4O0uChY4OnL1wxfv/9iYAEJwgRgACQGNwqkCoRhgAXE+fHjO1wAxObg4GRgQhZElgQAT/YlIG8nNbsAAAAASUVORK5CYII="
+  },
+  "minecraft:guardian_elder": {
+    "readable": "Elder Guardian",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABn0lEQVR4nMVTO0vDYBQ9jYE2tQ+FGhoUkUp1cnIRRAVx8CcI/gJ/kbOD4OwgDlJQEVycnBwsqC0JsSCtadOitnJuvCF1cPVCIPdx7vN8KfzIyfHhqJDPyn/nvYeM2UMY9kW3rAz6n1kk/Xv7Byn+m5qg5TXQ8gArlxE9MxUFq3SDFroBEAZRUpXU2enRyHWfsVCpisG2Z8cCLi/OsbWzC99vjvlfnuogzkxb6Th4EA7EwRa1arv9JuBX/y2OIUZxhjqSlXVWx5lHsTgtYNrUzljFGcl2tXJSL5XnYqDadJx4idl0lOfx4R6u6+EvcZwyZuxNKM6Uc31AspZnHWl5uzCBrr2Myuq6BNbvbjDpP6DW+ZIrsX3FGZo5uQOCfwtteuLkSCYJAvSlg8lciYyQagSwsgptYfCFSnVJdMWZVHqDYSJzCTWvAWtYF9KwqpJHO1AhzlCF9+WGeXsGek1XLsCuFBh1CCGQipGch3QmkN/aRrRp+gkkoWbs6fjUijPVQGZxPmUYN81uCvl5CWbC2+srLC6vCMEUJy+K8m+v8Rs9OugABbhhZAAAAABJRU5ErkJggg=="
+  },
+  "minecraft:dragon": {
+    "readable": "Ender Dragon",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAAA2ElEQVR4nJ1TUQ6FIAxjODmC5/TifvqjKKY80fICUVxiQle3lFaNoRrHMeDh3hOvDKZpMsuy1OaLvGXQ9311uMZbBvM8G+dcdUGJl2EYgohcjRCCacEat1Cj6zqz7/uPVI1na2+h8CBbICLxJbyclqUB9BPPPkCF9/72wJ33wiAveMLxLCSntTCrkFeS+hbbL9L5Clpyd9u2LK4ShpkwUllaS5zp6soSW+LMUvBnpi1xZimgWN6buhQbAuu6RvKtiVcKOPz/JE8mprmYAggsaDUx+5BQX0w8AH7KsvIdM66mAAAAAElFTkSuQmCC"
+  },
+  "minecraft:goat": {
+    "readable": "Goat",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAUCAYAAABbLMdoAAAAu0lEQVR4nGNgQALz5s37X1Jc/B+dDQNMyJynT58y3Lx1C4ONVbG0tDSDupoaBhur4mtXr8JNQ2ZjBb9+/fr/6vm9/ybGRmAaxEeWZ/zw/s3/Xz8+MXx894RBVEoLLHhh7xIGA+cYMPv1s2sM/EIyDGwcfBBngBQ+vX6OAaQJJCmtaQSmQXyQOEgebDKyNR/ev0GxFgQEBEUYsXoQBECmIdPIAEXxL6jbkWlkwILM+Qh1O4MmA5weBYMcAACe7XdyeW67VgAAAABJRU5ErkJggg=="
+  },
+  "minecraft:guardian": {
+    "readable": "Guardian",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABq0lEQVR4nMVTy0oCYRT+ZpzMTE1aqGMTCWkQtEiIaJsQvURue4CgdbWMNr1AKx+igohWtiioTbTosnG8VBLeqtEs4xw9wwxB2w78MOfyndt3RsFAslubvRH/KH9/vL9h+P4O3c8O69qQF+1kCk5/bmdPYR8GYjaKQAMI+gKsR+CWeqfOr2m1XHZlfXe7V6mVYBiTbNDDuivg9PIUmYUMyrWyy18wTRBO0wIeoNYP7ra+UGiZ3KJUtVoWg5vPDTuGMIJTxeGsLLPGwnH4Aj4Gk03sFCs41dmuVHbqRmjCBopNxrGXOP5gAnOLvEirZOEvoY5mIyEITmO6AM5KDNDbWF5FRE8gt7TCgdnzQ1TKJvbPjlmn9gWnSmbnDqLxKSj4dnClIqYbv3bEI7STKXhub7iDMe8YG5+Kj4jGE1jLH0FVen1bpch+AQtOI+V12oB/kJmWdJC/QL1zYicUSokVpxBOFYX4JbBc3Eu16gLTBQpLdEAiqnMeYoGA9NLzaXte6oQOKhgJ2UkEp4mBLisVm+lf2GDTVFkOiBJeXV8hGZ/mUQTHfxRT9V9/4w9qcvC1JiK1XAAAAABJRU5ErkJggg=="
+  },
+  "minecraft:hoglin": {
+    "readable": "Hoglin",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAA/ElEQVR4nGNgQAP//6/7D8IMJIL/OPQxMdAYMGETfHb7OVmGPcOij/4+eEZF19PFB4y7i6JRYl4xSIKB5w4jhsK3X9kYhLl/wdlf3r6Gy/EIi4Ll/lopMlybcQzVAnSD7hwp/v/zIjtWA2Dg4aOPDGduPoXzTdSlGeTl+Bm+qPxnULHpRTGThQEPgBliog4iUS2BAQEONrAD3n5lYGBn+Ek4Dv58+gCmQZpAmpEBKGhAGGYwujxML0EfPLv7kEFKWZ7B2VYFbjBIjE+AC8z/9OEbXA4iD9Ejq8iBYRZmbDIwMCxNDvgvxs8NZr/6+BUuDhNDFkdWFz13A4Z5AJzRauuzxNdJAAAAAElFTkSuQmCC"
+  },
+  "minecraft:horse": {
+    "readable": "Horse",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAHCAYAAAArkDztAAAASUlEQVR4nGNU4mP+z8DAwHDv019GEA3jM4EIbICFh5WRAYR1RDjAKt98+8Xw5fd/iARMAAZAYnCjQKpAGG4UugCIDdaBLIgsCQCXXyQPKGIjGwAAAABJRU5ErkJggg=="
+  },
+  "minecraft:mule": {
+    "readable": "Mule",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAHCAYAAAArkDztAAAAVklEQVR4nGN0UZf8z8DAwLDn5nNGEA3jM4EIbIBRWVjwPzcLM4OYACtY4NWH3wxf//xlYAEJwgRgACQGN4qLgxmMYYAFxOHhQFgFYn/58Y+BCVkQWRIAF38TVE0waHwAAAAASUVORK5CYII="
+  },
+  "minecraft:panda": {
+    "readable": "Panda",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAANCAYAAABPeYUaAAABJ0lEQVR4nJVRv2vCQBj9Ih1MUCk4BTcFhxIdipuba/+iTs5u/jMOUsiUOhRRkEwF3dIMKhYFvS3ynb6Py9Vi+yB534937+67c2q1ekZXKHXSvN2mDv2CW/oH/iXJSieeVybXLdE92PoC3LjwF6gbesfzyvp4y+Un/ReNRvMyzvF4wPxZEDxTsejqJAxHVKk8yoL9/pt6vRc5TRzPCGvlAqtVP4MBMJ2+S9zpdMkEG+EBCijCQKmTzM27m2z2zA3FBKLN5ouC1pOOx+M3bcDMOde5DyPAsd9fXee1R8Bo5r0lySo/Dgz6/VfJd7t1jhnct08iJjDwfV+a8/lHjhnct43EZDIJxQAXuVjENBwONJt11rH+hwmEaZpqjqKI2u1APs7NPvQcnwFxm649Q5fcuAAAAABJRU5ErkJggg=="
+  },
+  "minecraft:phantom": {
+    "readable": "Phantom",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAADCAYAAABfwxXFAAAAM0lEQVR4nGN0Duz6zysgxYAOPn94xsDItYX1P4jjtnY+XGJXcCKYZgxIXPIfpApZN4wPAOHsEjduCVBlAAAAAElFTkSuQmCC"
+  },
+  "minecraft:pig": {
+    "readable": "Pig",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAfklEQVR4nGN8t3TJfwYGBgbmn18Y/rLzgJhwNohmARG4AEgRy9fPn8Ecbl5eFFN+vHkOphmZGBj///3/j+H5pB4Ghi8/IFp5OBgk80oYmEGyzyZ2/wfphpkEMw0EQGIsIF1f0eyGK/7yg4EJxsAAUDEWhi8fGBh4BHAo+sAAAPLoOlp1P6IrAAAAAElFTkSuQmCC"
+  },
+  "minecraft:ravager": {
+    "readable": "Ravager",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAeCAYAAAAsEj5rAAACLElEQVR4nOVWz2tTQRCePFJok/KqxAQaCl4kXjxVKCh48CJ4kZ7bg70UqQi99k8Q9KDgxT/Au3gpePHgUeyhitBnQAr9KU1qQzcvECXlm+xsZ7evIvTd/CCZeTsz387OzD5eYXnlyYCI6OXTVwW6AJYtT0Q5I/pPCdv7hxcmaluO/DNs55CdAFxFeVh4ODcolcrU7RqCBKAD/aPhpiMTl1lqe8nG/LE80d6PbbeDJtOBIArJRO/aTQFwFUWpXRobkirncvk0OESY/c9f6TBD/I2OEHVM6jkgwBiTSRKSdUzKHEARSlwe40Uhja0T1evuWJCig0h8BeAgk1LEil0QXWcbNkmT6ViR7g0zP3t/EDpKI8IG6KOK/5u3qwVvsGGEoVKvy5ILBISsWq25NfjGtlwCN4cwICM+nqqVzgz6TnPj1M9OBWp+hpAztA7SABALkWBicsrLuh80yMuQDSalVpAx5lFGKIsktjX3CD99+055IKKcURTl+tVhbd69/8Dy5qM7LCuJc2G0Gr9Zfn79keWDe3dZJkmTpZvDx0uLA6kPgBr1+kStzoFHWImv8DXTs1qt1ujZ8xfM5W3PI2J1dLxnL3wIaZjEGHXnHeHR7pZzyrqrGjJi8O+qU3mEMjL/ivP8I1E2NrdI6/jJK0kDa2LPii2I0mhc40+JEOPjo97z8XEvM+MkafpNkbGRgqMukOtf1r3A27dmnE3X+szYnIfp6Rte5mtrX/8acwKVKDT6SUEWKgAAAABJRU5ErkJggg=="
+  },
+  "minecraft:sheep": {
+    "readable": "Sheep",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAbElEQVR4nGN88+bN/0+fPjFISYgzfPn2neHZs2cMUlJSDIzbp1T/5+TiZoCB79++Mvz48oGBgYOD4z8IHJjXBsYgwMDA8B9FB0g1CIB0MKl7JYMF7KWMGDxUbMGC+mHFDCwwFc/v3IHbA2IAAONZPBykN5KZAAAAAElFTkSuQmCC"
+  },
+  "minecraft:sniffer": {
+    "readable": "Sniffer",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAATCAYAAABPwleqAAABTklEQVR4nGNsVJT4vzrIlAEEeKT0GL48uwSmcYEvzy6B6dB1pxlYPnz6zXAu7BVUag9DecVphss7jjBsm6fGwCQixfDvzTOI2Ct+VLEFvxmYsJkuzv0Dp9i/N8/gYkwCfKwYCsW4fxIUE+BjZWAREkDV3D3HH24DzBZkMRgA6WOB8xgYGH68/8zAwfAMwRbkRdH0AyoGokEArBnGwcWGGYIuD7f529vvcEEuYU64GIgN0gCT54LKwTWDJL69YmPgEvsFphkYIAqR2ej8dx9+QzTvXf8ALCAnJwJR9RiuHpXNwMDw6OgbMP3hkxBEs6W1GsLJYr/gtsDYyHxpWSEw/8z+NwwsIOtFNJkRTof7CeJfmL+/vfoLFgWphfsZlDwRAQHyD0QzzBAYDdHEieIFpjVemhihTAxY46WJCG2ygLC78X9y9WHNVcQCijRTBAD7W53+AlCeiQAAAABJRU5ErkJggg=="
+  },
+  "minecraft:vex": {
+    "readable": "Vex",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAQUlEQVR4nGOcsubwfz4BIQYQ+PThHQOIzXTm2AEwByawb9s6BhaQCpCEpII6mAaDBy8//gcBkDEgAOIzIpsJMxcA7Igt8ezPvFsAAAAASUVORK5CYII="
+  },
+  "minecraft:zoglin": {
+    "readable": "Zoglin",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAABIklEQVR4nGNgQAOXL1/+D8IMJILLOPQxMdAYMGETfPnyJVmGvcSij/4+eElF19PFB4z3C7NRYv6clRMDvyA/w8f3HzEUL99ezjBVLxXM/vb+HVycS1CIgZFLgOGSkjKD8tb1qBagG7J29Vq4ha/evALTYiJiYMMTlZwZTMWMGL4+vcdw/+Y9uB5FdSUGbmklhsOCIgzBocGMRAURyPDVS5eCMchHIAAyHB0IcvGBffD/2wes5mBY8OPXDwY5ORkGEyNMw/5/+wA3CGQwCKPrRQcs2Gz9+PkzAz8vL8PE6dPB/Fs3boFpeLh/+sIgbWGGYvG3h48YGERlMMzCiAMQ2LNnDzgeQJaAQOfMaHD4a71FuOfDR4hrBfg54HzDeXMxzAMAtMpxaQgAfc0AAAAASUVORK5CYII="
+  },
+  "minecraft:blaze": {
+    "readable": "Blaze",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAArklEQVR4nO2SsQnDQAxFv9MGPEdaQ3bIGF7ArSEDuLveS9w0Lm4XFwa5Pf2AxUGCUkjwGumf9OEfRBZR7K/fQvcQBsQ9gv1a0Iy1rzwUCAPiHkHRjWZDrZ8wDJR/i+BYITVcQ39XWAs/9FR8D2Hg8I5ge0Nq8twpeG7p+YClRxjYvCPI1EhPzTRAwXOG91nvEQaydwTJOGgtaJ0zCAPJO4Lx1kkNC749ZxAGRucITrBc7JiqP7lKAAAAAElFTkSuQmCC"
+  },
+  "minecraft:copper_golem": {
+    "readable": "Copper Golem",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAOCAYAAAASVl2WAAAAzElEQVR4nGNkgILHTTn/YezPP98zaLUuZQSxmWCCMIk7b18wIAMUBS+//GR49OI1igIWZN3iPOwM4ioyDDhBl7vBfxDGagIIKEuIMqADFAVCAvz4FYDcgA4YQf4HORDkA3TFvOyCDCwgf+85cYaBX0CAwcdEGyy55cxVho8fPjC4WJgwMJ2+cQcseO/uXbApIAxigwBIjgnk8rdv3zJc+/ofEg487GA2SAwkx2KmrA5WLXzjNpgGmWArJ8JgpKHKAJODg7Xxrv9BGFkMALtiVdxgWtF3AAAAAElFTkSuQmCC"
+  },
+  "minecraft:creeper": {
+    "readable": "Creeper",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAABDElEQVR4nDXNP0sCcQCA4fcO6+gniISdpiQE/aEhhAuTAscgqKXNwTloKKKppSUyioZANxHCShACodoKQijCoEis8SrTLIcGEaTDIy4Ker7AI2Xu9qwlfZkJoTHnihK0BzkV+xiNNsUrHWkkMWSNa2NUmk+Mdgd4LlQZmOmhVTZYVNeQ/ZqT/O4FX2mTQccwdsVBbuWch5SOEAK5o1PBaksUsvc8Gjc0vFUqJ3VeKlVSzR1sYWWK3gUvge0QW6ubSN8yl6U8sbMY73INmw8PhfIth+kD3o4/+RXtijC9HiZiziP7nf2owvNX/Hs9qmPUTOLXceRMK4kvLHBPukiUNsgVs/TNquilD9whwQ/cNFzxVrH37QAAAABJRU5ErkJggg=="
+  },
+  "minecraft:dolphin": {
+    "readable": "Dolphin",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAdklEQVR4nGPccOTmf152FgZs4PPPPwxMMAY2SRCAa33x/jPDjx8/wWwODnYGbi5OiIK37z4wfP34keHH9+8oJnBwcjJw8/MzsLx98QIu+O3NRzDNJcIP1gDCYCtgEmrG2mD61tmrcIWMy3ae/Q/ifEdzKCfUZwDM2jKYK+UF1wAAAABJRU5ErkJggg=="
+  },
+  "minecraft:enderman": {
+    "readable": "Enderman",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAVklEQVR4nHVOUQ5AIQjC1hno/serS/iGT1t9xOZEZAoAOElXP6u0hgTJohc3OddalyiU1kRe0K6769WPMUb0OefWmkQzi9p/c45dJt4nz5Caw/AMAeADb1EkXDVuAKsAAAAASUVORK5CYII="
+  },
+  "minecraft:evoker": {
+    "readable": "Evoker",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAMCAYAAABfnvydAAAAsUlEQVR4nHVPuw2DMBQ8nBgseqZAGYAZ0jAGadykYpBULEGTGsmFZ/AO0IL4FETvCcgPTjrpfPfu6dl7FMUMAEPfI1CKJCAlME0sBfawhF8DwdpeQBsJ58/HL8j3kiThG65pijAMOei6Ds+yZC2apmFBhvR95hpSJm5aw1qL4XLCNI5M0uRR5t3zfI6iCEopOOe4Gccx2rZFXdfvXxhjtuOqqtq0oMkj/GWZ1jPxsLGHFyh6Ta2vnCf/AAAAAElFTkSuQmCC"
+  },
+  "minecraft:husk": {
+    "readable": "Husk",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAvElEQVR4nGPcMCPl/8od1xlYWDkYgp0VGUBAWUESTH/7+pmB5d3nP2BJXg52hrV774MlVOU/Muip8IPZjJEB1v8FeSEcfmFxhs9fPoPZ/35+Y3jx+jUDE0jy84+fDEzsXCiSIDEJUVEGFhBjz5FrYIlgb2uw5Po958F8FxstVCvuPHgEplUU5MD0+88fGVh+/vjF8J7hI8OnT98YeLg54QqFhfkZQHIsP3/9YQDh379/gzErKytYEUgSRAMAI7lWx3r4q8wAAAAASUVORK5CYII="
+  },
+  "minecraft:illusioner": {
+    "readable": "Illusioner",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAMCAYAAABfnvydAAAA00lEQVR4nGMUjpj8nwEPYPr38wtDjKUIA4iGAWQxRl7vuv8sbJxgiT+/vmOYwAIi/r57yPD381sUCWZeYYb/PGIMLP+eX2fQY3/C4B0ewMDFxQWW/PbtG8PWDRsYLj2XYWCS+nwBLAgSYGVjA2MQGwRAckyZeXkMx44dY/ipy8zw+9cvMAaxQWIgOcbiysr/oqKiDBwcHAw3btwA69TW1mb4+vUrw+vXrxmYYI46dOgQw+fPn8Hs/fv3I8IBpBIGeHl5UXyCLAcGGXl5/0EYX8hiAAAheFsTPu+uRwAAAABJRU5ErkJggg=="
+  },
+  "minecraft:iron_golem": {
+    "readable": "Iron Golem",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAALCAYAAABCm8wlAAAA00lEQVR4nGO8cOHCfwYGBgY2NjYGZPDr1y8wzfL161cGbm5uuAAyAMmx/L1/guETAwMDLy83iuTnz18hJoAkmLmFGDgFJVAUML9/wfD36zsGxnAHA7AbcILbZw/9l2PgA2MQ+/zGGXA+iM30/f0LhnwGGbDiL0+uwTWCxEBWs4Ds/pKkxJDMoMRw7wMTw4d37xiSk+wYvjAwgN3FCDIWZAqIc+jQMYYPb18zOJmqgk3hkdFiYAExYD74z8jI8O3rV7AEDLCoGtsxwjjNhRlgHyGLAQCC8lKQJ7PJlwAAAABJRU5ErkJggg=="
+  },
+  "minecraft:parched": {
+    "readable": "Parched",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAq0lEQVR4nGNMS4v6//7NGwZRURkGLnYWBhgQFhBgePvhAwOLooQMAx8HD8O3n3/AGKQIJAkDLCBVIAlknZzcEJOEGQQYWB48ewTmiAlLwa24de8FnM1irKXHUJ7rA+aUNS9hePzyDcOUlgQwv3PyFgbGrPSk/7LiImCBIyeOgml5RXW4lYzebtb/nz5/AxdABtKSIgwsNhbWDE/evmaQERaFO+771z9gL4LYAIZaN6DO7ueDAAAAAElFTkSuQmCC"
+  },
+  "minecraft:piglin": {
+    "readable": "Piglin",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAoklEQVR4nGN4saDkPzL+tKsNBROSJ6SekH6GUQe8GOgo+ESiAdTGDKMO+DTYouAThYmM4kT4adQBu+gcBVenVv1HxiebUlEwOkCXJ2QhIfMYRh1wdaCj4AUBA3aluaLg6c5KFGF08xhGHfBioKPgKloiRFeAnogodQC6eQyjDrg60FFwEk2A2omOEGYYdcDJgY6CXWgWrg01QsGjDpg+3KMAAO0dj+e0RcIPAAAAAElFTkSuQmCC"
+  },
+  "minecraft:piglin_brute": {
+    "readable": "Piglin Brute",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAArElEQVR4nGN4saDkPzL+tKsNBROSJ6SekH6GUQe8GOgo+ESiAZTi1V4WKJhh1AGfBlsUfKIwkRHCFzIiUDDDqAM+DXQUXJ1a9R8Zn2xKRcHoAF2ekIWEzGMYdcDVgY6CFwQM2JXmioKnOytRhDES4YtRBywY4Ci4ipYI0S1ET0SUOgCjMro66oCpAxwFJ9EsoHaiI4QZRh1wcqCjYBeahWtDjVDwqAOmD/coAAADXnNXdwRM2wAAAABJRU5ErkJggg=="
+  },
+  "minecraft:pillager": {
+    "readable": "Pillager",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAMCAYAAABfnvydAAAAsUlEQVR4nHVPuw2DMBQ8nBgseqZAGYAZ0jAGadykYpBULEGTGsmFZ/AO0IL4FETvCcgPTjrpfPfu6dl7FMUMAEPfI1CKJCAlME0sBfawhF8DwdpeQBsJ58/HL8j3kiThG65pijAMOei6Ds+yZC2apmFBhvR95hpSJm5aw1qL4XLCNI5M0uRR5t3zfI6iCEopOOe4Gccx2rZFXdfvXxhjtuOqqtq0oMkj/GWZ1jPxsLGHFyh6Ta2vnCf/AAAAAElFTkSuQmCC"
+  },
+  "minecraft:polarbear": {
+    "readable": "Polar Bear",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAICAYAAAArzdW1AAAAi0lEQVR4nGPcu23NfwYGBgZnrxBGBjQAk2MBEZYOXgzfvn0DC6CD4we2MYB141IAAlxcXIxgk0CqJRQUwYKKCpoM9x9cB7NfPLiPUA0ySUJB4v+7d/f+g9ggGsSH2QC37sObFwzXr5yDa9TUMWIQEJEAWwc3CeQTkG4YBvExTFLSUsJw9L1r98AmAQBP7lLnJzF6oQAAAABJRU5ErkJggg=="
+  },
+  "minecraft:skeleton": {
+    "readable": "Skeleton",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAkElEQVR4nGPcs2fPfwYGBoaP7z8y8Avyg5gogAlE8PPyMqhpqIEViYuLgzFIDARYQBwQEBAQQDGBg4sLjMEmgMCHDx/AOtEBy49v3xjqGhrAnKaGBoaPnz8z9Pb2wvmMa1evBTsSZPyxY8fAEtqa2ggTHj56yLB7z24UY48fPw6mXV1cGRhh3kS3/+XLl2AaAAZRLm0jyeCnAAAAAElFTkSuQmCC"
+  },
+  "minecraft:snow_golem": {
+    "readable": "Snow Golem",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAX0lEQVR4nH1OSQ6AIAycGj6gbypf8P+JnvUA95op1PRgnATobKSwhOtjLpgQEZhZUMcNoPAiskltm4Uli/mNggf2WrGmr2M+eweO1nyhURrLqapzem+ACIOcOo946gcP8Z1pN8wP5N0AAAAASUVORK5CYII="
+  },
+  "minecraft:stray": {
+    "readable": "Stray",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAfUlEQVR4nGNcs2vvfwYGBoYPX94zCPAIgpgMkjISDM+fvACzmWACmhqaYEUgNkwMrADGUJRRhJsAAyA5RpgVuADYCisLSzCGuQWZzzhn3RqwCSDjr9++DjFaEmItCLA8f/6C4fmb9yjGwviSIoIMLJqqmgyaqghXwxVBvQkA+DspYLUIaZwAAAAASUVORK5CYII="
+  },
+  "minecraft:vindicator": {
+    "readable": "Vindicator",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAMCAYAAABfnvydAAAAsklEQVR4nHVPuw2DMBQ8rAAWPV02QBnAM6RhDNK4ScUgqViCJrUlF8zADqYF8SmI3hOQH5x00vnu3dOz9yiKGQCGvkcoJUnA94FpYimwhyX8GgjX9gLaSDh9Pn5BvqeU4huuaYooijjoug7PsmQtmqZhQYYfBMw1pEzctEZVVRjOF0zjyCRNHmXePc/nOI4hpURd19xMkgRt28I59/6FtXY7zhizaUGTR/jLMq1n4mFjDy9Lsk3fnEu9/wAAAABJRU5ErkJggg=="
+  },
+  "minecraft:warden": {
+    "readable": "Warden",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAZCAYAAAB3oa15AAACrUlEQVR4nO1WP2gTYRR/d5dcWkMsNLRaaKEBCdRBHQR1cOjgKOji5lJwEhzcndwdAp2ELk46BVzcOghicRGFHrZCAlZLK1FqmqTJ5XLy+5L3+d317sw/a4b84Pje9yfv/d773ntfiMYYY4wxRhZLhe+uEHKr7fEkkWvblBxCoEdtWi9fdK3oXwXOAoe+HFCiHn//lqzMjEYnBCszo8FmEBc/YlGKlm7eoa2Ve2Sv50PJG8u33Ouz8/R6fydUTyyREGOzXj8m1189D9Rtrz3TjOWym1172s6EfhzADw0iMi9ccRsfNkKdeGO9I0rPkVHaFXPHJwPut6LQxaGE3OzsBQE2HU7jflKIr9C5fYPcy1lxjYg2K+dzE8UtSTheLss1yPggxz59lHN8OM97DNYpbORWXdiEbcCTTj5oUYX0+fFDsi9dlUpahTZBJlspbGowzMTNRo0a5qQc9YMStabSci8IP78WtGTmvGunUvK29EzKY/fcoyehNRjpAP8ovnLXRU4iMuwIRw8kY5OniBp1qswtUHL3CzUdR65JGSlTq3rWAXbwaDH7h/iD+5q06ePiR1edRVUAGYXNtyAiqxD6G+rzi5TYKcp5aypNHH1RsIqdbjpfZBEHgZUanZxFVD0KDYPITFAlPetZT5b2haOkkFfhrOc1K5OnXjFwb09Nn5EFjfRQiXNOc0cC1OgD5R97A3Ho+QaiAPIgePTLFnOdtsXIHk6cjh9LoUER+VeiG3CBgpi7uS3JBwF7OIOzw0JsWIqQ44dKpIPAzuFsc1RuoNlpjYd7Bx7yWFM/dQ9neW1kbsBcOCveBKB68ZpcRwHzS43chxOi94c8bP+tCyGieH3R0+X7oID3ZAp12m95lLoQSJulmiDnz3G9VqXkkKJOqt5hKeKI+h+2Xs/0it/znHvJQiB/BAAAAABJRU5ErkJggg=="
+  },
+  "minecraft:witch": {
+    "readable": "Witch",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAUCAYAAAC07qxWAAABF0lEQVR4nGNgwALU1dT+o4sxYVP4/ccPDDFGQqbdvHULrIaFGNNwWk2RQkYYQ05ODu62X9x/GNi+Ilz16NEjRgwT2ZS4GMTtpcE0MoArlJGRYdA01GJ44f2J4ZsPA5jWNNQCi4MA3PwnT54wcL7hYJD4yMfAdZeBQeIGH8ODZ/fgocCILRawARZc4YYOwL5ePb8XbuqPr98YmNlYGf7++s3AwQ3xUGhiMSPcjb9//wZLggCMZsDma2ySMAPgvgZZ1zl1KlaFVYUFCIUgt1y+9pyhOr6QQdNMGCxx/dRbhtaF/QxrFvQhPNNQFPdfQUGJgZubE8W0r1+/Mzx4cI+hoW8RwjMwiRPHz4DZFpYmKJow0iO6AhgAABhcZMKlIustAAAAAElFTkSuQmCC"
+  },
+  "minecraft:wither_skeleton": {
+    "readable": "Wither Skeleton",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAj0lEQVR4nFVOuwrDMAyUi4dikyXFNBmKZu/6i5JvztJ/8OwpFI/BXlNOxSW9RfeQxBkROYiISikUQgClWiu11lRfHsx0HQYVWAK896rhmxjjAQNXffYlcHsOe4BL4D7PZEFSSmqIiM7Xuv60eS6Llnxv298n8Ns0fTugcc5Zgw5mJuccWWz5fVdx7hDGUfUHiME32Iz04YEAAAAASUVORK5CYII="
+  },
+  "minecraft:zombie": {
+    "readable": "Zombie",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAzklEQVR4nFWPTQ7BUBSFT3nVVPyFkIhJDTDSoaGwAVNjQ2voMizAGuzAwAo6ExI/iQkhvFa9vqYq7yYkzuTcc7+bk1ytP+0mABCHKWV/KhQzYF+oglVrEtifd+APiacQYKWyiXrVQkbXkTOyEGGAdqEDEUkcDzukGjkL3oVTlYJKkkvaqUb28DmWc5fA2BlC8AiL2YryYGJDGzm9RLUouZs1ud3qkJ/8Pdj99oKUW3jXGEXj/TvMV9II/AhMfeCFMeL7CzcA6ZJJc2AYdPwBfmxUGqEK53QAAAAASUVORK5CYII="
+  },
+  "minecraft:zombie_villager": {
+    "readable": "Zombie Villager",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAASCAYAAABSO15qAAABGUlEQVR4nO2QwUrDQBRFb0JsQxITK5VGrUqwdSm4EFcuXIlfYVf9Ddf+hb/hTnErCG67tAtralKbSZiY0Mg8CMi0GuhO8MBjHnfm3pk3CiQur04K11tD+MZR0zWYtoZ4mqPtugiTMa57t8r386ockLAZmQXCLPjkOZlL/deAkjTmdHM2NMD9GmnhKIGMJgspz2itmzqid4YiUdF0LDQMAykfVQdEAUdn04NmzzDBBA1PJXPwymivMkBwf3OHRdjHreo/2D1w8DgI0K9vYft8j0r0QhN7MoosHJ12i51Dk56rRjmsFQdTPcbquo6X5xhPDwOlcoQo4PCHDPvNFlj2AX88P/uPI5RstC0yl/1SXJx1ClHLuf/5Q3wBATJptCy3zhsAAAAASUVORK5CYII="
+  },
+  "minecraft:zombified_piglin": {
+    "readable": "Zombified Piglin",
+    "texture": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAA2klEQVR4nGPcs2fPfwYo+Pj+I8OWC60Mn59/YphrU8Lwl52HgYmfl5dBXFwcjNU01Bg4hIXBij+fugSmmTi4uBhu3bgFxi9fvmTIcu1j4JXkY2AS5GT48eY5AxNI1dLFCxmmTuxnAJnW2B/IEMJpysAgIcEgmZjNwPTj2zewUQJCQgwfP39mENVRhDjoxQuG5/OnMjCePnkS7MjDR44ybFm/jkE9iJPhx9u3YFMMv/JArIABkCl6nEFg9vx7exnOc39hYFy7ei3cmyDw6s0rMH3p+zqG11fuMwAABGhK6RwVIYAAAAAASUVORK5CYII="
+  }
+}

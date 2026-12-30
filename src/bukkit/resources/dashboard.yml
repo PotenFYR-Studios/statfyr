@@ -11,7 +11,11 @@
 # ---------------------------------------------------------
 
 # Serve the dashboard at /dashboard
-enabled: false
+enabled: true
+
+# Start website/ separately. Use its public HTTPS URL for remote visitors.
+# Leave blank for the bundled dashboard and its settings below.
+website-url: "http://127.0.0.1:3000"
 
 # ---------------------------------------------------------
 # BRANDING

@@ -48,7 +48,7 @@ final class ModDashboard {
                 .add("module_lookup", enabled(config, "lookup"))
                 .add("module_live", enabled(config, "players"))
                 .build();
-        DashboardHandler page = new DashboardHandler(() -> settings);
+        DashboardHandler page = new DashboardHandler(() -> settings, config.getProperty("website-url", ""));
         server.createContext("/dashboard", exchange -> {
             if (limit.allow(exchange.getRemoteAddress().getAddress(), requests, 60)) page.handle(exchange);
             else ResponseUtil.sendTooManyRequests(exchange, "Rate limit exceeded");

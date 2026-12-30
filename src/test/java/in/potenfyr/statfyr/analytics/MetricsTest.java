@@ -42,6 +42,9 @@ class MetricsTest {
         custom.put("minecraft:damage_taken", 50L);
         custom.put("minecraft:play_time", 1200L);
         custom.put("minecraft:jump", 7L);
+        custom.put("minecraft:chest_opened", 9L);
+        custom.put("minecraft:open_chest", 9L);
+        raw.put("minecraft:mined", Map.of("minecraft:diamond_ore", 4L, "minecraft:deepslate_diamond_ore", 8L));
 
         raw.put("minecraft:custom", custom);
 
@@ -62,6 +65,8 @@ class MetricsTest {
         assertEquals(10L, metrics.get(Metrics.PLAYER_KILLS));
         assertEquals(5L, metrics.get(Metrics.MOB_KILLS));
         assertEquals(7L, metrics.get(Metrics.JUMPS));
+        assertEquals(9L, metrics.get(Metrics.CHESTS_OPENED));
+        assertEquals(12L, metrics.get(Metrics.DIAMONDS_MINED));
         assertEquals(60L, metrics.get(Metrics.PLAYTIME));
     }
 

@@ -28,7 +28,7 @@ public final class ModServer {
     private static final Logger LOG = Logger.getLogger("Statfyr");
     private static final Set<String> METRICS = new HashSet<>(
             Metrics.extract(new PlayerStats(new UUID(0, 0), "", Map.of())).keySet());
-    static { METRICS.add(Metrics.SESSIONS); }
+    static { METRICS.add(Metrics.SESSIONS); METRICS.add(Metrics.PLAYER_KDR); }
     private ModSessions sessions;
     private LiveStats live;
     private final String loader;
@@ -166,7 +166,8 @@ public final class ModServer {
             if (path.equals("/api") || path.equals("/api/health")) {
                 ResponseUtil.sendOk(exchange, new JsonBuilder().add("status", "ok")
                         .add("platform", loader).add("source", "live_and_saved")
-                        .add("system", Map.of("platform", loader, "plugin_version",
+                        .add("players", Map.of("online", sessions.players.values().stream().filter(ModSessions.Session::online).count()))
+                        .add("system", Map.of("status", "ok", "platform", loader, "all_time_only", true, "plugin_version",
                                 Objects.toString(ModServer.class.getPackage().getImplementationVersion(), "dev"))).build());
                 return;
             }
@@ -184,10 +185,9 @@ public final class ModServer {
                 JsonBuilder json = new JsonBuilder().add("total_players", rows.size())
                         .add("online", sessions.players.values().stream().filter(ModSessions.Session::online).count())
                         .add("sessions_total", sessions.players.values().stream().mapToLong(ModSessions.Session::count).sum());
-                for (String metric : List.of(Metrics.PLAYTIME, Metrics.KILLS, Metrics.DEATHS,
-                        Metrics.BLOCKS_MINED, Metrics.ITEMS_CRAFTED, Metrics.JUMPS)) {
-                    long total = rows.values().stream().mapToLong(row -> row.get(metric)).sum();
-                    json.add(metric.equals(Metrics.PLAYTIME) ? "total_playtime_seconds" : metric, total);
+                json.add("total_playtime_seconds", rows.values().stream().mapToLong(row -> row.get(Metrics.PLAYTIME)).sum());
+                for (String metric : Metrics.SUMMARY) {
+                    json.add(metric, rows.values().stream().mapToLong(row -> row.get(metric)).sum());
                 }
                 ResponseUtil.sendOk(exchange, json.build());
                 return;
@@ -198,10 +198,19 @@ public final class ModServer {
                 var ids = Boolean.parseBoolean(query.get("online_only"))
                         ? sessions.players.keySet().stream().filter(id -> sessions.get(id).online()).sorted().toList()
                         : ids(dir);
-                int limit = HttpQuery.parseInt(query, "limit", ids.size(), 1, 100);
-                var players = ids.stream().limit(limit).map(id -> Map.of("uuid", id.toString(),
+                String search = query.getOrDefault("search", "").toLowerCase(Locale.ROOT);
+                if (!search.isEmpty()) ids = ids.stream().filter(id -> names.getOrDefault(id, "unknown")
+                        .toLowerCase(Locale.ROOT).contains(search)).toList();
+                if (query.containsKey("order")) {
+                    Comparator<UUID> order = Comparator.comparing(id -> names.getOrDefault(id, "unknown"), String.CASE_INSENSITIVE_ORDER);
+                    ids = ids.stream().sorted("desc".equalsIgnoreCase(query.get("order")) ? order.reversed() : order).toList();
+                }
+                int limit = HttpQuery.parseInt(query, "limit", Math.max(1, ids.size()), 1, 100);
+                int page = HttpQuery.parseInt(query, "page", 1, 1, Integer.MAX_VALUE);
+                var players = ids.stream().skip((page - 1L) * limit).limit(limit).map(id -> Map.of("uuid", id.toString(),
                         "name", names.getOrDefault(id, "unknown"), "online", sessions.get(id).online())).toList();
-                ResponseUtil.sendOk(exchange, new JsonBuilder().add("players", players).add("total", ids.size()).build());
+                ResponseUtil.sendOk(exchange, new JsonBuilder().add("players", players).add("total", ids.size())
+                        .add("page", page).add("limit", limit).build());
                 return;
             }
             String[] parts = path.split("/", -1);
@@ -235,7 +244,12 @@ public final class ModServer {
                             .add("online", session.online()).add("analytics", analytics)
                             .add("source", live.snapshots.containsKey(id) ? "live" : "saved_stats")
                             .add("readTimestamp", stats.getReadTimestamp()).add("summary", stats.summary());
-                    if (parts.length == 4) json.add("stats", stats.getRawStats());
+                    if (parts.length == 4) {
+                        var raw = stats.getRawStats();
+                        json.add("stats", raw).add("mined", raw.get(StatKeys.CATEGORY_MINED))
+                                .add("used", raw.get(StatKeys.CATEGORY_USED)).add("crafted", raw.get(StatKeys.CATEGORY_CRAFTED))
+                                .add("killed", raw.get(StatKeys.CATEGORY_KILLED)).add("killedBy", raw.get(StatKeys.CATEGORY_KILLED_BY));
+                    }
                     else {
                         var favorites = new HashMap<String, Object>();
                         favorite(favorites, "block", stats, StatKeys.CATEGORY_MINED);
@@ -267,14 +281,35 @@ public final class ModServer {
             return;
         }
         int limit = HttpQuery.parseInt(query, "limit", 10, 1, 100);
+        int page = HttpQuery.parseInt(query, "page", 1, 1, Integer.MAX_VALUE);
+        long offset = (page - 1L) * limit;
         var names = names();
         var scores = scores(dir);
-        var entries = scores.entrySet().stream().sorted(Comparator.comparingLong(
-                        (Map.Entry<UUID, Map<String, Long>> e) -> e.getValue().get(metric)).reversed())
-                .limit(limit).map(e -> Map.of("uuid", e.getKey().toString(), "name", names.getOrDefault(e.getKey(), "unknown"),
-                        "online", sessions.get(e.getKey()).online(), "value", e.getValue().get(metric))).toList();
+        boolean ratio = Metrics.PLAYER_KDR.equals(metric);
+        var ranked = scores.entrySet().stream().sorted(Comparator.comparingDouble(
+                        (Map.Entry<UUID, Map<String, Long>> e) -> ratio ? playerKdr(e.getValue()) : e.getValue().get(metric))
+                        .reversed().thenComparing(Map.Entry::getKey))
+                .skip(offset).limit(limit).toList();
+        var entries = new ArrayList<Map<String, Object>>();
+        for (var e : ranked) {
+            long value = ratio ? Math.round(playerKdr(e.getValue()) * 1000) : e.getValue().get(metric);
+            entries.add(Map.of("rank", offset + entries.size() + 1, "uuid", e.getKey().toString(),
+                    "name", names.getOrDefault(e.getKey(), "unknown"), "online", sessions.get(e.getKey()).online(),
+                    "value", value, "formatted", formatScore(metric, value)));
+        }
         ResponseUtil.sendOk(exchange, new JsonBuilder().add("stat", metric).add("period", "all_time")
-                .add("total", scores.size()).add("limit", limit).add("entries", entries).build());
+                .add("total", scores.size()).add("limit", limit).add("page", page).add("entries", entries).build());
+    }
+
+    private static double playerKdr(Map<String, Long> scores) {
+        return (double) scores.get(Metrics.PLAYER_KILLS) / Math.max(1L, scores.get(Metrics.DEATHS));
+    }
+
+    private static String formatScore(String metric, long value) {
+        if (Metrics.PLAYER_KDR.equals(metric)) return String.format(Locale.ROOT, "%.2f", value / 1000.0);
+        if (Metrics.PLAYTIME.equals(metric)) return value / 3600 + "h " + value / 60 % 60 + "m " + value % 60 + "s";
+        if (metric.startsWith("distance_")) return value / 100 + "m";
+        return Long.toString(value);
     }
 
     private static void favorite(Map<String, Object> result, String key, PlayerStats stats, String category) {

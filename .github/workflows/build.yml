@@ -38,6 +38,11 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+
       - name: Restore Gradle dependencies across build script changes
         uses: gradle/actions/setup-gradle@v6
 
@@ -50,12 +55,12 @@ jobs:
       - name: Test changelog replacement
         run: bash .github/scripts/test-changelog.sh
 
-      - name: Upload Bukkit
+      - name: Upload plugin
         uses: actions/upload-artifact@v7
         with:
-          name: Statfyr-${{ steps.package.outputs.version }}-bukkit
+          name: Statfyr-${{ steps.package.outputs.version }}-plugin
           if-no-files-found: error
-          path: build/libs/Statfyr-${{ steps.package.outputs.version }}-bukkit.jar*
+          path: build/libs/Statfyr-${{ steps.package.outputs.version }}-plugin.jar*
 
       - name: Upload Fabric-Forge-NeoForge
         uses: actions/upload-artifact@v7
@@ -63,6 +68,13 @@ jobs:
           name: Statfyr-${{ steps.package.outputs.version }}-mod
           if-no-files-found: error
           path: build/libs/Statfyr-${{ steps.package.outputs.version }}-mod.jar*
+
+      - name: Upload website
+        uses: actions/upload-artifact@v7
+        with:
+          name: Statfyr-${{ steps.package.outputs.version }}-website
+          if-no-files-found: error
+          path: build/libs/Statfyr-${{ steps.package.outputs.version }}-website.zip*
 
       - name: Upload Sources
         uses: actions/upload-artifact@v7

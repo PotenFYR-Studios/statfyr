@@ -240,7 +240,8 @@ public final class HttpServer {
             server.createContext(
                     "/dashboard",
                     router.auxiliary("/dashboard", "GET", new DashboardHandler(
-                            () -> plugin.getDashboardConfig().publicSettings(policy)))
+                            () -> plugin.getDashboardConfig().publicSettings(policy),
+                            plugin.getDashboardConfig().getWebsiteUrl()))
             );
 
             if (policy != null) server.createContext(PublicDashboard.ROOT, policy);

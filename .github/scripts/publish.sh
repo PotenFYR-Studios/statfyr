@@ -11,8 +11,8 @@ if [[ "$GITHUB_REF_TYPE" == branch ]] && ! git diff --quiet "$commit" "$branch" 
 fi
 
 assets=()
-for suffix in bukkit mod sources; do
-  jar="Statfyr-$VERSION-$suffix.jar"
+for suffix in plugin.jar mod.jar sources.jar website.zip; do
+  jar="Statfyr-$VERSION-$suffix"
   (cd build/libs && sha256sum "$jar" | diff - "$jar.sha256")
   assets+=("build/libs/$jar" "build/libs/$jar.sha256")
 done
