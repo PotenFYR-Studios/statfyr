@@ -27,6 +27,7 @@ public final class DashboardConfig {
 
     private volatile boolean enabled;
     private volatile String websiteUrl;
+    private volatile int websitePort;
 
     private volatile String title = "StatFYR";
 
@@ -98,6 +99,7 @@ public final class DashboardConfig {
         enabled =
                 yaml.getBoolean("enabled", false);
         websiteUrl = yaml.getString("website-url", "");
+        websitePort = yaml.getInt("website-port", websiteUrl.isEmpty() || "http://127.0.0.1:3000".equals(websiteUrl) ? 3000 : 0);
 
         title =
                 sanitize(yaml.getString("title", defaults.getString("title", "StatFYR")));
@@ -222,6 +224,8 @@ public final class DashboardConfig {
                 .add("module_lookup", isModuleEnabled("lookup"))
                 .add("module_live", isModuleEnabled("live")).build();
     }
+
+    public int getWebsitePort() { return websitePort; }
 
     public String getWebsiteUrl() {
         return websiteUrl;

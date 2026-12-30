@@ -541,7 +541,7 @@ Use `/api/leaderboard/player_kdr` for player kills divided by deaths. A player w
 
 ## GET `/dashboard`
 
-With a configured `website-url`, this endpoint returns a 302 redirect to the [custom website](README.md#custom-website-and-admin-panel). The following settings describe the bundled page served when the URL is blank.
+This endpoint redirects to the configured `website-url` or the running [embedded website](README.md#custom-website-and-admin-panel). With a blank URL and no running website, it serves the classic dashboard described below.
 
 [Public dashboard mode](README.md#public-dashboard-on-either-build) uses `/public/api` for health, server summary, online players, selected leaderboards and player summaries. Responses contain only fields allowed by the public privacy settings. Use the private authenticated API for integrations.
 

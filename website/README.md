@@ -2,14 +2,13 @@
 
 ## Install
 
-1. Install the matching `-plugin.jar` in `plugins/` or `-mod.jar` in `mods/`. Start Minecraft with Statfyr on `127.0.0.1:8080`.
-2. Extract the website ZIP **outside any public static directory**. Use Node.js 22.9 or newer. For a different OS or CPU than the build host, run `npm install --prefix dist/server --omit=dev` to install the matching native canvas library.
-3. Copy `.env.example` to `.env`. If Statfyr uses authentication, set `STATFYR_API_KEY` to its bearer key. Keep the key out of public settings.
-4. Run `node start.mjs` in the extracted folder. On first boot, the website generates a random 256-bit admin token and saves it to `.env`. The folder and file must be writable for this step. Existing tokens in the environment or file are preserved. To disable login, set `STATFYR_ADMIN_TOKEN=` explicitly before starting.
+1. Install Node.js 22.9+ on the Minecraft server PATH. Release JARs include native canvas support for Linux glibc x64 and ARM64 and Windows x64. Local builds include the build host’s native library.
+2. Install the plugin JAR in `plugins/` or the mod JAR in `mods/`. Start Minecraft. The JAR launches the site on loopback and supplies the API address and key. The default website port is 3000.
+3. The plugin stores website data in `plugins/statfyr/website/`. Mods use `config/statfyr/website/`. First boot generates a random 256-bit token in `.env` unless already configured. To disable login, set `STATFYR_ADMIN_TOKEN=` explicitly. To migrate an existing site, stop the old process and copy `.env`, `site.json` and `branding/` into the data folder before starting.
 
 Open [the website](http://127.0.0.1:3000) or [the admin panel](http://127.0.0.1:3000/admin). Sign in with the generated `STATFYR_ADMIN_TOKEN` from the private `.env` file. **Check Statfyr connection** tests the actual API even in preview mode. **Publish changes** writes `site.json` and reloads the site. A single writable Node process owns this file. Back up `site.json`, `.env` and `branding/` before replacing a deployment.
 
-For a public site, proxy HTTPS to the Node port. Set both `STATFYR_ADMIN_ORIGIN` and the public website URL to your HTTPS origin. For the plugin, set `enabled: true` and `website-url: "https://stats.example.org"` in `plugins/statfyr/dashboard.yml`. For mods use `enabled=true` and `website-url=https://stats.example.org` in `config/statfyr-dashboard.properties`. Substitute your own domain and restart. A blank URL selects the built-in dashboard.
+For a public site, proxy HTTPS to the Node port. Set both `STATFYR_ADMIN_ORIGIN` and the public website URL to your HTTPS origin. For the plugin, set `enabled: true` and `website-url: "https://stats.example.org"` in `plugins/statfyr/dashboard.yml`. For mods use `enabled=true` and `website-url=https://stats.example.org` in `config/statfyr-dashboard.properties`. Substitute your own domain and restart. Set `website-port` explicitly to 3000 when adding a public URL to an older config. Port 0 disables automatic launch. The classic dashboard is used with port 0 and an empty URL. Filtered public dashboard mode also disables automatic launch.
 
 ## Customization reference
 
@@ -31,7 +30,7 @@ Use the editor or change the following public fields in `site.json` and restart 
 
 Upload images in Appearance and review the preview before publishing. PNG, JPEG, GIF and WebP files can be up to 5 MiB and 16 megapixels each. Publishing retains older artwork on disk. Back up both `site.json` and `branding/`.
 
-For manual installation, create `branding/` next to `start.mjs`. Use letters, numbers, dashes or underscores in filenames and lowercase PNG, JPG, JPEG, GIF or WebP extensions. Only configured files are served. Use your own artwork or images you have permission to publish.
+For manual installation, create `branding/` in the website data directory. Use letters, numbers, dashes or underscores in filenames and lowercase PNG, JPG, JPEG, GIF or WebP extensions. Only configured files are served. Use your own artwork or images you have permission to publish.
 
 Use Community to add, reorder and edit entries. The example below is for manual edits to `site.json`. Replace the sample creator channel ID before enabling it.
 
@@ -57,16 +56,16 @@ News also accepts `eventDate` with a timezone, `openedTitle`, `openedText`, `ope
 
 | Private environment setting | Purpose |
 | --- | --- |
-| `HOST`, `PORT` | Node listens locally on `127.0.0.1:3000` by default. |
-| `STATFYR_API_URL` | Statfyr base URL, with or without `/api`. Use HTTPS for remote servers. Redirects are refused. |
-| `STATFYR_API_KEY` | Private bearer key, used only by Node. |
+| `HOST`, `PORT` | Development only. The embedded server uses loopback and `website-port`. |
+| `STATFYR_API_URL` | Supplied by the JAR. For development use the Statfyr base URL, with or without `/api`. Use HTTPS for remote servers. Redirects are refused. |
+| `STATFYR_API_KEY` | Supplied privately by the JAR. |
 | `STATFYR_ADMIN_TOKEN` | Independent, randomly generated administrator credential. Empty, short or reused API credentials disable login. |
 | `STATFYR_ADMIN_ORIGIN` | Exact browser origin including any nonstandard port, without a trailing slash. HTTP is accepted only on localhost and 127.0.0.1. |
 | `STATFYR_SAMPLE_DATA` | Set to `true` for preview data. Default is off. |
 
-Never put secrets into `site.json`, public files, or variables beginning with `VITE_`. Restrict filesystem access to the service account. Proxy the application only. Do not expose the private API or serve the extracted directory directly. Preserve the Origin header and allow 21 MiB multipart requests to `/api/admin`. JSON settings are limited to 128 KiB. Admin sessions use HttpOnly, SameSite Strict cookies with Secure on HTTPS. Sessions expire after an hour, on logout or when Node restarts. Ten failed logins in one minute temporarily block further attempts on that process. To rotate a generated token, remove its line from `.env` and restart. You can also run `node start.mjs --init-admin` to generate it before starting the service.
+Never put secrets into `site.json`, public files, or variables beginning with `VITE_`. Restrict filesystem access to the service account. Proxy the application only. Do not expose the private API or serve the extracted directory directly. Preserve the Origin header and allow 21 MiB multipart requests to `/api/admin`. JSON settings are limited to 128 KiB. Admin sessions use HttpOnly, SameSite Strict cookies with Secure on HTTPS. Sessions expire after an hour, on logout or when Node restarts. Ten failed logins in one minute temporarily block further attempts on that process. To rotate a generated token, remove its line from `.env` and restart.
 
-The standalone site exposes player names, UUIDs, join and session times, counters, rankings and recorded economy balances through its own server functions. It does not inherit the Java public dashboard filters. If those disclosures are inappropriate, restrict access to Node or use the filtered built-in dashboard. External skin, font, status, creator and image providers may receive visitor requests or public server and player identifiers.
+The full site exposes player names, UUIDs, join and session times, counters, rankings and recorded economy balances through its own server functions. It does not inherit the Java public dashboard filters. If those disclosures are inappropriate, restrict access to Node or use the filtered built-in dashboard. External skin, font, status, creator and image providers may receive visitor requests or public server and player identifiers.
 
 ## Statistics and compatibility
 

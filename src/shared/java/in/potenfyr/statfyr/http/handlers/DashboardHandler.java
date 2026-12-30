@@ -3,6 +3,7 @@ package in.potenfyr.statfyr.http.handlers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import in.potenfyr.statfyr.util.ResponseUtil;
+import in.potenfyr.statfyr.http.EmbeddedWebsite;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -17,8 +18,10 @@ public final class DashboardHandler implements HttpHandler {
     private final Supplier<String> config;
     private final String template;
     private final String website;
+    private final EmbeddedWebsite embedded;
 
-    public DashboardHandler(Supplier<String> config, String websiteUrl) throws IOException {
+    public DashboardHandler(Supplier<String> config, String websiteUrl, EmbeddedWebsite embedded) throws IOException {
+        this.embedded = embedded;
         this.config = config;
         website = websiteUrl.trim();
         if (!website.isEmpty()) {
@@ -58,8 +61,9 @@ public final class DashboardHandler implements HttpHandler {
         }
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.getResponseHeaders().set("Referrer-Policy", "no-referrer");
-        if (!website.isEmpty()) {
-            exchange.getResponseHeaders().set("Location", website);
+        String destination = website.isEmpty() ? embedded.url() : website;
+        if (!destination.isEmpty()) {
+            exchange.getResponseHeaders().set("Location", destination);
             exchange.sendResponseHeaders(302, -1);
             exchange.close();
             return;

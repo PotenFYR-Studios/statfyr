@@ -60,13 +60,18 @@ Try `curl http://127.0.0.1:8080/api/health`. If configured, add `-H "Authorizati
 
 ### Custom website and admin panel
 
-Download `Statfyr-<version>-website.zip` alongside the plugin or mod. Extract it to its own directory. Follow the [website setup, security and customization reference](website/README.md) to start the site. On first boot the website generates a private `STATFYR_ADMIN_TOKEN` in `.env` for sign-in at `/admin`. Existing tokens are preserved.
+Both the plugin and mod JAR include the full website. Install Node.js 22.9+ on the server PATH, then start Minecraft. Statfyr starts and stops the website automatically. Open [the site](http://127.0.0.1:3000) or [the admin panel](http://127.0.0.1:3000/admin) on the server. The first start generates a private `STATFYR_ADMIN_TOKEN` in the website data directory.
 
-The Node site reads the private API on port 8080. Keep that API private. The website publishes player profiles, UUIDs, sessions and statistics independently of the built-in public dashboard filters.
+| Build | Website data | Dashboard settings |
+| --- | --- | --- |
+| Plugin | `plugins/statfyr/website/` under the plugin data folder | `dashboard.yml` |
+| Mod | `config/statfyr/website/` | `config/statfyr-dashboard.properties` |
 
-New plugin installations redirect `/dashboard` to `http://127.0.0.1:3000`. Existing installations can set `enabled: true` and `website-url: "https://stats.example.org"` in `plugins/statfyr/dashboard.yml`. Mods use `enabled=true` and `website-url=https://stats.example.org` in `config/statfyr-dashboard.properties`. Use your actual public HTTPS address for remote visitors. Leave the URL blank for the bundled page. Restart after editing.
+Sign in with the token from `.env`. Back up this file, `site.json` and `branding/`. See [website setup, security and customization](website/README.md) for HTTPS and upgrades. Keep the private API separate from the public website. The site publishes player profiles, UUIDs, sessions and statistics. Filtered public dashboard mode disables the embedded site.
 
-From source, use JDK 21 or newer, Node.js 22.9 or newer and Bun. Run `./gradlew clean build` to test and package the plugin, mod, sources and website in `build/libs/`.
+Set `website-port` to change the loopback port. Use 0 with a blank `website-url` for the classic dashboard, or 0 with an external URL to redirect to an existing service. Restart after changes.
+
+From source, use JDK 21 or newer, Node.js 22.9 or newer and Bun. Run `./gradlew clean build` to test and package both JARs in `build/libs/`.
 
 ### Public dashboard on either build
 
@@ -394,7 +399,7 @@ Server placeholders:
 
 ## 🖥️ Web Dashboard
 
-An optional built-in dashboard is served at `/dashboard` when `website-url` is empty and `enabled: true` is set in
+The classic dashboard is served at `/dashboard` when `website-port: 0` is set, `website-url` is empty and `enabled: true` is set in
 `plugins/statfyr/dashboard.yml`. It is configured separately from the API (branding, theme,
 accent color, refresh interval, default leaderboard view) and each section can be toggled
 independently under `modules:` in that file (overview, charts, leaderboards, players,

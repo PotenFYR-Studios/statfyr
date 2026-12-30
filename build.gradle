@@ -189,6 +189,7 @@ def websiteBuild = tasks.register('websiteBuild', Exec) {
     inputs.files(fileTree('website') {
         include 'src/**', 'public/**', 'site.example.json', 'package.json', 'package-server.mjs', 'bun.lock', 'vite.config.ts', 'tsconfig.json'
     })
+    inputs.property('releasePlatforms', providers.environmentVariable('GITHUB_ACTIONS').orElse('false'))
     outputs.dir('website/dist')
 }
 def websiteCheck = tasks.register('websiteCheck', Exec) {
@@ -199,15 +200,28 @@ def websiteCheck = tasks.register('websiteCheck', Exec) {
 def websiteZip = tasks.register('websiteZip', Zip) {
     dependsOn websiteBuild
     mustRunAfter 'clean'
-    archiveFileName = "Statfyr-${project.version}-website.zip"
-    destinationDirectory = layout.buildDirectory.dir('libs')
+    archiveFileName = "website.zip"
+    destinationDirectory = layout.buildDirectory.dir('embedded')
     from('website') {
         include 'dist/public/**', 'dist/server/**', 'start.mjs', '.env.example', 'README.md'
         exclude '**/*.map'
     }
     from('website/site.example.json') { rename { 'site.json' } }
 }
-tasks.named('assemble') { dependsOn websiteZip }
+['jar', 'modJar'].each { name ->
+    tasks.named(name, Jar) {
+        from(websiteZip) { into 'statfyr' }
+    }
+}
+[plugin: releaseJar, mod: releaseMod].each { name, artifact ->
+    def smoke = tasks.register('checkWebsite' + name.capitalize(), JavaExec) {
+        classpath = files(artifact, sourceSets.test.output)
+        mainClass = "in.potenfyr.statfyr.http.WebsiteCheck"
+        environment.remove('STATFYR_ADMIN_TOKEN')
+        environment.remove('STATFYR_ADMIN_ORIGIN')
+    }
+    tasks.named('check') { dependsOn smoke }
+}
 tasks.named('check') { dependsOn websiteCheck }
 
 // Gradle does not order sibling dependencies of buildRelease.
@@ -223,7 +237,6 @@ tasks.register('buildRelease') {
     doLast {
         println "Release artifact: ${releaseJar.get().asFile}"
         println "Release artifact: ${releaseMod.get().asFile}"
-        println "Website: ${websiteZip.get().archiveFile.get().asFile}"
     }
 }
 

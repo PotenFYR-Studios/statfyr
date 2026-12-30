@@ -13,9 +13,10 @@
 # Serve the dashboard at /dashboard
 enabled: true
 
-# Start website/ separately. Use its public HTTPS URL for remote visitors.
-# Leave blank for the bundled dashboard and its settings below.
-website-url: "http://127.0.0.1:3000"
+# Start the website inside this JAR on loopback. Set 0 for the classic dashboard.
+website-port: 3000
+# Optional public HTTPS address for a reverse proxy.
+website-url: ""
 
 # ---------------------------------------------------------
 # BRANDING

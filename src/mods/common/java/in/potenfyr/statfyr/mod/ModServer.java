@@ -8,6 +8,7 @@ import in.potenfyr.statfyr.http.HttpQuery;
 import in.potenfyr.statfyr.http.Https;
 import in.potenfyr.statfyr.http.RequestAuth;
 import in.potenfyr.statfyr.http.PublicDashboard;
+import in.potenfyr.statfyr.http.EmbeddedWebsite;
 import in.potenfyr.statfyr.http.RequestLimit;
 import in.potenfyr.statfyr.model.PlayerStats;
 import in.potenfyr.statfyr.stats.StatKeys;
@@ -32,6 +33,7 @@ public final class ModServer {
     private ModSessions sessions;
     private LiveStats live;
     private final String loader;
+    private final EmbeddedWebsite website = new EmbeddedWebsite();
     private HttpServer server;
     private Path world;
     private Path userCache;
@@ -108,8 +110,9 @@ public final class ModServer {
             throw new IOException("https.enabled must be true or false");
         }
         server.createContext("/api", api);
+        int websitePort = 0;
         try {
-            ModDashboard.register(server, config.getParent(), privateLocked, policy, limit, requests);
+            websitePort = ModDashboard.register(server, config.getParent(), website, privateLocked, policy, limit, requests);
         } catch (IOException | IllegalArgumentException e) {
             LOG.log(Level.WARNING, "Dashboard unavailable. Check config/statfyr-dashboard.properties", e);
         }
@@ -118,6 +121,7 @@ public final class ModServer {
         scores = Map.of();
         refreshAt = 0;
         server.start();
+        website.start(root.resolve("config/statfyr/website"), websitePort, server, token);
         LOG.info("Statfyr listening on " + (server instanceof com.sun.net.httpserver.HttpsServer ? "https" : "http")
                 + "://" + bind + ":" + server.getAddress().getPort());
         return server.getAddress().getPort();
@@ -128,6 +132,7 @@ public final class ModServer {
     }
 
     public void stop() {
+        website.stop();
         if (server != null) {
             server.stop(0);
             server = null;

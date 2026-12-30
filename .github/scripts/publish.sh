@@ -11,7 +11,7 @@ if [[ "$GITHUB_REF_TYPE" == branch ]] && ! git diff --quiet "$commit" "$branch" 
 fi
 
 assets=()
-for suffix in plugin.jar mod.jar sources.jar website.zip; do
+for suffix in plugin.jar mod.jar sources.jar; do
   jar="Statfyr-$VERSION-$suffix"
   (cd build/libs && sha256sum "$jar" | diff - "$jar.sha256")
   assets+=("build/libs/$jar" "build/libs/$jar.sha256")
@@ -47,7 +47,7 @@ if gh release view "$tag" >/dev/null 2>&1; then
 
   # Retire only the previous Statfyr naming scheme after the new uploads succeed.
   names="$(gh release view "$tag" --json assets --jq '.assets[].name')"
-  for legacy in "Statfyr-$VERSION.jar" "Statfyr-$VERSION-universal.jar"; do
+  for legacy in "Statfyr-$VERSION.jar" "Statfyr-$VERSION-universal.jar" "Statfyr-$VERSION-website.zip"; do
     for name in "$legacy" "$legacy.sha256"; do
       if grep -Fxq "$name" <<< "$names"; then
         gh release delete-asset "$tag" "$name" --yes

@@ -3,6 +3,7 @@ package in.potenfyr.statfyr.mod;
 import com.sun.net.httpserver.HttpServer;
 import in.potenfyr.statfyr.http.handlers.DashboardHandler;
 import in.potenfyr.statfyr.http.PublicDashboard;
+import in.potenfyr.statfyr.http.EmbeddedWebsite;
 import in.potenfyr.statfyr.http.RequestLimit;
 import in.potenfyr.statfyr.util.ResponseUtil;
 import in.potenfyr.statfyr.util.JsonBuilder;
@@ -16,7 +17,7 @@ import java.util.logging.Logger;
 final class ModDashboard {
     private ModDashboard() {}
 
-    static void register(HttpServer server, Path configDir, boolean auth, PublicDashboard policy,
+    static int register(HttpServer server, Path configDir, EmbeddedWebsite website, boolean auth, PublicDashboard policy,
                          RequestLimit limit, int requests) throws IOException {
         Path file = configDir.resolve("statfyr-dashboard.properties");
         if (Files.notExists(file)) {
@@ -29,7 +30,7 @@ final class ModDashboard {
         try (var reader = Files.newBufferedReader(file)) {
             config.load(reader);
         }
-        if (!Boolean.parseBoolean(config.getProperty("enabled", "true"))) return;
+        if (!Boolean.parseBoolean(config.getProperty("enabled", "true"))) return 0;
         String accent = config.getProperty("accent", "#3ecf8e");
         int refresh = Integer.parseInt(config.getProperty("refresh-seconds", "30").trim());
         String settings = new JsonBuilder()
@@ -48,13 +49,15 @@ final class ModDashboard {
                 .add("module_lookup", enabled(config, "lookup"))
                 .add("module_live", enabled(config, "players"))
                 .build();
-        DashboardHandler page = new DashboardHandler(() -> settings, config.getProperty("website-url", ""));
+        DashboardHandler page = new DashboardHandler(() -> settings, config.getProperty("website-url", ""), website);
         server.createContext("/dashboard", exchange -> {
             if (limit.allow(exchange.getRemoteAddress().getAddress(), requests, 60)) page.handle(exchange);
             else ResponseUtil.sendTooManyRequests(exchange, "Rate limit exceeded");
         });
         if (policy != null) server.createContext(PublicDashboard.ROOT, policy);
         Logger.getLogger("Statfyr").info("Web dashboard enabled at /dashboard");
+        return policy == null ? Integer.parseInt(config.getProperty("website-port",
+                config.getProperty("website-url", "").isEmpty() ? "3000" : "0")) : 0;
     }
 
     private static boolean enabled(Properties config, String name) {

@@ -26,7 +26,7 @@ else
 fi
 
 cd build/libs
-for suffix in plugin.jar mod.jar sources.jar website.zip; do
+for suffix in plugin.jar mod.jar sources.jar; do
   jar="Statfyr-$version-$suffix"
   test -s "$jar"
   sha256sum "$jar" > "$jar.sha256"

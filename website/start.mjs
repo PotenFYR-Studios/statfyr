@@ -2,7 +2,13 @@ import { readFileSync, existsSync, appendFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+const embedded = process.argv.includes("--embedded");
+if (embedded) {
+  // The Java parent owns stdin. Exit even when Minecraft terminates unexpectedly.
+  process.stdin.on("end", () => process.exit(0)).resume();
+} else {
+  process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+}
 if (existsSync(".env")) process.loadEnvFile(".env");
 const initOnly = process.argv.includes("--init-admin");
 if (process.env.STATFYR_ADMIN_TOKEN === undefined) {
@@ -16,6 +22,11 @@ if (process.env.STATFYR_ADMIN_TOKEN === undefined) {
 if (initOnly) process.exit(0);
 process.env.HOST ??= "127.0.0.1";
 process.env.PORT ??= "3000";
+if (embedded) process.env.STATFYR_ADMIN_ORIGIN ??= "http://127.0.0.1:" + process.env.PORT;
+if (embedded && !existsSync("site.json")) {
+  const { copyFileSync, constants } = await import("node:fs");
+  copyFileSync(new URL("site.json", import.meta.url), "site.json", constants.COPYFILE_EXCL);
+}
 if (existsSync("site.json")) {
   globalThis.statfyrSite = JSON.parse(readFileSync("site.json", "utf8").replace(/^\uFEFF/, ""));
 }

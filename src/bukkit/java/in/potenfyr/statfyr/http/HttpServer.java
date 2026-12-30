@@ -46,6 +46,7 @@ public final class HttpServer {
 
     private com.sun.net.httpserver.HttpServer server;
 
+    private final EmbeddedWebsite website = new EmbeddedWebsite();
     private boolean running = false;
 
     public HttpServer(Statfyr plugin) {
@@ -102,6 +103,12 @@ public final class HttpServer {
         server.start();
 
         running = true;
+        if (plugin.getDashboardConfig() != null && plugin.getDashboardConfig().isEnabled()
+                && !plugin.getConfig().getBoolean("http.public-dashboard", false)) {
+            website.start(plugin.getDataFolder().toPath().resolve("website"),
+                    plugin.getDashboardConfig().getWebsitePort(), server,
+                    config.isAuthEnabled() ? config.getApiKey() : "");
+        }
 
         plugin.getLogger().info(
                 "HTTP server started on "
@@ -122,6 +129,7 @@ public final class HttpServer {
             return;
         }
 
+        website.stop();
         server.stop(
                 STOP_DELAY_SECONDS
         );
@@ -241,7 +249,7 @@ public final class HttpServer {
                     "/dashboard",
                     router.auxiliary("/dashboard", "GET", new DashboardHandler(
                             () -> plugin.getDashboardConfig().publicSettings(policy),
-                            plugin.getDashboardConfig().getWebsiteUrl()))
+                            plugin.getDashboardConfig().getWebsiteUrl(), website))
             );
 
             if (policy != null) server.createContext(PublicDashboard.ROOT, policy);
