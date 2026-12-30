@@ -224,7 +224,9 @@ export function Admin() {
           const key = String(issue.path[0]);
           setTab(groups.find((group) => group.some((field) => field === key))?.[0] ?? "Identity");
           const path = issue.path
-            .map((part) => (typeof part === "number" ? "#" + (part + 1) : labels[part] || part))
+            .map((part) =>
+              typeof part === "number" ? "#" + (part + 1) : labels[String(part)] || String(part),
+            )
             .join(" ");
           setMessage(path + " · " + issue.message);
         }

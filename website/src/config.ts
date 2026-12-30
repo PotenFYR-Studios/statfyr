@@ -115,7 +115,7 @@ const schema = z
   });
 
 export function parseSite(settings: unknown) {
-  return schema.parse({ ...defaults, ...z.record(z.unknown()).parse(settings) });
+  return schema.parse({ ...defaults, ...z.record(z.string(), z.unknown()).parse(settings) });
 }
 
 const settings =
