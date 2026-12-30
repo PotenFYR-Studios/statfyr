@@ -1,6 +1,7 @@
 package in.potenfyr.statfyr.util;
 
 import com.sun.net.httpserver.HttpExchange;
+import in.potenfyr.statfyr.http.PublicDashboard;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -39,6 +40,16 @@ public final class ResponseUtil {
 
         if (exchange == null) {
             return;
+        }
+
+        PublicDashboard policy = PublicDashboard.policy(exchange);
+        if (policy != null) {
+            try {
+                jsonBody = policy.project(PublicDashboard.path(exchange), statusCode, jsonBody);
+            } catch (RuntimeException invalid) {
+                statusCode = 500;
+                jsonBody = "{\"error\":true}";
+            }
         }
 
         // HEAD responses must carry headers only; writing a body throws.

@@ -282,6 +282,112 @@ class ModServerTest {
         assertArrayEquals("{".getBytes(UTF_8), Files.readAllBytes(file));
     }
 
+    private String dashboardApi(String settings) throws IOException {
+        Files.createDirectories(root.resolve("config"));
+        Files.writeString(root.resolve("config/statfyr.properties"),
+                "port=0\nbind-address=127.0.0.1\nworld=world\npublic-dashboard=true\n" + settings);
+        Files.createDirectories(root.resolve("world"));
+        return "http://127.0.0.1:";
+    }
+
+    private int status(String url, String method) throws Exception {
+        var request = (HttpURLConnection) new URL(url).openConnection();
+        request.setReadTimeout(5000);
+        request.setRequestMethod(method);
+        try {
+            return request.getResponseCode();
+        } finally {
+            request.disconnect();
+        }
+    }
+
+    @Test
+    void publicRoutesOnlyExposeDashboardFieldsEvenWithCredentials() throws Exception {
+        ModServer api = new ModServer("fabric");
+        try {
+            String base = dashboardApi("token=test\n") + api.start(root);
+            api.playerEvent(new FabricConnection(), true);
+            String id = new UUID(0, 1).toString();
+            String publicApi = base + "/public/api";
+            String html = page(base + "/dashboard");
+            assertTrue(html.contains("\"auth_required\":false"));
+            assertTrue(html.contains("\"uuids\":\"hide\""));
+            assertEquals(401, status(base + "/api/health", "GET"));
+            assertTrue(get(base + "/api/player/Alex/summary").has("uuid"));
+            assertEquals(405, status(publicApi + "/health", "POST"));
+            for (String path : new String[]{"/docs", "/player/Alex", "/player/Alex/sessions", "/players",
+                    "/player/" + id + "/summary", "/player/Alex/summary?extra=true", "/server/history",
+                    "/leaderboard/balance", "/player/a%2Fb/summary", "/network/report"}) {
+                assertEquals(404, status(publicApi + path, "GET"), path);
+            }
+            for (String path : new String[]{"/player/Alex/summary", "/players?limit=50&online_only=true",
+                    "/leaderboard/playtime?period=all_time&limit=50"}) {
+                String body = page(publicApi + path);
+                assertTrue(body.contains("Alex"));
+                assertFalse(body.contains(id));
+                assertFalse(body.contains("first_seen"));
+                assertFalse(body.contains("last_seen"));
+                assertFalse(body.contains("current_session"));
+                assertFalse(body.contains("readTimestamp"));
+            }
+            assertFalse(get(publicApi + "/player/Alex/summary").has("uuid"));
+            assertEquals(1, get(publicApi + "/server/summary").get("online").getAsInt());
+        } finally {
+            api.stop();
+        }
+    }
+
+    @Test
+    void masksIdentitiesAndBlocksLookupAndPresenceWhenHidden() throws Exception {
+        ModServer api = new ModServer("fabric");
+        try {
+            String base = dashboardApi("public.names=mask\npublic.uuids=mask\npublic.presence=hide\n"
+                    + "public.sessions=hide\npublic.statistics=mask\n") + api.start(root);
+            api.playerEvent(new FabricConnection(), true);
+            assertEquals(401, status(base + "/api/players", "GET"));
+            String url = base + "/public/api";
+            assertEquals(404, status(url + "/player/Alex/summary", "GET"));
+            assertEquals(404, status(url + "/players?limit=50&online_only=true", "GET"));
+            assertEquals(404, status(url + "/leaderboard/sessions", "GET"));
+            var entry = get(url + "/leaderboard/playtime").getAsJsonArray("entries").get(0).getAsJsonObject();
+            assertEquals("A***", entry.get("name").getAsString());
+            assertEquals("0000***", entry.get("uuid").getAsString());
+            assertEquals("***", entry.get("value").getAsString());
+            assertFalse(entry.has("online"));
+            assertFalse(get(url + "/server/summary").has("sessions_total"));
+        } finally {
+            api.stop();
+        }
+    }
+
+    @Test
+    void publicSettingsAllowOptInAndShareOneRequestBudget() throws Exception {
+        ModServer api = new ModServer("fabric");
+        try {
+            String base = dashboardApi("public.uuids=show\npublic.session-times=show\npublic.favorites=hide\n"
+                    + "rate-limit-requests=3\n") + api.start(root);
+            api.playerEvent(new FabricConnection(), true);
+            var player = get(base + "/public/api/player/" + new UUID(0, 1) + "/summary");
+            assertTrue(player.has("uuid"));
+            assertTrue(player.getAsJsonObject("analytics").has("first_seen"));
+            assertFalse(player.has("favorites"));
+            assertEquals(200, status(base + "/dashboard", "GET"));
+            assertEquals(401, status(base + "/api/players", "GET"));
+            assertEquals(429, status(base + "/public/api/health", "GET"));
+        } finally {
+            api.stop();
+        }
+    }
+
+    @Test
+    void rejectsInvalidPrivacyAndUnprotectedRemoteBindingsBeforeListening() throws Exception {
+        ModServer api = new ModServer("fabric");
+        dashboardApi("public.uuids=typo\n");
+        assertThrows(IllegalArgumentException.class, () -> api.start(root));
+        Files.writeString(root.resolve("config/statfyr.properties"), "port=0\nworld=world\nbind-address=0.0.0.0\n");
+        assertThrows(IOException.class, () -> api.start(root));
+    }
+
     private JsonObject get(String url) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setRequestProperty("Authorization", "Bearer test");

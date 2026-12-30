@@ -58,6 +58,61 @@ Edit `config/statfyr-dashboard.properties` and restart the server to change bran
 
 Try `curl http://127.0.0.1:8080/api/health`. If configured, add `-H "Authorization: Bearer <token>"`.
 
+### Public dashboard on either build
+
+Both builds default to `127.0.0.1:8080`. Public mode serves the website at `/dashboard` and a separate, read-only set of dashboard responses under `/public/api`. Visitors never need the private API token. Public mode is off by default.
+
+For Fabric, Forge and NeoForge, merge these settings into `config/statfyr.properties`. This example listens on every IPv4 interface. Use a specific local interface address to narrow access. For a same-host reverse proxy, keep `bind-address=127.0.0.1` and proxy only `/dashboard` and `/public/api/`.
+
+```properties
+bind-address=0.0.0.0
+port=25567
+public-dashboard=true
+rate-limit-requests=120
+public.names=show
+public.uuids=hide
+public.presence=show
+public.session-times=hide
+public.sessions=show
+public.statistics=show
+public.favorites=show
+public.totals=show
+```
+
+For Bukkit, enable the website in `dashboard.yml`, then merge these keys under the existing `http` section in `config.yml`.
+
+```yaml
+http:
+  bind-address: "0.0.0.0"
+  port: 25567
+  public-dashboard: true
+  public:
+    names: show
+    uuids: hide
+    presence: show
+    session-times: hide
+    sessions: show
+    statistics: show
+    favorites: show
+    totals: show
+```
+
+Restart after editing. Use [HTTPS](#https-on-either-build) for internet access. With native TLS configured, visit `https://your-host:25567/dashboard`. Binding alone does not enable TLS, allocate a hosting port or change firewall rules.
+
+| Group | Controls |
+|---|---|
+| names, uuids | Player identifiers. Masking leaves the first letter of a name or four UUID characters. Only visible identifiers can be used for lookup. |
+| presence | Online status and counts. Hiding or masking disables the online list and current session timer. |
+| session-times | First seen, last seen and current session length where available |
+| sessions | Session counts, averages, records and the sessions leaderboard |
+| statistics | Gameplay counters, playtime, ranks and gameplay leaderboards |
+| favorites | Favorite block, mob and item with counts |
+| totals | Total players, unique players and record concurrency |
+
+`show` publishes a group, `hide` removes it server-side and `mask` substitutes `***` for values except the identifier prefixes above. Masked rankings still reveal ordering. Visible lists can reveal counts. Public visual module switches only change layout. Use the privacy groups to restrict data. Public search accepts standard player names or visible UUIDs. Bukkit searches locally tracked profiles.
+
+In public mode, `/api` and Bukkit `/metrics` require a configured bearer key. With no key they are unavailable. Bukkit also requires `security.enable-api-key: true` to accept private credentials. Use HTTPS for remote private requests. The mod refuses non-loopback private-only bindings without both HTTPS and a token. The request budget is per connecting IP, shared by page and API requests (mod default 120 per minute). Behind a proxy, visitors share its budget. Bukkit uses its existing security limits and IP whitelist.
+
 ### HTTPS on either build
 
 HTTPS is off by default. Supply a JKS keystore with a private key and certificate for the hostname you use. Set the server environment variable `STATFYR_KEYSTORE_PASSWORD` and restart after editing the configuration. The key and store passwords must match.

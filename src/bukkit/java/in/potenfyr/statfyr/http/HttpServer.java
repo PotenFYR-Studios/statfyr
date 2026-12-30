@@ -148,8 +148,10 @@ public final class HttpServer {
 
     private void registerHandlers() throws IOException {
 
-        Router router =
-                new Router(plugin);
+        boolean publicMode = plugin.getConfig().getBoolean("http.public-dashboard", false);
+        Router router = new Router(plugin, publicMode);
+        PublicDashboard policy = publicMode ? new PublicDashboard(router,
+                key -> plugin.getConfig().getString("http." + key)) : null;
 
         // Health
         router.addHandler(
@@ -238,9 +240,10 @@ public final class HttpServer {
             server.createContext(
                     "/dashboard",
                     router.auxiliary("/dashboard", "GET", new DashboardHandler(
-                            () -> plugin.getDashboardConfig().publicSettings()))
+                            () -> plugin.getDashboardConfig().publicSettings(policy)))
             );
 
+            if (policy != null) server.createContext(PublicDashboard.ROOT, policy);
             plugin.getLogger().info(
                     "Web dashboard enabled at /dashboard"
             );
@@ -456,9 +459,7 @@ public final class HttpServer {
                 HttpExchange exchange
         ) throws IOException {
 
-            String path =
-                    exchange.getRequestURI()
-                            .getPath();
+            String path = PublicDashboard.path(exchange);
 
             String subPath =
                     PlayerAnalyticsHandler.extractSubPath(path);

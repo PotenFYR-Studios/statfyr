@@ -1051,6 +1051,18 @@ public final class AnalyticsManager {
         );
     }
 
+    /** Public searches stay local and never trigger remote name resolution. */
+    public UUID knownPlayer(String identifier) {
+        if (identifier.length() == 36) {
+            UUID id = UUID.fromString(identifier);
+            return profiles.containsKey(id) ? id : null;
+        }
+        for (Map.Entry<UUID, PlayerProfile> entry : profiles.entrySet()) {
+            if (identifier.equalsIgnoreCase(entry.getValue().name)) return entry.getKey();
+        }
+        return null;
+    }
+
     public Collection<PlayerProfile> allProfiles() {
 
         List<PlayerProfile> snapshots =

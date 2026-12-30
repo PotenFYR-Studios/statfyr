@@ -9,11 +9,8 @@ import in.potenfyr.statfyr.util.ResponseUtil;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.time.Instant;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 
 /**
@@ -28,10 +25,8 @@ import java.util.logging.Level;
  */
 public final class Router implements HttpHandler {
 
-    /**
-     * How often expired rate-limit entries are swept.
-     */
-    private static final long RATE_LIMIT_SWEEP_INTERVAL_MS = 60_000L;
+    private final RequestLimit limit = new RequestLimit();
+    private final boolean publicMode;
 
     /**
      * Longest prefix match wins.
@@ -41,25 +36,13 @@ public final class Router implements HttpHandler {
 
     private final Statfyr plugin;
 
-    /**
-     * Rate limit cache.
-     */
-    private final ConcurrentHashMap<String, RateLimitEntry>
-            rateLimitMap =
-            new ConcurrentHashMap<>();
-
-    /**
-     * Guards the periodic rate-limit sweep so it runs on one thread at a time.
-     */
-    private final AtomicBoolean sweeping =
-            new AtomicBoolean(false);
-
-    private volatile long lastSweepAt =
-            System.currentTimeMillis();
-
     public Router(Statfyr plugin) {
+        this(plugin, false);
+    }
 
+    Router(Statfyr plugin, boolean publicMode) {
         this.plugin = plugin;
+        this.publicMode = publicMode;
     }
 
     public void addHandler(
@@ -122,14 +105,12 @@ public final class Router implements HttpHandler {
             }
 
             if (!allowRequest(exchange)) return;
-            if (!isAuthorized(exchange)) {
+            if (PublicDashboard.policy(exchange) == null && !isAuthorized(exchange)) {
                 ResponseUtil.sendUnauthorized(exchange);
                 return;
             }
 
-            String requestPath =
-                    exchange.getRequestURI()
-                            .getPath();
+            String requestPath = PublicDashboard.path(exchange);
 
             HttpHandler matchedHandler =
                     findHandler(requestPath);
@@ -228,7 +209,10 @@ public final class Router implements HttpHandler {
 
     private boolean isAuthorized(HttpExchange exchange) {
         ConfigManager config = plugin.getConfigManager();
-        return !config.isAuthEnabled() || RequestAuth.bearer(exchange.getRequestHeaders(), config.getApiKey());
+        if (!config.isAuthEnabled()) return !publicMode;
+        if (publicMode && !(exchange instanceof com.sun.net.httpserver.HttpsExchange)
+                && !exchange.getLocalAddress().getAddress().isLoopbackAddress()) return false;
+        return RequestAuth.bearer(exchange.getRequestHeaders(), config.getApiKey());
     }
 
     private boolean allowRequest(HttpExchange exchange) throws IOException {
@@ -262,102 +246,10 @@ public final class Router implements HttpHandler {
     // Rate Limiting
     // -------------------------------------------------------------------------
 
-    private boolean isRateLimitAllowed(
-            HttpExchange exchange
-    ) {
-
-        ConfigManager config =
-                plugin.getConfigManager();
-
-        if (!config.isEnableRateLimit()) {
-            return true;
-        }
-
-        String ip =
-                getClientIp(exchange);
-
-        long now =
-                System.currentTimeMillis();
-
-        RateLimitEntry entry =
-                rateLimitMap.computeIfAbsent(
-                        ip,
-                        ignored -> new RateLimitEntry()
-                );
-
-        boolean allowed;
-
-        synchronized (entry) {
-
-            long elapsed =
-                    now - entry.windowStart;
-
-            if (elapsed >
-                    config.getRateLimitWindowSeconds()
-                            * 1000L) {
-
-                entry.windowStart = now;
-                entry.requests = 0;
-            }
-
-            entry.requests++;
-
-            allowed = entry.requests
-                    <= config.getRateLimitRequests();
-        }
-
-        sweepRateLimits(now);
-
-        return allowed;
-    }
-
-    /**
-     * Periodically removes rate-limit entries whose window has expired so the
-     * map cannot grow without bound (one entry per client IP otherwise).
-     */
-    private void sweepRateLimits(long now) {
-
-        if (now - lastSweepAt
-                < RATE_LIMIT_SWEEP_INTERVAL_MS) {
-            return;
-        }
-
-        if (!sweeping.compareAndSet(false, true)) {
-            return;
-        }
-
-        lastSweepAt = now;
-
-        try {
-
-            long windowMs =
-                    plugin.getConfigManager()
-                            .getRateLimitWindowSeconds()
-                            * 1000L;
-
-            Iterator<Map.Entry<String, RateLimitEntry>> iterator =
-                    rateLimitMap.entrySet().iterator();
-
-            while (iterator.hasNext()) {
-
-                Map.Entry<String, RateLimitEntry> mapEntry =
-                        iterator.next();
-
-                RateLimitEntry entry =
-                        mapEntry.getValue();
-
-                synchronized (entry) {
-
-                    if (now - entry.windowStart > windowMs * 2L) {
-                        iterator.remove();
-                    }
-                }
-            }
-
-        } finally {
-
-            sweeping.set(false);
-        }
+    private boolean isRateLimitAllowed(HttpExchange exchange) {
+        ConfigManager config = plugin.getConfigManager();
+        return (!publicMode && !config.isEnableRateLimit()) || limit.allow(exchange.getRemoteAddress().getAddress(),
+                config.getRateLimitRequests(), config.getRateLimitWindowSeconds());
     }
 
     // -------------------------------------------------------------------------
@@ -519,15 +411,4 @@ public final class Router implements HttpHandler {
                 : "unknown";
     }
 
-    // -------------------------------------------------------------------------
-    // Rate Limit Entry
-    // -------------------------------------------------------------------------
-
-    private static final class RateLimitEntry {
-
-        long windowStart =
-                System.currentTimeMillis();
-
-        int requests = 0;
-    }
 }

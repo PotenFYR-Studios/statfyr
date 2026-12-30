@@ -3,6 +3,7 @@ package in.potenfyr.statfyr.http.handlers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import in.potenfyr.statfyr.Statfyr;
+import in.potenfyr.statfyr.http.PublicDashboard;
 import in.potenfyr.statfyr.model.PlayerStats;
 import in.potenfyr.statfyr.util.JsonBuilder;
 import in.potenfyr.statfyr.util.ResponseUtil;
@@ -59,9 +60,9 @@ public final class PlayerSummaryHandler implements HttpHandler {
                 return;
             }
 
-            UUID playerUuid =
-                    plugin.getPlayerResolver()
-                            .resolveUuid(identifier);
+            UUID playerUuid = PublicDashboard.policy(exchange) == null
+                    ? plugin.getPlayerResolver().resolveUuid(identifier)
+                    : plugin.getAnalytics().knownPlayer(identifier);
 
             if (playerUuid == null) {
 

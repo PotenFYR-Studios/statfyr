@@ -535,6 +535,8 @@ Read-only Vault economy analytics (returns `{ "enabled": false }` when Vault is 
 
 ## GET `/dashboard`
 
+[Public dashboard mode](README.md#public-dashboard-on-either-build) uses `/public/api` for health, server summary, online players, selected leaderboards and player summaries. Responses contain only fields allowed by the public privacy settings. Use the private authenticated API for integrations.
+
 Both builds serve the same page. On Fabric, Forge and NeoForge, the dashboard is on by default and reads `config/statfyr-dashboard.properties` on startup. Its modules show live presence, session durations, online counters and all-time leaderboards. Mod session totals cover observed connections only. Offline counters come from Minecraft saves. See the [mod setup](README.md#dedicated-server-mods-experimental).
 
 On Bukkit, set `enabled: true` in `plugins/statfyr/dashboard.yml`. The YAML settings below apply to Bukkit.

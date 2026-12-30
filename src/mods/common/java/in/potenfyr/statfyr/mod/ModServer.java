@@ -7,6 +7,8 @@ import in.potenfyr.statfyr.analytics.Metrics;
 import in.potenfyr.statfyr.http.HttpQuery;
 import in.potenfyr.statfyr.http.Https;
 import in.potenfyr.statfyr.http.RequestAuth;
+import in.potenfyr.statfyr.http.PublicDashboard;
+import in.potenfyr.statfyr.http.RequestLimit;
 import in.potenfyr.statfyr.model.PlayerStats;
 import in.potenfyr.statfyr.stats.StatKeys;
 import in.potenfyr.statfyr.stats.VanillaStats;
@@ -34,6 +36,8 @@ public final class ModServer {
     private Path world;
     private Path userCache;
     private String token;
+    private boolean privateLocked;
+    private boolean remoteHttp;
     private Map<UUID, Map<String, Long>> scores = Map.of();
     private long refreshAt;
 
@@ -55,7 +59,11 @@ public final class ModServer {
         Path config = root.resolve("config/statfyr.properties");
         if (Files.notExists(config)) {
             Files.createDirectories(config.getParent());
-            Files.writeString(config, "port=8080\ntoken=\n# world=world\nhttps.enabled=false\n"
+            Files.writeString(config, "bind-address=127.0.0.1\nport=8080\nrate-limit-requests=120\n"
+                    + "public-dashboard=false\n# Public fields accept show, hide or mask\n"
+                    + "public.names=show\npublic.uuids=hide\npublic.presence=show\npublic.session-times=hide\n"
+                    + "public.sessions=show\npublic.statistics=show\npublic.favorites=show\npublic.totals=show\n"
+                    + "token=\n# world=world\nhttps.enabled=false\n"
                     + "https.keystore-path=config/statfyr.jks\n", java.nio.file.StandardOpenOption.CREATE_NEW);
         }
         Properties settings = read(config);
@@ -67,8 +75,27 @@ public final class ModServer {
         if (token == null || token.isBlank()) token = settings.getProperty("token", "");
         token = token.trim();
         int port = Integer.parseInt(settings.getProperty("port", "8080"));
-        InetSocketAddress address = new InetSocketAddress("127.0.0.1", port);
+        String bind = settings.getProperty("bind-address", "127.0.0.1").trim();
+        if (bind.isEmpty()) throw new IOException("Missing bind-address");
+        InetSocketAddress address = new InetSocketAddress(bind, port);
+        if (address.isUnresolved()) throw new IOException("Unknown bind-address");
+        int requests = Integer.parseInt(settings.getProperty("rate-limit-requests", "120"));
+        if (requests < 1) throw new IOException("rate-limit-requests must be positive");
+        RequestLimit limit = new RequestLimit();
+        com.sun.net.httpserver.HttpHandler api = exchange -> {
+            if (limit.allow(exchange.getRemoteAddress().getAddress(), requests, 60)) handle(exchange);
+            else ResponseUtil.sendTooManyRequests(exchange, "Rate limit exceeded");
+        };
+        String mode = settings.getProperty("public-dashboard", "false").trim();
+        if (!mode.matches("(?i)true|false")) throw new IOException("Invalid public-dashboard");
+        PublicDashboard policy = Boolean.parseBoolean(mode) ? new PublicDashboard(api, settings::getProperty) : null;
+        boolean remote = !address.getAddress().isLoopbackAddress();
+        privateLocked = policy != null || remote || !token.isEmpty();
         String https = settings.getProperty("https.enabled", "false").trim();
+        remoteHttp = remote && !"true".equalsIgnoreCase(https);
+        if (remote && policy == null && (token.isEmpty() || remoteHttp)) {
+            throw new IOException("Remote private API requires HTTPS and a token, or enable public-dashboard");
+        }
         if ("true".equalsIgnoreCase(https)) {
             Path keys = root.resolve(settings.getProperty("https.keystore-path", "config/statfyr.jks"));
             String password = System.getenv().getOrDefault("STATFYR_KEYSTORE_PASSWORD",
@@ -80,9 +107,9 @@ public final class ModServer {
         } else {
             throw new IOException("https.enabled must be true or false");
         }
-        server.createContext("/api", this::handle);
+        server.createContext("/api", api);
         try {
-            ModDashboard.register(server, config.getParent(), !token.isEmpty());
+            ModDashboard.register(server, config.getParent(), privateLocked, policy, limit, requests);
         } catch (IOException | IllegalArgumentException e) {
             LOG.log(Level.WARNING, "Dashboard unavailable. Check config/statfyr-dashboard.properties", e);
         }
@@ -92,7 +119,7 @@ public final class ModServer {
         refreshAt = 0;
         server.start();
         LOG.info("Statfyr listening on " + (server instanceof com.sun.net.httpserver.HttpsServer ? "https" : "http")
-                + "://127.0.0.1:" + server.getAddress().getPort());
+                + "://" + bind + ":" + server.getAddress().getPort());
         return server.getAddress().getPort();
     }
 
@@ -122,7 +149,8 @@ public final class ModServer {
 
     private void handle(HttpExchange exchange) throws IOException {
         try {
-            if (!token.isEmpty() && !RequestAuth.bearer(exchange.getRequestHeaders(), token)) {
+            if (PublicDashboard.policy(exchange) == null && privateLocked
+                    && (remoteHttp || !RequestAuth.bearer(exchange.getRequestHeaders(), token))) {
                 ResponseUtil.sendUnauthorized(exchange);
                 return;
             }
@@ -130,7 +158,7 @@ public final class ModServer {
                 ResponseUtil.sendMethodNotAllowed(exchange);
                 return;
             }
-            String path = exchange.getRequestURI().getPath();
+            String path = PublicDashboard.path(exchange);
             if (!path.equals("/api") && !path.startsWith("/api/")) {
                 ResponseUtil.sendNotFound(exchange, "Unknown endpoint");
                 return;

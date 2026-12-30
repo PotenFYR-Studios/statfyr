@@ -3,6 +3,7 @@ package in.potenfyr.statfyr.http.handlers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import in.potenfyr.statfyr.Statfyr;
+import in.potenfyr.statfyr.http.PublicDashboard;
 import in.potenfyr.statfyr.analytics.PlayerProfile;
 import in.potenfyr.statfyr.analytics.ServerStats;
 import in.potenfyr.statfyr.http.HttpQuery;
@@ -43,7 +44,7 @@ public final class ServerHandler implements HttpHandler {
             throws IOException {
 
         String path =
-                exchange.getRequestURI().getPath();
+                PublicDashboard.path(exchange);
 
         String suffix =
                 path.length() > "/api/server".length()

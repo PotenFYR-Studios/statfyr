@@ -19,6 +19,20 @@ http:
   # 127.0.0.1 = localhost only
   bind-address: "127.0.0.1"
 
+  # Serve filtered dashboard data without sharing the private API key.
+  # Also enable the website in dashboard.yml. Restart after changing.
+  public-dashboard: false
+  public:
+    # Each group accepts show, hide or mask.
+    names: show
+    uuids: hide
+    presence: show
+    session-times: hide
+    sessions: show
+    statistics: show
+    favorites: show
+    totals: show
+
   # Request timeout
   request-timeout-seconds: 15
 

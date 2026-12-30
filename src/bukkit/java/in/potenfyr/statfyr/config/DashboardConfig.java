@@ -1,6 +1,7 @@
 package in.potenfyr.statfyr.config;
 
 import in.potenfyr.statfyr.Statfyr;
+import in.potenfyr.statfyr.http.PublicDashboard;
 import in.potenfyr.statfyr.util.JsonBuilder;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -205,12 +206,13 @@ public final class DashboardConfig {
     // Getters
     // -------------------------------------------------------------------------
 
-    public String publicSettings() {
+    public String publicSettings(PublicDashboard policy) {
         return new JsonBuilder()
                 .add("title", title).add("subtitle", subtitle)
                 .add("theme", theme).add("accent", accent)
-                .add("refresh_seconds", refreshSeconds).add("api_base", apiBase)
-                .add("auth_required", plugin.getConfigManager().isAuthEnabled())
+                .add("refresh_seconds", refreshSeconds).add("api_base", policy == null ? apiBase : "")
+                .add("privacy", policy == null ? null : policy.settings())
+                .add("auth_required", policy == null && plugin.getConfigManager().isAuthEnabled())
                 .add("leaderboard_metric", leaderboardMetric)
                 .add("leaderboard_period", leaderboardPeriod)
                 .add("module_podium", isModuleEnabled("podium"))
