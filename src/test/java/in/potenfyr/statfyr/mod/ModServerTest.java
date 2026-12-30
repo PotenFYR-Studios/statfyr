@@ -20,12 +20,54 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyStore;
 import java.util.UUID;
+import java.util.Scanner;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ModServerTest {
     @TempDir Path root;
+
+    @Test
+    void servesSharedDashboardWithPublicSettingsOnlyAndSupportsDisablingIt() throws Exception {
+        Path config = Files.createDirectory(root.resolve("config"));
+        Files.write(config.resolve("statfyr.properties"),
+                "port=0\nworld=world\ntoken=private-test-value\n".getBytes(UTF_8));
+        Path dashboard = config.resolve("statfyr-dashboard.properties");
+        ModServer api = new ModServer("fabric");
+        try {
+            String base = "http://127.0.0.1:" + api.start(root);
+            assertTrue(Files.isRegularFile(dashboard));
+            String html = page(base + "/dashboard");
+            assertTrue(html.contains("Hall of fame"));
+            assertTrue(html.contains("\"auth_required\":true"));
+            assertTrue(html.contains("\"saved_stats\":true"));
+            assertFalse(html.contains("private-test-value"));
+            assertFalse(html.contains("${STATFYR_CONFIG}"));
+            api.stop();
+
+            Files.write(dashboard, "title=Test </script>\nmodules.players=false\n".getBytes(UTF_8));
+            base = "http://127.0.0.1:" + api.start(root);
+            html = page(base + "/dashboard/");
+            assertTrue(html.contains("Test \\u003c/script>"));
+            assertTrue(html.contains("\"module_live\":false"));
+            api.stop();
+
+            Files.write(dashboard, "enabled=false\n".getBytes(UTF_8));
+            base = "http://127.0.0.1:" + api.start(root);
+            HttpURLConnection disabled = (HttpURLConnection) new URL(base + "/dashboard").openConnection();
+            assertEquals(404, disabled.getResponseCode());
+            disabled.disconnect();
+        } finally {
+            api.stop();
+        }
+    }
+
+    private String page(String url) throws Exception {
+        try (Scanner scanner = new Scanner(new URL(url).openStream(), "UTF-8")) {
+            return scanner.useDelimiter("\\A").next();
+        }
+    }
 
     @Test
     void checksApiPathAndReturnsHeadersWithoutWritingAGzipBody() throws Exception {
@@ -98,7 +140,8 @@ class ModServerTest {
         Files.write(root.resolve("usercache.json"), ("[{\"uuid\":\"" + id + "\",\"name\":\"Alex\"}]").getBytes(UTF_8));
         Path stats = Files.createDirectories(root.resolve("custom").resolve(directory));
         Files.write(stats.resolve(id + ".json"),
-                "{\"stats\":{\"minecraft:custom\":{\"minecraft:play_one_minute\":120}}}".getBytes(UTF_8));
+                ("{\"stats\":{\"minecraft:custom\":{\"minecraft:play_one_minute\":120},"
+                        + "\"minecraft:mined\":{\"minecraft:stone\":42}}}").getBytes(UTF_8));
 
         ModServer api = new ModServer("test");
         try {
@@ -109,6 +152,12 @@ class ModServerTest {
             unauthorized.disconnect();
             assertEquals("test", get(base + "/health").get("platform").getAsString());
             assertEquals(1, get(base + "/players").get("total").getAsInt());
+            JsonObject overview = get(base + "/server/summary");
+            assertEquals(6, overview.get("total_playtime_seconds").getAsInt());
+            assertEquals(42, overview.get("blocks_mined").getAsInt());
+            JsonObject profile = get(base + "/player/alex/summary");
+            assertEquals("minecraft:stone", profile.getAsJsonObject("favorites").get("block").getAsString());
+            assertEquals(42, profile.getAsJsonObject("metrics").get("blocks_mined").getAsInt());
             assertEquals(120, get(base + "/player/alex").getAsJsonObject("summary").get("playTimeTicks").getAsInt());
             assertFalse(get(base + "/player/" + id + "/summary").has("stats"));
             assertEquals(6, get(base + "/leaderboard/playtime").getAsJsonArray("entries")

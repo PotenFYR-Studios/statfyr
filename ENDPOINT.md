@@ -535,7 +535,9 @@ Read-only Vault economy analytics (returns `{ "enabled": false }` when Vault is 
 
 ## GET `/dashboard`
 
-Optional, API-first dashboard. Enabled with `enabled: true` in `plugins/statfyr/dashboard.yml`.
+Both builds serve the same page. On Fabric, Forge and NeoForge, the dashboard is on by default and reads `config/statfyr-dashboard.properties` on startup. Its modules use saved player statistics and all-time leaderboards. See the [mod setup](README.md#dedicated-server-mods-experimental).
+
+On Bukkit, set `enabled: true` in `plugins/statfyr/dashboard.yml`. The YAML settings below apply to Bukkit.
 
 The server sends branding and feature settings from `dashboard.yml`. When API authentication is enabled,
 enter the API key over HTTPS or localhost. Authenticated requests require a same-origin API.

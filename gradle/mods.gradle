@@ -12,6 +12,7 @@ repositories {
 
 def common = sourceSets.create('modCommon') {
     java.setSrcDirs(['src/shared/java', 'src/mods/common/java'])
+    resources.setSrcDirs(['src/shared/resources', 'src/mods/common/resources'])
 }
 dependencies {
     modCommonCompileOnly 'com.google.code.gson:gson:2.8.9'
@@ -25,6 +26,7 @@ def modJar = tasks.register('modJar', Jar) {
     group = 'build'
     archiveBaseName = 'Statfyr'
     archiveClassifier = 'mod'
+    manifest.attributes('Implementation-Version': project.version.toString())
     from common.output
     from 'LICENSE', 'COMMONS-CLAUSE'
 }
@@ -127,6 +129,8 @@ def verifyJars = tasks.register('verifyJars') {
             new java.util.zip.ZipFile(file.get().asFile).withCloseable { zip ->
                 assert (metadata + ['plugin.yml']).findAll { zip.getEntry(it) } == (bukkit ? ['plugin.yml'] : metadata)
                 entries.each { assert zip.getEntry("in/potenfyr/statfyr/${it}.class") }
+                assert zip.getEntry('dashboard/index.html')
+                assert zip.getEntry(bukkit ? 'dashboard.yml' : 'statfyr-dashboard.properties')
                 if (!bukkit) {
                     compatibilityClasses.asFileTree.visit { compiled ->
                         if (!compiled.directory && compiled.name.endsWith('.class')) {

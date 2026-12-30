@@ -8,6 +8,7 @@ import in.potenfyr.statfyr.http.HttpQuery;
 import in.potenfyr.statfyr.http.Https;
 import in.potenfyr.statfyr.http.RequestAuth;
 import in.potenfyr.statfyr.model.PlayerStats;
+import in.potenfyr.statfyr.stats.StatKeys;
 import in.potenfyr.statfyr.stats.VanillaStats;
 import in.potenfyr.statfyr.util.JsonBuilder;
 import in.potenfyr.statfyr.util.ResponseUtil;
@@ -30,6 +31,8 @@ public final class ModServer {
     private Path world;
     private Path userCache;
     private String token;
+    private Map<UUID, Map<String, Long>> scores = Map.of();
+    private long refreshAt;
 
     public ModServer(String loader) {
         this.loader = loader;
@@ -74,6 +77,12 @@ public final class ModServer {
             throw new IOException("https.enabled must be true or false");
         }
         server.createContext("/api", this::handle);
+        try {
+            ModDashboard.register(server, config.getParent(), !token.isEmpty());
+        } catch (IOException | IllegalArgumentException e) {
+            LOG.log(Level.WARNING, "Dashboard unavailable. Check config/statfyr-dashboard.properties", e);
+        }
+        refreshAt = 0;
         server.start();
         LOG.info("Statfyr listening on " + (server instanceof com.sun.net.httpserver.HttpsServer ? "https" : "http")
                 + "://127.0.0.1:" + server.getAddress().getPort());
@@ -112,16 +121,38 @@ public final class ModServer {
             }
             if (path.equals("/api") || path.equals("/api/health")) {
                 ResponseUtil.sendOk(exchange, new JsonBuilder().add("status", "ok")
-                        .add("platform", loader).add("source", "saved_stats").build());
+                        .add("platform", loader).add("source", "saved_stats")
+                        .add("system", Map.of("platform", loader, "plugin_version",
+                                Objects.toString(ModServer.class.getPackage().getImplementationVersion(), "dev"))).build());
+                return;
+            }
+            if (path.equals("/api/docs")) {
+                ResponseUtil.sendOk(exchange, new JsonBuilder().add("source", "saved_stats")
+                        .add("endpoints", List.of("/api/health", "/api/server/summary", "/api/players",
+                                "/api/player/{name-or-uuid}", "/api/player/{name-or-uuid}/summary",
+                                "/api/leaderboard/{metric}")).add("metrics", SAVED_METRICS.stream().sorted().toList()).build());
                 return;
             }
             Path modern = world.resolve("players/stats");
             Path dir = Files.isDirectory(modern) ? modern : world.resolve("stats");
+            if (path.equals("/api/server/summary")) {
+                var rows = scores(dir);
+                JsonBuilder json = new JsonBuilder().add("total_players", rows.size());
+                for (String metric : List.of(Metrics.PLAYTIME, Metrics.KILLS, Metrics.DEATHS,
+                        Metrics.BLOCKS_MINED, Metrics.ITEMS_CRAFTED, Metrics.JUMPS)) {
+                    long total = rows.values().stream().mapToLong(row -> row.get(metric)).sum();
+                    json.add(metric.equals(Metrics.PLAYTIME) ? "total_playtime_seconds" : metric, total);
+                }
+                ResponseUtil.sendOk(exchange, json.build());
+                return;
+            }
             if (path.equals("/api/players")) {
                 var names = names();
-                var players = ids(dir).stream().map(id -> Map.of("uuid", id.toString(),
+                var ids = ids(dir);
+                int limit = HttpQuery.parseInt(HttpQuery.parse(exchange.getRequestURI()), "limit", ids.size(), 1, 100);
+                var players = ids.stream().limit(limit).map(id -> Map.of("uuid", id.toString(),
                         "name", names.getOrDefault(id, "unknown"))).toList();
-                ResponseUtil.sendOk(exchange, new JsonBuilder().add("players", players).add("total", players.size()).build());
+                ResponseUtil.sendOk(exchange, new JsonBuilder().add("players", players).add("total", ids.size()).build());
                 return;
             }
             String[] parts = path.split("/", -1);
@@ -141,6 +172,13 @@ public final class ModServer {
                     JsonBuilder json = new JsonBuilder().add("uuid", id.toString()).add("name", stats.getPlayerName())
                             .add("readTimestamp", stats.getReadTimestamp()).add("summary", stats.summary());
                     if (parts.length == 4) json.add("stats", stats.getRawStats());
+                    else {
+                        var favorites = new HashMap<String, Object>();
+                        favorite(favorites, "block", stats, StatKeys.CATEGORY_MINED);
+                        favorite(favorites, "mob", stats, StatKeys.CATEGORY_KILLED);
+                        favorite(favorites, "item", stats, StatKeys.CATEGORY_USED);
+                        json.add("favorites", favorites).add("metrics", Metrics.extract(stats));
+                    }
                     ResponseUtil.sendOk(exchange, json.build());
                     return;
                 }
@@ -164,15 +202,37 @@ public final class ModServer {
         }
         int limit = HttpQuery.parseInt(query, "limit", 10, 1, 100);
         var names = names();
-        Map<UUID, Long> scores = new LinkedHashMap<>();
-        for (UUID id : ids(dir)) {
-            scores.put(id, Metrics.extract(load(dir, id, names)).get(metric));
-        }
-        var entries = scores.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+        var scores = scores(dir);
+        var entries = scores.entrySet().stream().sorted(Comparator.comparingLong(
+                        (Map.Entry<UUID, Map<String, Long>> e) -> e.getValue().get(metric)).reversed())
                 .limit(limit).map(e -> Map.of("uuid", e.getKey().toString(), "name", names.getOrDefault(e.getKey(), "unknown"),
-                        "value", e.getValue())).toList();
+                        "value", e.getValue().get(metric))).toList();
         ResponseUtil.sendOk(exchange, new JsonBuilder().add("stat", metric).add("period", "all_time")
                 .add("total", scores.size()).add("limit", limit).add("entries", entries).build());
+    }
+
+    private static void favorite(Map<String, Object> result, String key, PlayerStats stats, String category) {
+        stats.getCategory(category).entrySet().stream().max(Map.Entry.comparingByValue()).ifPresent(entry -> {
+            result.put(key, entry.getKey());
+            result.put(key + "_count", entry.getValue());
+        });
+    }
+
+    // The overview and leaderboard share a scan. Keep numeric metrics only, never raw player files.
+    private Map<UUID, Map<String, Long>> scores(Path dir) throws IOException {
+        if (System.currentTimeMillis() < refreshAt) return scores;
+        Map<UUID, Map<String, Long>> next = new LinkedHashMap<>();
+        for (UUID id : ids(dir)) {
+            try {
+                next.put(id, Metrics.extract(load(dir, id, Map.of())));
+            } catch (IOException | RuntimeException e) {
+                LOG.log(Level.WARNING, "Skipping unreadable saved statistics for " + id, e);
+                if (scores.containsKey(id)) next.put(id, scores.get(id));
+            }
+        }
+        scores = next;
+        refreshAt = System.currentTimeMillis() + 10_000;
+        return scores;
     }
 
     private static PlayerStats load(Path dir, UUID id, Map<UUID, String> names) throws IOException {

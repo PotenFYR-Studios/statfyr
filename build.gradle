@@ -118,7 +118,7 @@ tasks.named('test') {
 
 sourceSets.main {
     java.setSrcDirs(['src/bukkit/java', 'src/shared/java'])
-    resources.setSrcDirs(['src/bukkit/resources'])
+    resources.setSrcDirs(['src/bukkit/resources', 'src/shared/resources'])
 }
 
 apply from: 'gradle/mods.gradle'

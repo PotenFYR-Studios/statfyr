@@ -39,13 +39,19 @@ Start the server once to create `config/statfyr.properties`. By default the API 
 
 The mod reads saved vanilla statistics from `stats/` or `players/stats/`. Changes appear after Minecraft saves. Names come from `usercache.json`. Use UUIDs for players missing from that cache.
 
+**Open [the built-in dashboard](http://127.0.0.1:8080/dashboard) on the server host.** Fabric, Forge and NeoForge serve the same page as Bukkit without a separate web adapter. The mod enables it by default. The dashboard uses the same port, HTTPS setting and API token as the mod. For remote hosting, proxy both `/dashboard` and `/api` on the same HTTPS origin.
+
+Edit `config/statfyr-dashboard.properties` and restart the server to change branding, theme, refresh interval, leaderboard metric or visible modules. Set `enabled=false` to disable the website. The overview and leaderboard share saved metrics for ten seconds. The dashboard shows saved players and all-time totals because save files do not provide live presence or session history.
+
 | GET path | Result |
 |---|---|
 | `/api`, `/api/health` | Loader and data source |
+| `/api/docs` | Saved-statistics endpoints and metrics |
+| `/api/server/summary` | Player count, playtime, kills, deaths, mining, crafting and jumps |
 | `/api/players` | Players with saved statistics |
 | `/api/player/{name-or-uuid}` | Summary and raw namespaced stats |
-| `/api/player/{name-or-uuid}/summary` | Summary only |
-| `/api/leaderboard/{metric}?limit=10` | All-time saved metrics such as kills, playtime in seconds and blocks mined. Each request reads all saved players. |
+| `/api/player/{name-or-uuid}/summary` | Summary, metrics and favorites |
+| `/api/leaderboard/{metric}?limit=10` | All-time saved metrics such as kills, playtime in seconds and blocks mined |
 
 Try `curl http://127.0.0.1:8080/api/health`. If configured, add `-H "Authorization: Bearer <token>"`.
 
@@ -58,7 +64,7 @@ HTTPS is off by default. Supply a JKS keystore with a private key and certificat
 
 Use `https://` on the same configured port. Bearer authentication is configured separately.
 
-The remaining sections describe the **Bukkit plugin**. Live tracking, session history, commands, dashboard, network reporting and plugin integrations remain Bukkit-only.
+The remaining sections describe the **Bukkit plugin**. Live tracking, session history, commands, network reporting and plugin integrations remain Bukkit-only.
 
 ## ✨ Features
 

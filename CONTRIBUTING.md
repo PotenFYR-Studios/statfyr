@@ -34,6 +34,7 @@ The compiled plugin, universal mod and combined sources archive land in `build/l
 | Folder | Responsibility |
 |---|---|
 | `src/shared/java` | Java 8 statistics parser, model, metrics and HTTP utilities used in both JARs |
+| `src/shared/resources/dashboard` | Built-in web dashboard bundled in both server JARs |
 | `src/bukkit` | Plugin code and resources |
 | `src/mods/common` | Saved-statistics API and dedicated server lifecycle |
 | `src/mods/{fabric,forge,neoforge}` | Loader entry points and metadata. Forge EventBus 7 has a separate compile classpath. |

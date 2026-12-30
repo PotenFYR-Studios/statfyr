@@ -39,6 +39,9 @@
     --green-border: rgba(0, 197, 115, 0.35);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html.saved .on-dot { display: none; }
+  html.saved .pcard .nm { overflow-wrap: anywhere; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 400 15px/1.55 var(--sans);
@@ -329,6 +332,17 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   "use strict";
 
   var CFG = window.STATFYR_CONFIG || {};
+  var saved = CFG.saved_stats === true;
+  document.documentElement.classList.toggle("light", CFG.theme === "light");
+  if (saved) {
+    document.documentElement.classList.add("saved");
+    document.getElementById("hero-sub").textContent = "All-time totals from the latest Minecraft saves.";
+    document.querySelector("#sec-live h3").textContent = "Saved players";
+    document.getElementById("q").placeholder = "Player name or UUID";
+    document.getElementById("period").hidden = true;
+    document.querySelector('#metric option[value="sessions"]').remove();
+    document.querySelector('#metric option[value="kdr"]').remove();
+  }
 
   function esc(v) {
     var d = document.createElement("div");
@@ -384,21 +398,31 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   function notError(d) { if (d && d.error) throw new Error(d.message || "failed"); return d; }
 
   function status(text, err) {
+    if (saved && text === "live") text = "saved stats";
     document.getElementById("live-text").textContent = text;
     document.getElementById("live").classList.toggle("err", !!err);
   }
 
   function renderStrip(s) {
     document.getElementById("hero-line").innerHTML =
-      esc(num(s.total_players)) + " players,<br />" + esc(dur(s.total_playtime_seconds)) + " played.";
-    document.getElementById("strip").innerHTML = [
+      esc(num(s.total_players)) + (s.total_players === 1 ? " player," : " players,") +
+      "<br />" + esc(dur(s.total_playtime_seconds)) + " played.";
+    var cells = saved ? [
+      { k: "Players", v: num(s.total_players) },
+      { k: "Kills", v: num(s.kills) },
+      { k: "Deaths", v: num(s.deaths) },
+      { k: "Blocks mined", v: num(s.blocks_mined) },
+      { k: "Items crafted", v: num(s.items_crafted) },
+      { k: "Jumps", v: num(s.jumps) }
+    ] : [
       { k: "Online now", v: num(s.online) },
       { k: "Unique today", v: num(s.unique_players_today) },
       { k: "Total players", v: num(s.total_players) },
       { k: "Sessions", v: num(s.sessions_total), small: (Number(s.sessions_per_day) || 0).toFixed(1) + "/day" },
       { k: "Avg session", v: dur(s.average_session_seconds) },
       { k: "Peak record", v: num(s.peak_all_time) }
-    ].map(function (c) {
+    ];
+    document.getElementById("strip").innerHTML = cells.map(function (c) {
       return '<div class="cell"><div class="k">' + esc(c.k) + '</div>' +
              '<div class="v">' + c.v + (c.small ? "<small>" + esc(c.small) + "</small>" : "") + "</div></div>";
     }).join("");
@@ -408,7 +432,13 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
 
   function fmtValue(e) {
     if (e.formatted !== undefined && e.formatted !== null) return e.formatted;
+    if (saved && currentMetric === "playtime") return dur(e.value);
+    if (saved && currentMetric === "distance_traveled") return (Number(e.value) / 100000).toFixed(2) + " km";
     return num(e.value);
+  }
+
+  function playerName(p) {
+    return saved && p.name === "unknown" ? p.uuid : p.name;
   }
 
   function renderPodium(entries) {
@@ -419,7 +449,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
       return '<div class="place' + (i === 0 ? " first" : "") + '">' +
              (i === 0 ? '<span class="crown">' + medals[0] + "</span>" : "") +
              '<div class="rank">' + (i === 0 ? "Champion" : "#" + (i + 1)) + "</div>" +
-             '<div class="name">' + esc(e.name) + "</div>" +
+             '<div class="name">' + esc(playerName(e)) + "</div>" +
              '<div class="score">' + esc(fmtValue(e)) + "</div></div>";
     }).join("") || '<div class="empty">No ranked players yet. Be the first.</div>';
   }
@@ -427,20 +457,22 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   function renderBoard(entries) {
     document.getElementById("board").innerHTML =
       entries.slice(0, 10).map(function (e, i) {
-        return '<tr class="top' + (i + 1) + '" data-name="' + esc(e.name) + '">' +
+        return '<tr class="top' + (i + 1) + '" data-name="' + esc(saved ? e.uuid : e.name) + '">' +
                '<td class="rk">#' + (i + 1) + "</td>" +
-               '<td><span class="on-dot' + (e.online ? "" : " off") + '"></span>' + esc(e.name) + "</td>" +
+               '<td><span class="on-dot' + (e.online ? "" : " off") + '"></span>' + esc(playerName(e)) + "</td>" +
                '<td class="num">' + esc(fmtValue(e)) + "</td></tr>";
       }).join("") || '<tr><td colspan="3" class="empty">No entries yet for this period.</td></tr>';
-    document.getElementById("board-count").textContent = num(entries.length) + " players";
+    document.getElementById("board-count").textContent = num(entries.length) + (entries.length === 1 ? " player" : " players");
   }
 
   function loadBoard() {
+    if (CFG.module_board === false && CFG.module_podium === false) return;
     var metric = document.getElementById("metric").value;
     var period = document.getElementById("period").value;
     currentMetric = metric;
     api("/api/leaderboard/" + encodeURIComponent(metric) + "?period=" + encodeURIComponent(period) + "&limit=50")
       .then(notError).then(function (data) {
+        if (metric !== currentMetric || period !== document.getElementById("period").value) return;
         var entries = data.entries || [];
         renderPodium(entries);
         renderBoard(entries);
@@ -460,6 +492,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   }
 
   function findUuid(name) {
+    if (saved) return Promise.resolve(name);
     return api("/api/players?limit=100").then(notError).then(function (data) {
       rememberNames(data.players);
       return nameCache[name.toLowerCase()] || null;
@@ -476,28 +509,43 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   }
 
   function showProfile(name) {
+    if (CFG.module_lookup === false) return;
     var box = document.getElementById("profile");
     box.classList.add("show");
     box.innerHTML = '<div class="profile-card"><div class="profile-sub">Looking up ' + esc(name) + "...</div></div>";
     findUuid(name).then(function (uuid) {
       if (!uuid) throw new Error("player not found");
-      return api("/api/player/" + uuid + "/summary").then(notError);
+      return api("/api/player/" + encodeURIComponent(uuid) + "/summary").then(notError);
     }).then(function (p) {
       var a = p.analytics || {};
       var c = p.combat || {};
       var mv = p.movement || {};
       var ac = p.activity || {};
       var fav = p.favorites || {};
+      var m = p.metrics || {};
+      var summary = p.summary || {};
       box.innerHTML =
         '<div class="profile-card">' +
         '<div class="profile-head">' +
-        '<span class="pname">' + esc(p.name) + "</span>" +
+        '<span class="pname">' + esc(playerName(p)) + "</span>" +
+        (saved ? '<span class="badge">Saved stats</span></div>' :
         '<span class="badge' + (p.online ? " on" : "") + '">' + (p.online ? "online" : "offline") + "</span>" +
         '<span class="badge">rank #' + esc(a.rank_playtime > 0 ? a.rank_playtime : "-") + " playtime</span>" +
         "</div>" +
         '<div class="profile-sub">First seen ' + esc(prettyDate(a.first_seen)) +
-        " &middot; last seen " + esc(prettyDate(a.last_seen)) + "</div>" +
+        " &middot; last seen " + esc(prettyDate(a.last_seen)) + "</div>") +
         '<div class="stat-grid">' +
+        (saved ?
+        stat("Playtime", summary.playTimeFormatted || dur(m.playtime)) +
+        stat("Kills", num(m.kills)) +
+        stat("Deaths", num(m.deaths)) +
+        stat("PvP kills", num(m.player_kills)) +
+        stat("Mob kills", num(m.mob_kills)) +
+        stat("Blocks mined", num(m.blocks_mined)) +
+        stat("Items crafted", num(m.items_crafted)) +
+        stat("Distance", Number(summary.distanceKm).toFixed(2) + " km") +
+        stat("Jumps", num(m.jumps)) +
+        stat("Items used", num(m.items_used)) :
         stat("Playtime", a.playtime_formatted || dur(a.playtime_seconds)) +
         stat("Sessions", num(a.sessions)) +
         stat("K/D ratio", Number(a.kdr || 0).toFixed(2)) +
@@ -507,7 +555,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
         stat("Items crafted", num(ac.items_crafted)) +
         stat("Distance", (Number(mv.total_distance_km) || 0).toFixed(1) + " km") +
         stat("Longest session", dur(a.longest_session_seconds)) +
-        stat("Active time", dur(a.active_seconds)) +
+        stat("Active time", dur(a.active_seconds))) +
         "</div>" +
         '<div class="fav-row">' +
         favCard("\u26CF", "Favorite block", prettyId(fav.block), fav.block_count) +
@@ -523,20 +571,21 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   }
 
   function loadLive() {
-    api("/api/players?limit=50&online_only=true").then(notError).then(function (data) {
+    if (CFG.module_live === false) return;
+    api("/api/players?limit=50" + (saved ? "" : "&online_only=true")).then(notError).then(function (data) {
       rememberNames(data.players);
       var players = data.players || [];
-      document.getElementById("live-count").textContent = num(players.length) + " online";
+      document.getElementById("live-count").textContent = num(players.length) + (saved ? " of " + num(data.total) : " online");
       var grid = document.getElementById("live-grid");
       if (!players.length) {
-        grid.innerHTML = '<div class="empty">Nobody is online right now.</div>';
+        grid.textContent = saved ? "No saved players yet." : "Nobody is online right now.";
         return;
       }
       grid.innerHTML = players.map(function (p) {
-        return '<div class="pcard" data-name="' + esc(p.name) + '">' +
-               '<div class="top"><span class="on-dot"></span><span class="nm">' + esc(p.name) +
-               '</span><span class="st">online</span></div>' +
-               '<div class="row"><span>view stats</span><b>click</b></div></div>';
+        return '<div class="pcard" data-name="' + esc(saved ? p.uuid : p.name) + '">' +
+               '<div class="top"><span class="on-dot"></span><span class="nm">' + esc(playerName(p)) +
+               '</span><span class="st">' + (saved ? "saved" : "online") + '</span></div>' +
+               (CFG.module_lookup === false ? "" : '<div class="row"><span>view stats</span><b>click</b></div>') + '</div>';
       }).join("");
       status("live", false);
     }).catch(function () {
@@ -546,6 +595,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   }
 
   document.getElementById("metric").value = currentMetric;
+  if (!document.getElementById("metric").value) document.getElementById("metric").value = "playtime";
   if (CFG.leaderboard_period) document.getElementById("period").value = CFG.leaderboard_period;
   document.getElementById("metric").addEventListener("change", loadBoard);
   document.getElementById("period").addEventListener("change", loadBoard);
@@ -565,7 +615,7 @@ window.STATFYR_CONFIG = ${STATFYR_CONFIG};
   });
   document.getElementById("live-grid").addEventListener("click", function (e) {
     var card = e.target.closest(".pcard");
-    if (card && card.dataset.name) {
+    if (CFG.module_lookup !== false && card && card.dataset.name) {
       document.getElementById("q").value = card.dataset.name;
       showProfile(card.dataset.name);
       document.getElementById("sec-lookup").scrollIntoView({ behavior: "smooth" });

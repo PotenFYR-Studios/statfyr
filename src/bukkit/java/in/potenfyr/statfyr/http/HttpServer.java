@@ -146,7 +146,7 @@ public final class HttpServer {
     // Routing
     // -------------------------------------------------------------------------
 
-    private void registerHandlers() {
+    private void registerHandlers() throws IOException {
 
         Router router =
                 new Router(plugin);
@@ -237,7 +237,8 @@ public final class HttpServer {
 
             server.createContext(
                     "/dashboard",
-                    router.auxiliary("/dashboard", "GET", new DashboardHandler(plugin))
+                    router.auxiliary("/dashboard", "GET", new DashboardHandler(
+                            () -> plugin.getDashboardConfig().publicSettings()))
             );
 
             plugin.getLogger().info(
