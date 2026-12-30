@@ -225,6 +225,8 @@ class PlayerStateManagerTest {
             );
 
             startBarrier.countDown();
+            executor.shutdown();
+            assertTrue(executor.awaitTermination(15, TimeUnit.SECONDS));
 
         } catch (InterruptedException interrupted) {
 

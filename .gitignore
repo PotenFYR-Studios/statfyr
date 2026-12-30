@@ -29,6 +29,14 @@ bin/
 logs/
 *.log
 
+# Local server secrets
+*.jks
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+
 # =========================================
 # Test / local server files
 # =========================================

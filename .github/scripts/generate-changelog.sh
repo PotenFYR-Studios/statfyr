@@ -25,16 +25,18 @@ SERVER="${GITHUB_SERVER_URL:-https://github.com}"
 # -----------------------------------------------------------------------------
 # Find the previous tag (excluding the tag being released).
 # -----------------------------------------------------------------------------
-PREV=""
+# Manual releases generate notes before gh creates the tag.
+REF=HEAD
 if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
-  PREV="$(git tag --sort=-v:refname | grep -v -x "${TAG}" | head -n1 || true)"
+  REF="refs/tags/${TAG}"
 fi
+PREV="$(git describe --tags --match 'v*' --exclude "$TAG" --abbrev=0 "$REF" 2>/dev/null || true)"
 
 if [ -n "${PREV}" ]; then
-  RANGE="${PREV}..${TAG}"
+  RANGE="${PREV}..${REF}"
   COMPARE="${SERVER}/${REPO}/compare/${PREV}...${TAG}"
 else
-  RANGE="${TAG}"
+  RANGE="${REF}"
   COMPARE="${SERVER}/${REPO}/commits/${TAG}"
 fi
 

@@ -438,7 +438,7 @@ which this server pushes). A single-server install returns just itself.
 ## POST `/api/network/report`
 
 Accepts a peer summary from another StatFYR instance (enabled with
-`network.accept-reports`). When `network.report-key` is set, send it in the
+`network.accept-reports`, disabled by default). Set a non-empty `network.report-key` on both servers and send it in the
 `X-StatFYR-Key` header. Reports expire after `network.report-ttl-seconds`.
 
 ```http
@@ -477,7 +477,7 @@ GET /api/custom/economy.balance
 
 ## GET `/metrics`
 
-When `integrations.prometheus.enabled: true`, exposes Prometheus-format metrics:
+Enable `integrations.prometheus.enabled` to expose Prometheus metrics. Configure the scraper with the API bearer key when authentication is enabled. IP restrictions and request limits also apply.
 
 ```text
 statfyr_online_players
@@ -537,16 +537,9 @@ Read-only Vault economy analytics (returns `{ "enabled": false }` when Vault is 
 
 Optional, API-first dashboard. Enabled with `enabled: true` in `plugins/statfyr/dashboard.yml`.
 
-The dashboard consumes the same public REST API as every other client. It is configured entirely
-from `dashboard.yml` (title, subtitle, theme, accent color, refresh interval, default leaderboard
-view) and visitors are never asked to type an API key into the page: the server injects its
-configuration on load, including the API key when both of these hold:
-
-- `embed-api-key: true` in `dashboard.yml` (default)
-- `security.enable-api-key: true` with a non-empty `api-key` in `config.yml`
-
-Only leave `embed-api-key` enabled where `/dashboard` is not publicly reachable (LAN, reverse
-proxy with its own authentication).
+The server sends branding and feature settings from `dashboard.yml`. When API authentication is enabled,
+enter the API key over HTTPS or localhost. Authenticated requests require a same-origin API.
+The browser keeps the key in page memory until reload. The server ignores legacy `embed-api-key` settings.
 
 ### Modules
 
@@ -572,7 +565,6 @@ theme: "dark"            # dark | light
 accent: "#8b5cf6"
 refresh-seconds: 30
 api-base: ""             # empty = same origin
-embed-api-key: true
 leaderboard:
   metric: "kills"
   period: "all_time"

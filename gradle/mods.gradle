@@ -1,0 +1,152 @@
+// Only loader events are linked. No mapped Minecraft classes or bundled server libraries.
+repositories {
+    ['fabricmc': 'https://maven.fabricmc.net/',
+     'minecraftforge': 'https://maven.minecraftforge.net/',
+     'neoforged': 'https://maven.neoforged.net/releases/'].each { vendor, repo ->
+        exclusiveContent {
+            forRepository { maven { url = repo } }
+            filter { includeGroupAndSubgroups("net.$vendor") }
+        }
+    }
+}
+
+def common = sourceSets.create('modCommon') {
+    java.setSrcDirs(['src/shared/java', 'src/mods/common/java'])
+}
+dependencies {
+    modCommonCompileOnly 'com.google.code.gson:gson:2.8.9'
+    testImplementation common.output
+}
+tasks.named(common.compileJavaTaskName) { options.release = 17 }
+
+// Package one implementation per API. Compile the same sources against the
+// other supported releases during check, without putting duplicate classes in the JAR.
+def modJar = tasks.register('modJar', Jar) {
+    group = 'build'
+    archiveBaseName = 'Statfyr'
+    archiveClassifier = 'mod'
+    from common.output
+    from 'LICENSE', 'COMMONS-CLAUSE'
+}
+tasks.named('assemble') { dependsOn modJar }
+tasks.named('sourcesJar') {
+    from('src/mods') { into 'mods' }
+}
+def compatibilityClasses = files()
+def adapter = { name, folder, libraries, ship ->
+    def set = sourceSets.create(name) {
+        java.setSrcDirs(["src/mods/$folder"])
+        compileClasspath += common.output
+    }
+    libraries.each { coordinate ->
+        dependencies.add(set.compileOnlyConfigurationName, coordinate) { transitive = false }
+    }
+    tasks.named(set.compileJavaTaskName) {
+        options.release = 17
+        javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+    }
+    // New loader APIs require JDK 25 to read. Older mod scanners need Java 17 class files.
+    configurations.named(set.compileClasspathConfigurationName) {
+        attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+    }
+    if (ship) modJar.configure { from set.output }
+    else compatibilityClasses.from(set.output.classesDirs)
+    return set
+}
+
+def fabric = [
+    ['0.4.5+64b7c69360', '2.1.1+cc71601c60'],
+    ['0.4.32+1802ada577', '2.2.23+1802ada577'],
+    ['1.0.5+4ebb5c083e', '2.6.15+4ebb5c083e'],
+    ['2.0.6+fcdff87f5d', '4.1.9+ffef5f675d'],
+    ['2.2.0+d014d2f6ed', '4.1.16+d014d2f6ed']
+]
+fabric.eachWithIndex { versions, index ->
+    adapter("fabric$index", 'fabric/java', [
+            'net.fabricmc:fabric-loader:0.19.3',
+            "net.fabricmc.fabric-api:fabric-api-base:${versions[0]}",
+            "net.fabricmc.fabric-api:fabric-lifecycle-events-v1:${versions[1]}"
+    ], index == 0)
+}
+
+def forge = [
+    '1.18.2': ['40.3.12', '5.0.7'],
+    '1.20.1': ['47.4.10', '6.0.5'],
+    '1.20.4': ['49.2.13', '6.2.33'],
+    '1.21.1': ['52.0.28', '6.2.33'],
+    '1.21.11': ['61.2.4', '7.0.5'],
+    '26.3': ['66.1.8', '7.0.6'],
+    '26.4.1': ['68.0.2', '7.0.6']
+]
+forge.each { mc, versions ->
+    def (version, bus) = versions
+    def modern = bus.startsWith('7.')
+    def classifier = mc == '1.21.11' ? 'universal-srg' : 'universal'
+    def libraries = ["net.minecraftforge:forge:$mc-$version:$classifier@jar", "net.minecraftforge:eventbus:$bus"]
+    if (!modern) libraries.add("net.minecraftforge:javafmllanguage:$mc-$version")
+    def set = adapter('forge' + mc.replace('.', '_'), modern ? 'forge/eventbus7' : 'forge/java',
+            libraries, mc in ['1.18.2', '1.21.11'])
+    if (!modern) set.compileClasspath += files(provider { sourceSets.forge1_21_11.output })
+}
+
+def neo = [
+    '1.21.1': ['21.1.172', '4.0.42'],
+    '1.21.11': ['21.11.45', '10.0.36'],
+    '26.3': ['26.3.0.8-beta', '12.0.0'],
+    '26.4.1': ['26.4.1.7-beta', '13.0.5']
+]
+neo.each { mc, versions ->
+    adapter('neo' + mc.replace('.', '_'), 'neoforge/java', [
+            "net.neoforged:neoforge:${versions[0]}:universal@jar",
+            "net.neoforged.fancymodloader:loader:${versions[1]}",
+            'net.neoforged:mergetool:2.0.7:api@jar',
+            'net.neoforged:bus:8.0.5'
+    ], mc == '1.21.1')
+}
+
+def ranges = { versions -> versions.keySet().collect { "[$it]" }.join(',') }
+def values = [version: project.version.toString(), forgeRange: ranges(forge), neoRange: ranges(neo)]
+modJar.configure {
+    inputs.properties(values)
+    from 'src/mods/fabric/resources', 'src/mods/forge/resources', 'src/mods/neoforge/resources'
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml']) { expand(values) }
+}
+
+def pluginJar = tasks.named('jar')
+def verifyJars = tasks.register('verifyJars') {
+    group = 'verification'
+    dependsOn pluginJar, modJar
+    def plugin = pluginJar.flatMap { it.archiveFile }
+    def mod = modJar.flatMap { it.archiveFile }
+    inputs.files(plugin, mod, compatibilityClasses)
+    doLast {
+        def metadata = ['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']
+        [plugin, mod].each { file ->
+            def bukkit = file == plugin
+            def entries = bukkit ? ['Statfyr'] : ['mod/ModServer', 'mod/FabricMod', 'mod/ForgeMod', 'mod/Forge7Events', 'mod/NeoForgeMod']
+            new java.util.zip.ZipFile(file.get().asFile).withCloseable { zip ->
+                assert (metadata + ['plugin.yml']).findAll { zip.getEntry(it) } == (bukkit ? ['plugin.yml'] : metadata)
+                entries.each { assert zip.getEntry("in/potenfyr/statfyr/${it}.class") }
+                if (!bukkit) {
+                    compatibilityClasses.asFileTree.visit { compiled ->
+                        if (!compiled.directory && compiled.name.endsWith('.class')) {
+                            def packaged = zip.getEntry(compiled.relativePath.pathString)
+                            assert zip.getInputStream(packaged).bytes == compiled.file.bytes
+                        }
+                    }
+                }
+                zip.entries().each { item ->
+                    if (item.name.endsWith('.class')) {
+                        def data = new DataInputStream(zip.getInputStream(item))
+                        data.skipBytes(6)
+                        assert data.readUnsignedShort() == (bukkit ? 52 : 61)
+                    } else if (item.name in metadata || item.name == 'plugin.yml') {
+                        def text = zip.getInputStream(item).text
+                        assert text.contains(values.version) && !text.contains('${')
+                    }
+                }
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn verifyJars }

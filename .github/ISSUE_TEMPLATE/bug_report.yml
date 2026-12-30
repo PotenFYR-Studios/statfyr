@@ -22,9 +22,10 @@ body:
   - type: dropdown
     id: plugin-version
     attributes:
-      label: Plugin version
+      label: Statfyr version
       description: Run `/statfyr status` or check the jar filename.
       options:
+        - 1.0.0
         - 1.0.0-BETA
         - Other (please specify below)
     validations:
@@ -47,6 +48,10 @@ body:
         - Paper
         - Spigot
         - Purpur
+        - Folia
+        - Fabric
+        - Forge
+        - NeoForge
         - Other fork (please specify below)
     validations:
       required: true

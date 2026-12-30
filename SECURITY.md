@@ -4,7 +4,7 @@
 
 | Version        | Supported |
 |----------------|-----------|
-| 1.0.0-BETA (master) | ✅ |
+| 1.0.0 (master) | ✅ |
 
 ## Reporting a Vulnerability
 
@@ -35,5 +35,6 @@ We will acknowledge reports as soon as possible, work with you to understand and
 
 Statfyr exposes an HTTP API on your server. Keep these in mind when assessing a report:
 
-- An instance started with default settings on a publicly reachable host is **insecure by design**: the README and docs call out enabling `security.enable-api-key` and HTTPS as required hardening. Deployment mistakes like this are not plugin vulnerabilities, though documentation gaps about them are welcome reports.
+- Fresh installs listen on loopback. Existing installations keep their configured address and CORS policy. Review both before upgrading. Require authentication and TLS before exposing player statistics to a network.
+- Rotate any API key previously embedded in the dashboard. Peer reporting requires a separate shared key.
 - Reports about the plugin's own code (auth bypass, injection into responses, rate-limit or whitelist bypass, path traversal, etc.) are exactly what we want.

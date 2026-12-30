@@ -1,9 +1,9 @@
-name: Build Plugin
+name: Build plugin and mods
 
 on:
+  workflow_dispatch:
   push:
-    branches:
-      - master
+    branches: ['**']
 
   pull_request:
     branches:
@@ -19,36 +19,45 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: gradle
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
+      - name: Build, test and checksum all distributions
+        id: package
+        run: bash .github/scripts/build.sh
 
-      - name: Build with Gradle
-        run: ./gradlew --no-daemon clean build
-
-      - name: Verify Java 8 bytecode
-        shell: bash
-        run: |
-          JAR="$(ls build/libs/Statfyr-*.jar | grep -v sources | head -n1)"
-          test -n "${JAR}"
-          MAJOR="$(javap -verbose -cp "${JAR}" in.potenfyr.statfyr.util.JsonBuilder \
-                    | awk '/major version/ {print $3}')"
-          echo "Class file major version: ${MAJOR}"
-          if [ "${MAJOR}" != "52" ]; then
-            echo "Expected Java 8 (major 52) bytecode"; exit 1
-          fi
-
-      - name: Upload artifact
+      - name: Upload Bukkit
         uses: actions/upload-artifact@v7
         with:
-          name: Statfyr
-          path: |
-            build/libs/Statfyr-*.jar
-            !build/libs/*-sources.jar
+          name: Statfyr-${{ steps.package.outputs.version }}-bukkit
+          if-no-files-found: error
+          path: build/libs/Statfyr-${{ steps.package.outputs.version }}-bukkit.jar*
+
+      - name: Upload Fabric-Forge-NeoForge
+        uses: actions/upload-artifact@v7
+        with:
+          name: Statfyr-${{ steps.package.outputs.version }}-mod
+          if-no-files-found: error
+          path: build/libs/Statfyr-${{ steps.package.outputs.version }}-mod.jar*
+
+      - name: Upload Sources
+        uses: actions/upload-artifact@v7
+        with:
+          name: Statfyr-${{ steps.package.outputs.version }}-Sources
+          if-no-files-found: error
+          path: build/libs/Statfyr-${{ steps.package.outputs.version }}-sources.jar*
+
+      - name: Upload failed test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Statfyr-test-reports
+          path: build/reports/tests/test
+          if-no-files-found: ignore

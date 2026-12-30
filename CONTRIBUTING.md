@@ -6,10 +6,10 @@ Thanks for your interest in contributing! This file covers everything you need t
 
 | | |
 |---|---|
-| Language | Java 8 bytecode (compiled with a modern JDK via `--release 8`) |
+| Language | Java 8 bytecode for Bukkit, Java 17 for the universal mod |
 | Build system | Gradle (Kotlin-free Groovy DSL, `build.gradle` + wrapper) |
-| Platform API | Paper 1.16.5 (`com.destroystokyo.paper:paper-api`), compile-only |
-| Runtime support | Bukkit · Spigot · Paper · Purpur · Folia — Minecraft **1.8.x – 26.x** |
+| Platform API | Paper 1.16.5, Fabric, Forge and NeoForge, compile-only |
+| Runtime support | See the [loader matrix](README.md#choose-a-server-build) |
 | HTTP server | `com.sun.net.httpserver` (JDK built-in) |
 | Dependencies | **None** bundled beyond the platform API; please keep it that way |
 
@@ -19,7 +19,7 @@ StatfyR compiles against the **oldest supported API** and reaches newer/older AP
 
 ## Prerequisites
 
-- **JDK 17 or newer** to run Gradle ([Temurin](https://adoptium.net/) recommended, the same distribution CI uses)
+- **JDK 25** for the full build ([Temurin](https://adoptium.net/) recommended, the same distribution CI uses)
 - The **Gradle wrapper** is committed, so no Gradle install is required
 - For manual testing: any Bukkit-family server on 1.8.x–26.x
 
@@ -29,13 +29,24 @@ StatfyR compiles against the **oldest supported API** and reaches newer/older AP
 ./gradlew clean build
 ```
 
-The compiled plugin lands at `build/libs/Statfyr-<version>.jar` (version from `gradle.properties`). This is exactly what CI runs, so if it builds locally it will build there.
+The compiled plugin, universal mod and combined sources archive land in `build/libs/`. Set the version in `gradle.properties` or pass `-Pversion=1.2.3`. Run `bash .github/scripts/build.sh` to reproduce CI with checksum files.
+
+| Folder | Responsibility |
+|---|---|
+| `src/shared/java` | Java 8 statistics parser, model, metrics and HTTP utilities used in both JARs |
+| `src/bukkit` | Plugin code and resources |
+| `src/mods/common` | Saved-statistics API and dedicated server lifecycle |
+| `src/mods/{fabric,forge,neoforge}` | Loader entry points and metadata. Forge EventBus 7 has a separate compile classpath. |
+| `src/test` | Tests for both distributions |
+
+Keep mapped game classes out of the mod adapters. Add loader API versions in `gradle/mods.gradle`. The build compares the compiled adapter classes to the universal JAR and fails if a target produces different bytecode. On a dedicated server, verify startup, query `/api/health`, save a player's statistics, query the player by UUID, then stop and restart to check port cleanup.
 
 Useful tasks:
 
 ```bash
 ./gradlew jar              # build only the plugin JAR
-./gradlew buildRelease     # clean + build and print the artifact path
+./gradlew modJar           # build only the universal mod
+./gradlew buildRelease     # clean, verify and print both artifact paths
 ./gradlew publishToMavenLocal
 ```
 
@@ -46,7 +57,7 @@ docker run --rm -u "$(id -u):$(id -g)" \
   -e HOME=/tmp -e GRADLE_USER_HOME=/tmp/gradle-home \
   -v /tmp/gradle-home:/tmp/gradle-home \
   -v "$PWD":/workspace -w /workspace \
-  eclipse-temurin:21-jdk ./gradlew --no-daemon clean build
+  eclipse-temurin:25-jdk ./gradlew --no-daemon clean build
 ```
 
 ## Testing Your Changes
@@ -99,9 +110,8 @@ If your change affects endpoints, JSON shapes, config keys, or commands, update 
 
 ## CI
 
-- **`build.yml`**: builds the plugin with Gradle on every push and PR targeting `master`, verifies Java 8 bytecode, and uploads the jar as an artifact
+- **`build.yml`** runs on branch pushes, PRs targeting `master`, and manual dispatches. It verifies loader compatibility and uploads separate plugin, universal mod and source downloads with SHA-256 checksums.
 - **`release.yml`**: builds and publishes a GitHub Release on `v*` tags (replacing assets and merging the changelog if the version already exists)
-- **`docs-pages.yml`**: builds the docs site; pushes to `master` deploy it to GitHub Pages
 
 ## Reporting Issues
 

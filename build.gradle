@@ -8,11 +8,11 @@
  *   ./gradlew build        # compile + jar
  *   ./gradlew clean jar    # just the plugin JAR
  *
- * Output: build/libs/Statfyr-<version>.jar
+ * Outputs: build/libs/Statfyr-<version>-bukkit.jar and Statfyr-<version>-mod.jar
  *
  * The resulting JAR contains ZERO runtime dependencies (the embedded HTTP
- * server and JSON writer are part of the JDK / this codebase) and targets
- * Java 8 bytecode for maximum server compatibility.
+ * server and JSON writer are part of the JDK / this codebase). The Bukkit
+ * plugin targets Java 8 and the universal mod targets Java 17.
  * =============================================================================
  */
 
@@ -76,7 +76,7 @@ dependencies {
     // reflection so the plugin works when these plugins are absent.
     compileOnly 'me.clip:placeholderapi:2.11.7'
 
-    // Unit tests (none yet, but keeps the test source set working).
+    // Unit tests
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
     // Gson is provided by the server at runtime; tests need it directly.
@@ -90,8 +90,7 @@ dependencies {
 // Java / compiler configuration
 // -----------------------------------------------------------------------------
 java {
-    // No toolchain: Statfyr intentionally emits Java 8 bytecode regardless of
-    // the JDK running the build, so 1.8.x servers (Java 8) can load it too.
+    // Keep the Bukkit plugin compatible with Java 8.
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
 
@@ -101,7 +100,7 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     // Emit Java 8 bytecode while compiling against a modern JDK.
-    options.release = providers.gradleProperty('javaRelease').get().toInteger()
+    options.release.convention(providers.gradleProperty('javaRelease').get().toInteger())
     // Silence "source value 8 is obsolete" warnings from newer JDKs.
     options.compilerArgs += ['-Xlint:-options']
 }
@@ -113,7 +112,16 @@ tasks.withType(Javadoc).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
+    environment.remove('STATFYR_KEYSTORE_PASSWORD')
+    environment.remove('STATFYR_API_KEY')
 }
+
+sourceSets.main {
+    java.setSrcDirs(['src/bukkit/java', 'src/shared/java'])
+    resources.setSrcDirs(['src/bukkit/resources'])
+}
+
+apply from: 'gradle/mods.gradle'
 
 // -----------------------------------------------------------------------------
 // Resources — expand plugin.yml placeholders from gradle.properties
@@ -133,6 +141,7 @@ processResources {
 
     // Only plugin.yml is templated. Binary assets (PNGs) and config.yml are
     // copied verbatim.
+    inputs.properties(templateValues)
     filesMatching('plugin.yml') {
         expand(templateValues)
     }
@@ -147,7 +156,7 @@ processResources {
 tasks.named('jar', Jar) {
     archiveBaseName = 'Statfyr'
     archiveVersion = project.version
-    archiveClassifier = ''
+    archiveFileName = "Statfyr-${project.version}-bukkit.jar"
 
     manifest {
         attributes(
@@ -166,14 +175,21 @@ tasks.named('jar', Jar) {
 // Convenience: `./gradlew buildRelease` prints the artifact path.
 // -----------------------------------------------------------------------------
 def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def releaseMod = tasks.named('modJar', Jar).flatMap { it.archiveFile }
+
+// Gradle does not order sibling dependencies of buildRelease.
+tasks.withType(JavaCompile).configureEach { mustRunAfter 'clean' }
+tasks.withType(ProcessResources).configureEach { mustRunAfter 'clean' }
+tasks.named('sourcesJar') { mustRunAfter 'clean' }
 
 tasks.register('buildRelease') {
     group = 'build'
-    description = 'Builds the release plugin JAR and prints its path.'
+    description = 'Builds and verifies both release JARs and prints their paths.'
     dependsOn tasks.named('clean')
-    dependsOn tasks.named('jar')
+    dependsOn tasks.named('build')
     doLast {
         println "Release artifact: ${releaseJar.get().asFile}"
+        println "Release artifact: ${releaseMod.get().asFile}"
     }
 }
 

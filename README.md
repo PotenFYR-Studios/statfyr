@@ -20,6 +20,46 @@ Stats are read **asynchronously, off the main thread**, and served from an in-me
 
 ---
 
+## Choose a server build
+
+Install **one** JAR from the [release assets](https://github.com/PotenFYR-Studios/statfyr/releases). The sources archive is for developers.
+
+| Server | Minecraft targets | Install |
+|---|---|---|
+| Bukkit, Spigot, Paper, Purpur, Folia | 1.8.x through 26.x | `Statfyr-<version>-bukkit.jar` in `plugins/` |
+| Fabric with matching Fabric API | 1.18.2 through 26.4.1 | `Statfyr-<version>-mod.jar` in `mods/` |
+| Forge | 1.18.2, 1.20.1, 1.20.4, 1.21.1, 1.21.11, 26.3, 26.4.1 | Same `-mod.jar` in `mods/` |
+| NeoForge | 1.21.1, 1.21.11, 26.3, 26.4.1 | Same `-mod.jar` in `mods/` |
+
+### Dedicated server mods (experimental)
+
+The mod targets Java 17 bytecode. Use the Java runtime required by your Minecraft version. The build checks loader APIs at compile time. Live server compatibility still needs validation, including intermediate Fabric versions.
+
+Start the server once to create `config/statfyr.properties`. By default the API listens on `127.0.0.1:8080` and uses `level-name` from `server.properties`. Set `world` to the actual world directory if you use a custom launch path. Set `port` or a bearer `token` as needed, then restart. Use a TLS reverse proxy and set a token before allowing remote access.
+
+The mod reads saved vanilla statistics from `stats/` or `players/stats/`. Changes appear after Minecraft saves. Names come from `usercache.json`. Use UUIDs for players missing from that cache.
+
+| GET path | Result |
+|---|---|
+| `/api`, `/api/health` | Loader and data source |
+| `/api/players` | Players with saved statistics |
+| `/api/player/{name-or-uuid}` | Summary and raw namespaced stats |
+| `/api/player/{name-or-uuid}/summary` | Summary only |
+| `/api/leaderboard/{metric}?limit=10` | All-time saved metrics such as kills, playtime in seconds and blocks mined. Each request reads all saved players. |
+
+Try `curl http://127.0.0.1:8080/api/health`. If configured, add `-H "Authorization: Bearer <token>"`.
+
+### HTTPS on either build
+
+HTTPS is off by default. Supply a JKS keystore with a private key and certificate for the hostname you use. Set the server environment variable `STATFYR_KEYSTORE_PASSWORD` and restart after editing the configuration. The key and store passwords must match.
+
+- In the mod's `config/statfyr.properties`, set `https.enabled=true` and `https.keystore-path=config/statfyr.jks`.
+- In the plugin's `config.yml`, set `enabled: true` and `keystore-path` under `https`.
+
+Use `https://` on the same configured port. Bearer authentication is configured separately.
+
+The remaining sections describe the **Bukkit plugin**. Live tracking, session history, commands, dashboard, network reporting and plugin integrations remain Bukkit-only.
+
 ## ✨ Features
 
 - 📊 **Full stat access**: all nine vanilla statistic categories, live for online players and parsed from vanilla stat files for offline ones
@@ -169,7 +209,7 @@ The config file is generated at `plugins/statfyr/config.yml` on first run. The c
 ```yaml
 http:
   port: 8080
-  bind-address: "0.0.0.0"    # use 127.0.0.1 to keep the API localhost-only
+  bind-address: "127.0.0.1"
 
 https:
   enabled: false
@@ -181,7 +221,8 @@ security:
   enable-rate-limit: true
   rate-limit-requests: 120
   rate-limit-window-seconds: 60
-  enable-cors: true
+  enable-cors: false
+  allowed-origins: []
   enable-ip-whitelist: false
   allowed-ips: []
 
@@ -202,7 +243,7 @@ collection:
 | `STATFYR_API_KEY`           | `security.api-key`         |
 | `STATFYR_KEYSTORE_PASSWORD` | `https.keystore-password`  |
 
-> Some keys shipped in `config.yml` (compression, async, cache, docs, and a few others) are read but **not yet enforced** in the 1.0.0-BETA build; the [configuration reference](https://docs.potenfyr.in/repo/statfyr/configuration) marks every key as enforced or reserved.
+> Some settings for compression, async processing and caching are reserved. Check the [configuration reference](https://docs.potenfyr.in/repo/statfyr/configuration) before relying on them.
 
 ## 🔒 Securing Your API
 
@@ -285,10 +326,10 @@ accent color, refresh interval, default leaderboard view) and each section can b
 independently under `modules:` in that file (overview, charts, leaderboards, players,
 retention, segments, network).
 
-The page never asks visitors for an API key: the server injects its configuration (and,
-when `embed-api-key: true` and API auth is on, the key itself) on load. Keep the dashboard
-behind a reverse proxy or on a LAN when the key is embedded. See [ENDPOINT.md](ENDPOINT.md)
-for the full `dashboard.yml` reference.
+When API authentication is on, open the dashboard over HTTPS or localhost and enter your key.
+The dashboard keeps it in page memory and sends it only to the same origin. The old
+`embed-api-key` setting is ignored. Rotate any key previously embedded in a dashboard.
+See [ENDPOINT.md](ENDPOINT.md) for configuration.
 
 ## 🔌 Integrations
 

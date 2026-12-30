@@ -5,9 +5,8 @@
  *
  * This project was migrated from Maven (pom.xml) to Gradle.
  *
- * The build intentionally compiles against the *oldest* Bukkit/Paper API that
- * Statfyr supports (1.16.5) and emits Java 8 bytecode. This produces a single
- * JAR that runs on every server type and version from 1.8.x through 26.x:
+ * The plugin compiles against Paper 1.16.5 and emits Java 8 bytecode.
+ * The universal mod is built separately by gradle/mods.gradle.
  *
  *   Spigot · Paper · Purpur · Folia · Bukkit forks
  *

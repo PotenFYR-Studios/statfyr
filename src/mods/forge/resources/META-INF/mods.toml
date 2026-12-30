@@ -1,0 +1,17 @@
+modLoader="javafml"
+loaderVersion="[40,)"
+license="Apache-2.0 + Commons Clause"
+
+[[mods]]
+modId="statfyr"
+version="${version}"
+displayName="Statfyr"
+description="HTTP API for Minecraft player statistics."
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.statfyr]]
+modId="minecraft"
+mandatory=true
+versionRange="${forgeRange}"
+ordering="NONE"
+side="BOTH"
