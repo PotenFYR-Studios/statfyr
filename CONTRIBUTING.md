@@ -110,8 +110,8 @@ If your change affects endpoints, JSON shapes, config keys, or commands, update 
 
 ## CI
 
-- **`build.yml`** runs on branch pushes, PRs targeting `master`, and manual dispatches. It verifies loader compatibility and uploads separate plugin, universal mod and source downloads with SHA-256 checksums.
-- **`release.yml`**: builds and publishes a GitHub Release on `v*` tags (replacing assets and merging the changelog if the version already exists)
+- **`build.yml`** verifies the loader matrix and uploads Bukkit, mod and sources archives with SHA-256 checksums. Feature branches, pull requests and manual build runs only produce Actions artifacts.
+- **`release.yml`** calls the same build on pushes to `master`, version tags and manual releases. On `master`, the version in `gradle.properties` determines the release. Keeping the version moves its tag forward to the tested commit and replaces the JARs, checksums, release notes and matching `CHANGELOG.md` section. Bump the version to keep an existing release unchanged.
 
 ## Reporting Issues
 

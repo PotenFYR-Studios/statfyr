@@ -1,59 +1,39 @@
 #!/usr/bin/env bash
-#
-# =============================================================================
-# StatFYR — changelog merger
-# =============================================================================
-#
-# Merges a freshly generated changelog section into an existing release body.
-#
-# - If the same version already has a section it is *replaced* (so re-running a
-#   release refreshes its notes instead of duplicating them).
-# - All other version sections are preserved underneath.
-#
-# Usage:
-#   merge-changelog.sh <existing-file> <new-section-file> <version> <output>
-# =============================================================================
+# Replace a whole version section in place. Preserve the file preamble and other versions.
 set -euo pipefail
 
-EXISTING="${1:?existing file required}"
-NEW_SECTION="${2:?new section file required}"
-VERSION="${3:?version required}"
-OUT="${4:?output file required}"
+existing="${1:?existing file required}"
+section="${2:?new section required}"
+version="${3:?version required}"
+out="${4:?output required}"
 
-# Nothing to merge into — just use the new section.
-if [ ! -f "${EXISTING}" ] || [ ! -s "${EXISTING}" ]; then
-  cp "${NEW_SECTION}" "${OUT}"
+if [[ ! -s "$existing" ]]; then
+  cp "$section" "$out"
   exit 0
 fi
 
-STRIPPED="$(mktemp)"
-
-# Remove any existing section for this version (heading + body up to the next
-# heading of level 1 or 2). Handles both "1.2.0" and "v1.2.0" headings, and
-# preserves any level-1 file title / intro.
-awk -v ver="${VERSION}" '
-  BEGIN { skip = 0 }
-  /^#{1,2} / {
-    heading = $0
-    if (index(heading, "## " ver) == 1 || index(heading, "## v" ver) == 1) {
-      skip = 1
+awk -v ver="$version" -v section="$section" '
+  function matches() {
+    return $1 == "##" && ($2 == ver || $2 == "v" ver)
+  }
+  function insert_section() {
+    while ((getline line < section) > 0) print line
+    close(section)
+    inserted = 1
+  }
+  FNR == NR { if (matches()) found = 1; next }
+  /^##? / {
+    skip = matches()
+    if (skip) {
+      if (!inserted) insert_section()
       next
-    } else {
-      skip = 0
+    }
+    if (!found && !inserted && $1 == "##") insert_section()
+    if (inserted && !resumed) {
+      print "---\n"
+      resumed = 1
     }
   }
-  skip == 1 { next }
-  { print }
-' "${EXISTING}" > "${STRIPPED}"
-
-{
-  cat "${NEW_SECTION}"
-  echo
-  echo "---"
-  echo
-  cat "${STRIPPED}"
-} > "${OUT}"
-
-rm -f "${STRIPPED}"
-
-echo "Merged changelog section for ${VERSION} into ${OUT}"
+  !skip { print }
+  END { if (!inserted) insert_section() }
+' "$existing" "$existing" > "$out"

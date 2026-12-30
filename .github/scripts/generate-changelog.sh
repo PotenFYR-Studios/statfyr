@@ -25,11 +25,8 @@ SERVER="${GITHUB_SERVER_URL:-https://github.com}"
 # -----------------------------------------------------------------------------
 # Find the previous tag (excluding the tag being released).
 # -----------------------------------------------------------------------------
-# Manual releases generate notes before gh creates the tag.
+# Always describe the built revision, including commits since a previous build of this version.
 REF=HEAD
-if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
-  REF="refs/tags/${TAG}"
-fi
 PREV="$(git describe --tags --match 'v*' --exclude "$TAG" --abbrev=0 "$REF" 2>/dev/null || true)"
 
 if [ -n "${PREV}" ]; then
@@ -43,7 +40,7 @@ fi
 # -----------------------------------------------------------------------------
 # Collect commits.
 # -----------------------------------------------------------------------------
-COMMITS="$(git log --no-merges --pretty=format:'%h%x09%s' "${RANGE}" 2>/dev/null || true)"
+COMMITS="$(git log --no-merges --invert-grep --grep='^docs(changelog):' --pretty=format:'%h%x09%s' "${RANGE}")"
 
 declare -A BUCKETS
 BUCKET_ORDER=(
@@ -102,6 +99,10 @@ fi
 # -----------------------------------------------------------------------------
 {
   echo "## ${VERSION} — ${DATE}"
+  echo
+  echo "Install \`Statfyr-${VERSION}-bukkit.jar\` in \`plugins/\` or \`Statfyr-${VERSION}-mod.jar\` in \`mods/\` for Fabric, Forge or NeoForge. Fabric also requires Fabric API."
+  echo
+  echo "Built from [$(git rev-parse --short HEAD)](${SERVER}/${REPO}/commit/$(git rev-parse HEAD))."
   echo
   echo "[Full changelog](${COMPARE})"
   echo

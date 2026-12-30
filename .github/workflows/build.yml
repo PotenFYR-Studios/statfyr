@@ -1,9 +1,17 @@
 name: Build plugin and mods
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+    outputs:
+      version:
+        value: ${{ jobs.build.outputs.version }}
   workflow_dispatch:
   push:
-    branches: ['**']
+    branches-ignore: [master]
 
   pull_request:
     branches:
@@ -15,6 +23,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.package.outputs.version }}
 
     steps:
       - name: Checkout source
@@ -31,7 +41,12 @@ jobs:
 
       - name: Build, test and checksum all distributions
         id: package
-        run: bash .github/scripts/build.sh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/build.sh "${VERSION#v}"
+
+      - name: Test changelog replacement
+        run: bash .github/scripts/test-changelog.sh
 
       - name: Upload Bukkit
         uses: actions/upload-artifact@v7
