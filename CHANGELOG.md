@@ -1,8 +1,8 @@
 ## 1.0.0 — 2026-12-30
 
-Install `Statfyr-1.0.0-bukkit.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API.
+Install `Statfyr-1.0.0-plugin.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API.
 
-Built from [da89fb1](https://github.com/PotenFYR-Studios/statfyr/commit/da89fb1e9cd76b9b1745dcc85c405d4e432386bf).
+Built from [c2c3bc5](https://github.com/PotenFYR-Studios/statfyr/commit/c2c3bc59d6aef2601d37947c0453a36804fe4a13).
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
 
@@ -27,6 +27,10 @@ Built from [da89fb1](https://github.com/PotenFYR-Studios/statfyr/commit/da89fb1e
 ### Chores
 
 - split license into LICENSE (Apache-2.0) + COMMONS-CLAUSE ([039d229](https://github.com/PotenFYR-Studios/statfyr/commit/039d229))
+
+### Other Changes
+
+- Integrate customizable Statfyr website, authenticated admin and first-boot setup into plugin and mod builds ([c2c3bc5](https://github.com/PotenFYR-Studios/statfyr/commit/c2c3bc5))
 
 ---
 
