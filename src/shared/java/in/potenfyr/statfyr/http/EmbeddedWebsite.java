@@ -72,9 +72,14 @@ public final class EmbeddedWebsite {
 
     public void stop() {
         if (child != null) {
-            child.destroy();
+            // Let Node release native libraries before removing the runtime on Windows.
             try {
-                if (!child.waitFor(3, TimeUnit.SECONDS)) child.destroyForcibly();
+                child.getOutputStream().close();
+            } catch (IOException ignored) {
+                child.destroy();
+            }
+            try {
+                if (!child.waitFor(3, TimeUnit.SECONDS)) child.destroyForcibly().waitFor(1, TimeUnit.SECONDS);
             } catch (InterruptedException interrupted) {
                 child.destroyForcibly();
                 Thread.currentThread().interrupt();
@@ -82,12 +87,24 @@ public final class EmbeddedWebsite {
             child = null;
         }
         if (runtime == null) return;
-        try (Stream<Path> files = Files.walk(runtime)) {
-            for (Path file : (Iterable<Path>) files.sorted(Comparator.reverseOrder())::iterator) {
-                Files.deleteIfExists(file);
+        for (int attempt = 0; attempt < 4; attempt++) {
+            try (Stream<Path> files = Files.walk(runtime)) {
+                for (Path file : (Iterable<Path>) files.sorted(Comparator.reverseOrder())::iterator) {
+                    Files.deleteIfExists(file);
+                }
+                break;
+            } catch (IOException error) {
+                if (attempt == 3) {
+                    LOG.warning("Could not clean website runtime: " + error.getMessage());
+                    break;
+                }
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
-        } catch (IOException error) {
-            LOG.warning("Could not clean website runtime: " + error.getMessage());
         }
         runtime = null;
     }

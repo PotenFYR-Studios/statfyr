@@ -63,6 +63,10 @@ public final class WebsiteCheck {
         } finally {
             site.stop();
             api.stop(0);
+            try (var files = Files.list(data)) {
+                if (files.anyMatch(p -> p.getFileName().toString().startsWith("runtime-")))
+                    throw new AssertionError("Embedded runtime left behind after shutdown");
+            }
             try (var paths = Files.walk(data)) {
                 for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
             }

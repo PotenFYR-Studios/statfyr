@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, unlinkSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,16 +14,20 @@ if (existsSync(file)) {
     // The native modules are packaged below.
     delete manifest.dependencies[name];
   }
-  // The Linux release runner also packages Windows x64 and Linux ARM64 bindings.
+  // Include the other supported server platforms in release builds.
   if (process.env.GITHUB_ACTIONS === "true") {
     const lock = readFileSync("bun.lock", "utf8");
-    for (const target of ["win32-x64-msvc", "linux-arm64-gnu"]) {
+    for (const target of ["win32-x64-msvc", "linux-x64-gnu", "linux-arm64-gnu"]) {
       const name = "@napi-rs/canvas-" + target;
+      if (existsSync("dist/server/node_modules/" + name + "/package.json")) continue;
       const spec = name + "@" + manifest.dependencies["@napi-rs/canvas"];
       const line = lock.split("\n").find((line) => line.includes('"' + spec + '"'));
       const integrity = line?.match(/sha512-[A-Za-z0-9+/=]+/)?.[0];
       if (!integrity) throw new Error("Missing locked integrity for " + spec);
-      const archive = execFileSync("npm", ["pack", "--ignore-scripts", "--silent", spec], {
+      const args = ["pack", "--ignore-scripts", "--silent", spec];
+      const windows = process.platform === "win32";
+      if (windows) args.unshift(join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"));
+      const archive = execFileSync(windows ? process.execPath : "npm", args, {
         encoding: "utf8",
       }).trim();
       if (!/^napi-rs-canvas-[a-z0-9.-]+\.tgz$/.test(archive)) throw new Error("Unexpected npm archive");
