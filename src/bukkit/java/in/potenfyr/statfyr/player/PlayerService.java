@@ -9,9 +9,11 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
@@ -27,25 +29,15 @@ public final class PlayerService {
 
     private final Statfyr plugin;
 
-    /**
-     * Simple name cache.
-     */
-    private final ConcurrentHashMap<UUID, String>
-            cachedNames =
-            new ConcurrentHashMap<>();
-
-    /**
-     * Insertion order used to evict the oldest names once the cache grows
-     * past {@link #NAME_CACHE_LIMIT}; the cache must not grow without bound
-     * on servers with many unique visitors.
-     */
-    private final java.util.Deque<UUID> cacheOrder =
-            new java.util.concurrent.ConcurrentLinkedDeque<>();
-
-    /**
-     * Maximum number of cached player names.
-     */
     private static final int NAME_CACHE_LIMIT = 5_000;
+    private volatile long retryMissingNames;
+    private final Map<UUID, String> cachedNames = Collections.synchronizedMap(
+            new LinkedHashMap<UUID, String>() {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<UUID, String> eldest) {
+                    return size() > NAME_CACHE_LIMIT;
+                }
+            });
 
     public PlayerService(Statfyr plugin) {
 
@@ -162,40 +154,28 @@ public final class PlayerService {
             return "unknown";
         }
 
-        String cached =
-                cachedNames.get(uuid);
+        String cached = cachedNames.get(uuid);
+        if (cached != null && !cached.isEmpty()) return cached;
 
-        if (cached != null
-                && !Text.isBlank(cached)) {
-
-            return cached;
-        }
-
-        Player onlinePlayer =
-                Bukkit.getPlayer(uuid);
-
+        Player onlinePlayer = Bukkit.getPlayer(uuid);
         if (onlinePlayer != null) {
-
             cachePlayer(onlinePlayer);
-
             return onlinePlayer.getName();
         }
 
+        // Unnamed stats files otherwise cause a disk lookup per UUID on every directory request.
+        if (cached != null) {
+            if (System.currentTimeMillis() < retryMissingNames) return "unknown";
+            cachedNames.values().removeIf(String::isEmpty);
+            retryMissingNames = System.currentTimeMillis() + 5000;
+        }
         try {
-
-            OfflinePlayer offlinePlayer =
-                    Bukkit.getOfflinePlayer(uuid);
-
-            String name =
-                    offlinePlayer.getName();
-
+            String name = Bukkit.getOfflinePlayer(uuid).getName();
             if (!Text.isBlank(name)) {
-
                 cachedNames.put(uuid, name);
-
                 return name;
             }
-
+            cachedNames.putIfAbsent(uuid, "");
         } catch (Exception ignored) {
         }
 
@@ -252,25 +232,7 @@ public final class PlayerService {
             return;
         }
 
-        if (cachedNames.put(
-                player.getUniqueId(),
-                player.getName()
-        ) == null) {
-
-            cacheOrder.addLast(player.getUniqueId());
-
-            while (cacheOrder.size() > NAME_CACHE_LIMIT) {
-
-                UUID oldest =
-                        cacheOrder.pollFirst();
-
-                if (oldest == null) {
-                    break;
-                }
-
-                cachedNames.remove(oldest);
-            }
-        }
+        cachedNames.put(player.getUniqueId(), player.getName());
     }
 
     // -------------------------------------------------------------------------

@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -175,26 +176,8 @@ public final class PlayersListHandler implements HttpHandler {
         long startTime =
                 System.currentTimeMillis();
 
-        // Combine players from both sources:
-        // 1. StatsReader (vanilla stats files)
-        // 2. AnalyticsManager (plugin profiles)
-        List<UUID> allUuids =
-                new ArrayList<>();
-
-        // Add UUIDs from stats reader (vanilla stats)
-        allUuids.addAll(
-                plugin.getStatsReader()
-                        .getAllKnownUuids()
-        );
-
-        // Add UUIDs from analytics profiles (plugin storage)
-        for (UUID uuid : plugin.getAnalytics()
-                .allProfileUuids()) {
-
-            if (!allUuids.contains(uuid)) {
-                allUuids.add(uuid);
-            }
-        }
+        LinkedHashSet<UUID> allUuids = new LinkedHashSet<>(plugin.getStatsReader().getAllKnownUuids());
+        allUuids.addAll(plugin.getAnalytics().allProfileUuids());
 
         List<PlayerEntry> players =
                 new ArrayList<>();

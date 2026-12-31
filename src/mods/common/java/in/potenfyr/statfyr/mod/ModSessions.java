@@ -52,8 +52,10 @@ final class ModSessions {
         }
     }
 
+    private static final Session UNKNOWN = new Session("unknown", 0, 0, 0, 0, 0, 0);
+
     Session get(UUID id) {
-        return players.getOrDefault(id, new Session("unknown", 0, 0, 0, 0, 0, 0));
+        return players.getOrDefault(id, UNKNOWN);
     }
 
     void update(UUID id, String name, boolean join, long now) {
