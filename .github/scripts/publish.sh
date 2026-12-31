@@ -47,7 +47,7 @@ if gh release view "$tag" >/dev/null 2>&1; then
 
   # Retire only the previous Statfyr naming scheme after the new uploads succeed.
   names="$(gh release view "$tag" --json assets --jq '.assets[].name')"
-  for legacy in "Statfyr-$VERSION.jar" "Statfyr-$VERSION-universal.jar" "Statfyr-$VERSION-website.zip"; do
+  for legacy in "Statfyr-$VERSION.jar" "Statfyr-$VERSION-bukkit.jar" "Statfyr-$VERSION-universal.jar" "Statfyr-$VERSION-website.zip"; do
     for name in "$legacy" "$legacy.sha256"; do
       if grep -Fxq "$name" <<< "$names"; then
         gh release delete-asset "$tag" "$name" --yes
