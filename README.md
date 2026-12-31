@@ -20,6 +20,16 @@ Stats are read **asynchronously, off the main thread**, and served from an in-me
 
 ---
 
+## Embedded website
+
+Both JARs include the same [customizable website](#custom-website-and-admin-panel). These screenshots use sample server data. Select an image to see it at full size.
+
+[![Statfyr homepage with live server status, player search, rankings and season facts](docs/screenshots/home.jpg)](docs/screenshots/home.jpg)
+
+| Player leaderboards | Season milestones and world counters |
+| :---: | :---: |
+| [![Top three players ranked by kills, with filters for metric and time period](docs/screenshots/leaderboards.jpg)](docs/screenshots/leaderboards.jpg) | [![Community totals and searchable counts of each block mined](docs/screenshots/season.jpg)](docs/screenshots/season.jpg) |
+
 ## Choose a server build
 
 Install **one** JAR from the [release assets](https://github.com/PotenFYR-Studios/statfyr/releases). The sources archive is for developers.
