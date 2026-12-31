@@ -2,7 +2,7 @@
 
 Install `Statfyr-1.0.0-plugin.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API. Both JARs include the website and admin panel. Install Node.js 22.9+ on the server for automatic startup.
 
-Built from [b9d74cc](https://github.com/PotenFYR-Studios/statfyr/commit/b9d74cc679094b18da6e57c83a5e55bd005353f3).
+Built from [71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a7016767ec28f36a6b27b0a515e60c3c23361a).
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
 
@@ -31,6 +31,7 @@ Built from [b9d74cc](https://github.com/PotenFYR-Studios/statfyr/commit/b9d74cc6
 
 ### Continuous Integration
 
+- retire obsolete Bukkit JARs and checksums after successful uploads ([71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a7016))
 - reuse Gradle loader dependencies and retry failed artifact downloads ([2b5c56d](https://github.com/PotenFYR-Studios/statfyr/commit/2b5c56d))
 - publish verified builds on master and replace same-version release notes and assets ([890ac62](https://github.com/PotenFYR-Studios/statfyr/commit/890ac62))
 
