@@ -132,6 +132,9 @@ def verifyJars = tasks.register('verifyJars') {
                 assert (metadata + ['plugin.yml']).findAll { zip.getEntry(it) } == (bukkit ? ['plugin.yml'] : metadata)
                 entries.each { assert zip.getEntry("in/potenfyr/statfyr/${it}.class") }
                 assert zip.getEntry('dashboard/index.html')
+                assert zip.getEntry('in/potenfyr/statfyr/http/WorldCounters.class')
+                assert zip.getEntry('statfyr-items.txt')
+                assert zip.getEntry('statfyr-blocks.txt')
                 assert zip.getEntry('statfyr/website.zip').size > 0
                 assert zip.getEntry('in/potenfyr/statfyr/http/EmbeddedWebsite.class')
                 assert zip.getEntry(bukkit ? 'dashboard.yml' : 'statfyr-dashboard.properties')

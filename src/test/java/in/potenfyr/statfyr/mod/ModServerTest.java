@@ -163,6 +163,16 @@ class ModServerTest {
             assertEquals(0, get(base + "/health").getAsJsonObject("players").get("online").getAsInt());
             assertEquals(0, get(base + "/players?search=Steve").get("total").getAsInt());
             assertEquals(0, get(base + "/players?page=2&limit=1").getAsJsonArray("players").size());
+            String counters = base + "/server/counters";
+            var result = get(counters);
+            for (int i = 0; i < 100 && result.has("pending"); i++) {
+                Thread.sleep(20);
+                result = get(counters);
+            }
+            assertTrue(result.get("total").getAsInt() > 1000);
+            assertEquals(42, result.getAsJsonObject("values").get("stone").getAsLong());
+            assertEquals(1, get(counters + "?category=picked_up&q=diamond&limit=1").getAsJsonObject("values").size());
+            assertEquals(0, get(counters + "?page=999").getAsJsonObject("values").size());
             assertEquals(42, get(base + "/player/Alex").getAsJsonObject("mined").get("minecraft:stone").getAsInt());
             assertEquals(1, get(base + "/leaderboard/playtime").getAsJsonArray("entries")
                     .get(0).getAsJsonObject().get("rank").getAsInt());
@@ -182,6 +192,9 @@ class ModServerTest {
             assertFalse(get(base + "/player/" + id + "/summary").has("stats"));
             assertEquals(6, get(base + "/leaderboard/playtime").getAsJsonArray("entries")
                     .get(0).getAsJsonObject().get("value").getAsInt());
+            Files.delete(root.resolve("usercache.json"));
+            assertEquals("unknown", get(base + "/players").getAsJsonArray("players")
+                    .get(0).getAsJsonObject().get("name").getAsString());
         } finally {
             api.stop();
         }
@@ -368,6 +381,7 @@ class ModServerTest {
             String url = base + "/public/api";
             assertEquals(404, status(url + "/player/Alex/summary", "GET"));
             assertEquals(404, status(url + "/players?limit=50&online_only=true", "GET"));
+            assertEquals(404, status(url + "/server/counters", "GET"));
             assertEquals(404, status(url + "/leaderboard/sessions", "GET"));
             var entry = get(url + "/leaderboard/playtime").getAsJsonArray("entries").get(0).getAsJsonObject();
             assertEquals("A***", entry.get("name").getAsString());

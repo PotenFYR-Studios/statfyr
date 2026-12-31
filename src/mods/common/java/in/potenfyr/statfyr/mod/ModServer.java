@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import in.potenfyr.statfyr.analytics.Metrics;
 import in.potenfyr.statfyr.http.HttpQuery;
+import in.potenfyr.statfyr.http.WorldCounters;
 import in.potenfyr.statfyr.http.Https;
 import in.potenfyr.statfyr.http.RequestAuth;
 import in.potenfyr.statfyr.http.PublicDashboard;
@@ -42,6 +43,12 @@ public final class ModServer {
     private boolean remoteHttp;
     private Map<UUID, Map<String, Long>> scores = Map.of();
     private long refreshAt;
+    private long nextDirectoryScan;
+    private List<UUID> savedIds = List.of();
+    private Map<UUID, String> savedNames = Map.of();
+    private java.nio.file.attribute.FileTime namesModified;
+    private WorldCounters counters;
+    private final Map<UUID, java.nio.file.attribute.FileTime> savedTimes = new HashMap<>();
 
     public ModServer(String loader) {
         this.loader = loader;
@@ -120,6 +127,7 @@ public final class ModServer {
         live = new LiveStats();
         scores = Map.of();
         refreshAt = 0;
+        counters = new WorldCounters(statsDirectory());
         server.start();
         website.start(root.resolve("config/statfyr/website"), websitePort, server, token);
         LOG.info("Statfyr listening on " + (server instanceof com.sun.net.httpserver.HttpsServer ? "https" : "http")
@@ -137,6 +145,13 @@ public final class ModServer {
             server.stop(0);
             server = null;
         }
+        if (counters != null) counters.close();
+        scores = Map.of();
+        savedTimes.clear();
+        savedIds = List.of();
+        nextDirectoryScan = 0;
+        savedNames = Map.of();
+        namesModified = null;
         if (live != null) {
             live.stop();
             live = null;
@@ -150,6 +165,11 @@ public final class ModServer {
             properties.load(reader);
         }
         return properties;
+    }
+
+    private Path statsDirectory() {
+        Path modern = world.resolve("players/stats");
+        return Files.isDirectory(modern) ? modern : world.resolve("stats");
     }
 
     private void handle(HttpExchange exchange) throws IOException {
@@ -178,13 +198,16 @@ public final class ModServer {
             }
             if (path.equals("/api/docs")) {
                 ResponseUtil.sendOk(exchange, new JsonBuilder().add("source", "live_and_saved")
-                        .add("endpoints", List.of("/api/health", "/api/server/summary", "/api/players",
+                        .add("endpoints", List.of("/api/health", "/api/server/summary", "/api/server/counters", "/api/players",
                                 "/api/player/{name-or-uuid}", "/api/player/{name-or-uuid}/summary",
                                 "/api/player/{name-or-uuid}/sessions", "/api/leaderboard/{metric}")).add("metrics", METRICS.stream().sorted().toList()).build());
                 return;
             }
-            Path modern = world.resolve("players/stats");
-            Path dir = Files.isDirectory(modern) ? modern : world.resolve("stats");
+            if (path.equals("/api/server/counters")) {
+                counters.handle(exchange);
+                return;
+            }
+            Path dir = statsDirectory();
             if (path.equals("/api/server/summary")) {
                 var rows = scores(dir);
                 JsonBuilder json = new JsonBuilder().add("total_players", rows.size())
@@ -330,7 +353,10 @@ public final class ModServer {
         for (var entry : sessions.players.entrySet()) {
             UUID id = entry.getKey();
             PlayerStats snapshot = live.snapshots.get(id);
-            if (snapshot != null) scores.put(id, Metrics.extract(snapshot));
+            if (snapshot != null) {
+                savedTimes.remove(id);
+                scores.put(id, Metrics.extract(snapshot));
+            }
             scores.computeIfAbsent(id, key -> Metrics.extract(new PlayerStats(key, "", Map.of())))
                     .put(Metrics.SESSIONS, entry.getValue().count());
         }
@@ -341,7 +367,16 @@ public final class ModServer {
         Map<UUID, Map<String, Long>> next = new LinkedHashMap<>();
         for (UUID id : ids(dir)) {
             try {
+                Path file = dir.resolve(id + ".json");
+                var modified = !live.snapshots.containsKey(id) && Files.isRegularFile(file)
+                        ? Files.getLastModifiedTime(file) : null;
+                if (modified != null && modified.equals(savedTimes.get(id)) && scores.containsKey(id)) {
+                    next.put(id, scores.get(id));
+                    continue;
+                }
                 var metrics = Metrics.extract(load(dir, id, Map.of()));
+                if (modified != null && !live.snapshots.containsKey(id)) savedTimes.put(id, modified);
+                else savedTimes.remove(id);
                 metrics.put(Metrics.SESSIONS, sessions.get(id).count());
                 next.put(id, metrics);
             } catch (IOException | RuntimeException e) {
@@ -349,6 +384,7 @@ public final class ModServer {
                 if (scores.containsKey(id)) next.put(id, scores.get(id));
             }
         }
+        savedTimes.keySet().retainAll(next.keySet());
         scores = next;
         refreshAt = System.currentTimeMillis() + 10_000;
     }
@@ -372,30 +408,47 @@ public final class ModServer {
     }
 
     private List<UUID> ids(Path dir) throws IOException {
-        Set<UUID> ids = new TreeSet<>(sessions.players.keySet());
-        if (Files.notExists(dir)) return List.copyOf(ids);
-        try (var files = Files.list(dir)) {
-            files.filter(Files::isRegularFile).map(p -> p.getFileName().toString())
-                    .filter(name -> name.endsWith(".json")).map(name -> uuid(name.substring(0, name.length() - 5)))
-                    .filter(Objects::nonNull).forEach(ids::add);
-            return List.copyOf(ids);
+        if (System.currentTimeMillis() >= nextDirectoryScan) {
+            if (Files.notExists(dir)) savedIds = List.of();
+            else try (var files = Files.list(dir)) {
+                savedIds = files.filter(p -> p.getFileName().toString().endsWith(".json"))
+                        .filter(Files::isRegularFile).map(p -> p.getFileName().toString())
+                        .map(name -> uuid(name.substring(0, name.length() - 5)))
+                        .filter(Objects::nonNull).distinct().sorted().toList();
+            }
+            nextDirectoryScan = System.currentTimeMillis() + 5000;
         }
+        if (sessions.players.isEmpty()) return savedIds;
+        Set<UUID> ids = new TreeSet<>(savedIds);
+        ids.addAll(sessions.players.keySet());
+        return List.copyOf(ids);
     }
 
     private Map<UUID, String> names() {
+        try {
+            var modified = Files.isRegularFile(userCache) ? Files.getLastModifiedTime(userCache) : null;
+            if (!Objects.equals(modified, namesModified)) {
+                savedNames = modified == null ? Map.of() : readNames();
+                namesModified = modified;
+            }
+        } catch (IOException | RuntimeException e) {
+            LOG.log(Level.WARNING, "Could not read usercache.json, using previous names", e);
+        }
+        if (sessions.players.isEmpty()) return savedNames;
+        Map<UUID, String> names = new HashMap<>(savedNames);
+        sessions.players.forEach((id, s) -> names.put(id, s.name()));
+        return names;
+    }
+
+    private Map<UUID, String> readNames() throws IOException {
         Map<UUID, String> names = new HashMap<>();
-        if (Files.isRegularFile(userCache)) {
-            try (var reader = Files.newBufferedReader(userCache)) {
-                for (var item : JsonParser.parseReader(reader).getAsJsonArray()) {
-                    var profile = item.getAsJsonObject();
-                    UUID id = uuid(profile.get("uuid").getAsString());
-                    if (id != null) names.put(id, profile.get("name").getAsString());
-                }
-            } catch (IOException | RuntimeException e) {
-                LOG.log(Level.WARNING, "Could not read usercache.json, using UUIDs", e);
+        try (var reader = Files.newBufferedReader(userCache)) {
+            for (var item : JsonParser.parseReader(reader).getAsJsonArray()) {
+                var profile = item.getAsJsonObject();
+                UUID id = uuid(profile.get("uuid").getAsString());
+                if (id != null) names.put(id, profile.get("name").getAsString());
             }
         }
-        sessions.players.forEach((id, s) -> names.put(id, s.name()));
         return names;
     }
 }

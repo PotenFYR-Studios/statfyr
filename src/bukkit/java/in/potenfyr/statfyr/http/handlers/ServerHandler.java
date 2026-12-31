@@ -7,6 +7,7 @@ import in.potenfyr.statfyr.http.PublicDashboard;
 import in.potenfyr.statfyr.analytics.PlayerProfile;
 import in.potenfyr.statfyr.analytics.ServerStats;
 import in.potenfyr.statfyr.http.HttpQuery;
+import in.potenfyr.statfyr.http.WorldCounters;
 import in.potenfyr.statfyr.storage.ServerSnapshot;
 import in.potenfyr.statfyr.util.JsonBuilder;
 import in.potenfyr.statfyr.util.ResponseUtil;
@@ -34,7 +35,10 @@ public final class ServerHandler implements HttpHandler {
 
     private final Statfyr plugin;
 
-    public ServerHandler(Statfyr plugin) {
+    private final WorldCounters counters;
+
+    public ServerHandler(Statfyr plugin, WorldCounters counters) {
+        this.counters = counters;
 
         this.plugin = plugin;
     }
@@ -62,6 +66,10 @@ public final class ServerHandler implements HttpHandler {
                 case "/":
                 case "/summary":
                     sendSummary(exchange);
+                    return;
+
+                case "/counters":
+                    counters.handle(exchange);
                     return;
 
                 case "/history":

@@ -363,6 +363,33 @@ GET /api/player/Steve/activity?from=7d
 
 # Server Analytics
 
+## GET `/api/server/counters`
+
+Both builds aggregate lifetime vanilla statistics across UUID files in the configured world's
+`players/stats` or `stats` directory. The private API's normal authentication applies.
+The filtered public dashboard excludes this route. The embedded website shows aggregates
+under **Season → World counters** without player names, UUIDs or API credentials.
+
+| Parameter | Values |
+| --- | --- |
+| category | `mined` (default), `picked_up`, `dropped` |
+| q | Optional case-insensitive ID substring, up to 64 letters, digits, spaces or underscores |
+| page | One-based, default 1, maximum 10000 |
+| limit | Page size, default 24, maximum 100 |
+
+For example, `GET /api/server/counters?category=mined&q=diamond_ore&limit=12`
+returns matching block IDs and counts in `values`, highest first, then alphabetical for ties.
+The response includes `total` matching IDs, `page`, `limit`, `category`, `updated_at` (Unix milliseconds)
+and `skipped` (unreadable files). A first request can return HTTP 202 with `{"pending":true}`.
+Retry after three seconds. HTTP 503 means the scan is unavailable.
+Requests after five minutes start a background refresh while the previous snapshot remains available.
+Unsaved gameplay is excluded.
+
+The catalog includes 1,094 block IDs and 1,384 item IDs for each of two item actions,
+plus additional observed vanilla IDs. Zero means no positive record, including on versions
+without that ID. The base ID lists exclude air and come from [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data)
+(Java 1.21.4, npm 3.120.0, MIT).
+
 ## GET `/api/server` · `/api/server/summary`
 
 ```json

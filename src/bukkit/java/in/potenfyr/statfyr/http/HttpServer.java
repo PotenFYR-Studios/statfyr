@@ -47,6 +47,7 @@ public final class HttpServer {
     private com.sun.net.httpserver.HttpServer server;
 
     private final EmbeddedWebsite website = new EmbeddedWebsite();
+    private WorldCounters counters;
     private boolean running = false;
 
     public HttpServer(Statfyr plugin) {
@@ -134,6 +135,7 @@ public final class HttpServer {
                 STOP_DELAY_SECONDS
         );
 
+        if (counters != null) counters.close();
         running = false;
 
         plugin.getLogger().info(
@@ -186,7 +188,9 @@ public final class HttpServer {
         );
 
         // Server analytics
-        ServerHandler serverHandler = new ServerHandler(plugin);
+        java.io.File directory = plugin.getStatsReader().getStatsDirectory();
+        counters = new WorldCounters(directory == null ? null : directory.toPath());
+        ServerHandler serverHandler = new ServerHandler(plugin, counters);
         router.addHandler("/api/server", serverHandler);
         router.addHandler("/api/server/", serverHandler);
 
@@ -332,6 +336,7 @@ public final class HttpServer {
                 )
         );
 
+        endpoints.add(endpoint("/api/server/counters", "GET", "Saved world counters by category, q, page and limit"));
         endpoints.add(
                 endpoint(
                         "/api/server/summary",

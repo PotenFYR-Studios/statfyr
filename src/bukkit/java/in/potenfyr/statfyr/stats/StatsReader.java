@@ -181,7 +181,11 @@ public final class StatsReader {
     // Known UUIDs
     // -------------------------------------------------------------------------
 
-    public List<UUID> getAllKnownUuids() {
+    private List<UUID> knownIds = Collections.emptyList();
+    private long nextDirectoryScan;
+
+    public synchronized List<UUID> getAllKnownUuids() {
+        if (System.currentTimeMillis() < nextDirectoryScan) return knownIds;
 
         File statsDirectory =
                 getStatsDirectory();
@@ -221,7 +225,9 @@ public final class StatsReader {
             }
         }
 
-        return uuids;
+        knownIds = Collections.unmodifiableList(uuids);
+        nextDirectoryScan = System.currentTimeMillis() + 5000;
+        return knownIds;
     }
 
     // -------------------------------------------------------------------------
@@ -295,7 +301,7 @@ public final class StatsReader {
         return null;
     }
 
-    private File getStatsDirectory() {
+    public File getStatsDirectory() {
 
         if (Bukkit.getWorlds().isEmpty()) {
             return null;
@@ -345,8 +351,11 @@ public final class StatsReader {
     // Cache
     // -------------------------------------------------------------------------
 
-    public void clearCache() {
+    public synchronized void clearCache() {
+        knownIds = Collections.emptyList();
+        nextDirectoryScan = 0;
         fileCache.clear();
+        cacheOrder.clear();
     }
 
     public int getCacheSize() {
