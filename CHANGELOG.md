@@ -1,17 +1,27 @@
-## 1.0.0 — 2026-12-30
+## 1.0.0 — 2026-12-31
 
 Install `Statfyr-1.0.0-plugin.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `mods/` for Fabric, Forge or NeoForge. Fabric also requires Fabric API. Both JARs include the website and admin panel. Install Node.js 22.9+ on the server for automatic startup.
 
-Built from [498ac9b](https://github.com/PotenFYR-Studios/statfyr/commit/498ac9b2745885a02ff1a4adc1b4e243f2156caf).
+Built from [b9d74cc](https://github.com/PotenFYR-Studios/statfyr/commit/b9d74cc679094b18da6e57c83a5e55bd005353f3).
 
 [Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
 
 ### Features
 
+- add compact rankings, shareable periods and a responsive world counter browser ([b9d74cc](https://github.com/PotenFYR-Studios/statfyr/commit/b9d74cc))
+- add 3,862 searchable world counters for mined blocks and picked-up or dropped items ([00fdeb7](https://github.com/PotenFYR-Studios/statfyr/commit/00fdeb7))
 - add public dashboard privacy controls, configurable mod binding and responsive player views ([da89fb1](https://github.com/PotenFYR-Studios/statfyr/commit/da89fb1))
 - track live counters, online players and persistent sessions on Fabric, Forge and NeoForge ([32ad136](https://github.com/PotenFYR-Studios/statfyr/commit/32ad136))
 - serve the built-in Statfyr dashboard on Fabric, Forge and NeoForge ([7e2f7c9](https://github.com/PotenFYR-Studios/statfyr/commit/7e2f7c9))
 - build Statfyr 1.0.0 for Bukkit, Fabric, Forge and NeoForge ([a4d4be2](https://github.com/PotenFYR-Studios/statfyr/commit/a4d4be2))
+
+### Bug Fixes
+
+- release native libraries and clean up the embedded runtime on shutdown ([e32e90c](https://github.com/PotenFYR-Studios/statfyr/commit/e32e90c))
+
+### Performance
+
+- bound the name cache and reduce repeated player lookups and allocations ([811fc1f](https://github.com/PotenFYR-Studios/statfyr/commit/811fc1f))
 
 ### Documentation
 
@@ -30,6 +40,8 @@ Built from [498ac9b](https://github.com/PotenFYR-Studios/statfyr/commit/498ac9b2
 
 ### Other Changes
 
+- Retire GitLab mirror [skip actions] ([18db03c](https://github.com/PotenFYR-Studios/statfyr/commit/18db03c))
+- Enable GitLab mirroring [skip actions] ([151624b](https://github.com/PotenFYR-Studios/statfyr/commit/151624b))
 - Patch Vite and Zod, migrate admin validation and resolve website dependency alerts ([498ac9b](https://github.com/PotenFYR-Studios/statfyr/commit/498ac9b))
 - Embed the website and admin panel in both JARs and manage their lifecycle with Statfyr ([8474421](https://github.com/PotenFYR-Studios/statfyr/commit/8474421))
 - Integrate customizable Statfyr website, authenticated admin and first-boot setup into plugin and mod builds ([c2c3bc5](https://github.com/PotenFYR-Studios/statfyr/commit/c2c3bc5))
