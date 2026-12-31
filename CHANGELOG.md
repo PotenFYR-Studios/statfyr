@@ -4,7 +4,7 @@ Install `Statfyr-1.0.0-plugin.jar` in `plugins/` or `Statfyr-1.0.0-mod.jar` in `
 
 Built from [71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a7016767ec28f36a6b27b0a515e60c3c23361a).
 
-[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.2-BETA...v1.0.0)
+[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/e20eca5e29b0dfc155d309b41dafee7d5a47857e...v1.0.0)
 
 ### Features
 
@@ -51,7 +51,7 @@ Built from [71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a70167
 
 ## 1.0.2-BETA — 2026-10-08
 
-[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.1-BETA...v1.0.2-BETA)
+[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/b42e98d469a467144cfb2903fad76d69743d7e36...e20eca5e29b0dfc155d309b41dafee7d5a47857e)
 
 ### Features
 
@@ -93,7 +93,7 @@ Built from [71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a70167
 
 ## 1.0.2 — 2026-10-08
 
-[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.1-BETA...v1.0.2)
+[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/b42e98d469a467144cfb2903fad76d69743d7e36...9112839382fb4edbe0f5a3f3505aedf5f7fa4f97)
 
 ### Features
 
@@ -133,7 +133,7 @@ Built from [71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a70167
 
 ## 1.0.1-BETA — 2026-10-06
 
-[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/v1.0.0-BETA...v1.0.1-BETA)
+[Full changelog](https://github.com/PotenFYR-Studios/statfyr/compare/46635ca08b6b515bc8cc1d837f71487f2be32b05...b42e98d469a467144cfb2903fad76d69743d7e36)
 
 ### Bug Fixes
 
@@ -153,7 +153,7 @@ Built from [71a7016](https://github.com/PotenFYR-Studios/statfyr/commit/71a70167
 
 ## 1.0.0-BETA — 2026-10-06
 
-[Full changelog](https://github.com/PotenFYR-Studios/statfyr/commits/v1.0.0-BETA)
+[Full changelog](https://github.com/PotenFYR-Studios/statfyr/commits/46635ca08b6b515bc8cc1d837f71487f2be32b05)
 
 ### Features
 

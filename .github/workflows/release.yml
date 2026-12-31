@@ -11,7 +11,7 @@ on:
         type: string
         required: false
       prerelease:
-        description: Mark as a pre-release
+        description: Pre-release build (Actions artifacts only)
         type: boolean
         default: false
 
@@ -32,7 +32,7 @@ jobs:
       contents: write
       actions: read
     concurrency:
-      group: release-${{ needs.build.outputs.version }}
+      group: release
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
@@ -46,7 +46,7 @@ jobs:
           merge-multiple: true
           path: build/libs
 
-      - name: Publish verified assets and refresh changelog
+      - name: Publish only the latest stable release and refresh changelog
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
