@@ -49,12 +49,12 @@ function Page() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      <section className="tile rise flex flex-col items-center p-8 text-center lg:col-span-4">
+      <section className="tile rise flex flex-col items-center self-start p-4 sm:p-5 text-center lg:col-span-4">
         <SampleNote show={profile.mock} className="mb-5 w-full" />
-        <SkinViewer name={p.name} uuid={p.uuid}
+        <SkinViewer key={p.name} name={p.name} uuid={p.uuid}
           status={<p className="flex items-center gap-1.5 rounded-full border border-hair/60 bg-ink/70 px-2.5 py-1 text-xs text-muted-foreground"><OnlineDot online={p.online} />{p.online ? "Online" : "Offline"}</p>}>
           <div className="mt-5 w-full border-t border-hair/60 pt-5">
-            <h1 className="text-3xl font-bold tracking-tight">{p.name}</h1>
+            <h1 className="break-all text-3xl font-bold tracking-tight">{p.name}</h1>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">{playerTitles(p.raw, ranks).slice(0, 3).map((t, i) => <span key={t.id} className="flex items-center gap-2">{i > 0 && <span className="text-muted-foreground">•</span>}<span className={`nameplate nameplate-${t.tone} font-mc text-sm`}>{t.label}</span></span>)}</div>
             {ranks.length > 0 && (
               <div className="mt-4 grid grid-cols-2 gap-2">
@@ -96,10 +96,10 @@ function Page() {
         <ArchetypeRadar raw={p.raw} />
         <Paperdoll raw={p.raw} />
       </section>
-      <div className="grid content-start gap-4 lg:col-span-8">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4 lg:col-span-8">
         <Achievements raw={p.raw} />
         {p.breakdowns.length > 0 && (
-          <section className="tile rise p-6">
+          <section className="tile rise p-4 sm:p-6">
             <span className="eyebrow">Top breakdowns</span>
             <div className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {p.breakdowns.map((b) => (
@@ -121,12 +121,12 @@ function Page() {
           </section>
         )}
         {p.groups.map((group) => (
-          <section key={group.title} className="tile rise p-6">
+          <section key={group.title} className="tile rise p-4 sm:p-6">
             <span className="eyebrow">{group.title}</span>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {group.tiles.map((t) => (
                 <div key={t.label} className="rounded-xl border border-hair/70 bg-ink/50 p-4">
-                  <p className="font-mono text-2xl"><CountUp value={t.value} /></p>
+                  <p className="font-mono text-lg sm:text-2xl [overflow-wrap:anywhere]"><CountUp value={t.value} /></p>
                   <p className="text-xs text-muted-foreground">{t.label}</p>
                 </div>
               ))}
@@ -144,11 +144,12 @@ function StatExplorer({ values }: { values: Record<string, number> }) {
   const stats = Object.entries(values).sort(([a], [b]) => a.localeCompare(b));
   if (!stats.length) return null;
   const matches = stats.filter(([id]) => id.includes(filter.trim().toLowerCase().replaceAll(" ", "_")));
-  return <details className="tile p-6">
+  return <details className="tile p-4 sm:p-6">
     <summary className="cursor-pointer font-mc text-lg">Minecraft counters ({stats.length})</summary>
+    <Link to="/season" hash="counters" className="mt-2 inline-block text-sm text-crimson">Browse world counters →</Link>
     <Input type="search" aria-label="Filter counters" placeholder="Search counters" value={filter}
       onChange={e => setFilter(e.target.value)} className="my-4" />
-    <div className="max-h-96 space-y-2 overflow-y-auto text-sm">
+    <div className="space-y-2 text-sm">
       {matches.map(([id, value]) => <Row key={id} k={id.replace(/^minecraft:/, "").replaceAll("_", " ")} v={value.toLocaleString()} />)}
       {!matches.length && <p>No matching counters.</p>}
     </div>
@@ -156,7 +157,7 @@ function StatExplorer({ values }: { values: Record<string, number> }) {
 }
 
 function Row({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between border-t border-hair/60 pt-2"><span className="text-muted-foreground">{k}</span><span className="font-mono">{v}</span></div>;
+  return <div className="flex justify-between gap-2 [overflow-wrap:anywhere] border-t border-hair/60 pt-2"><span className="text-muted-foreground">{k}</span><span className="font-mono">{v}</span></div>;
 }
 
 const TIERS = ["netherite", "diamond", "iron", "golden", "chainmail", "turtle", "stone", "leather", "wooden"];

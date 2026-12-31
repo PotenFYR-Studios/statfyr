@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { CountUp } from "@/components/count-up";
 import { createFileRoute } from "@tanstack/react-router";
 import { socialMeta } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getServerSummary, getServerTotals } from "@/lib/statfyr.functions";
+import { getServerSummary, getServerTotals, getWorldCounters } from "@/lib/statfyr.functions";
 import { CopyIp, PageHeader, SampleNote, StateBox } from "@/components/site-ui";
 import { ItemSprite } from "@/components/item-sprite";
 import { SITE } from "@/lib/site";
@@ -112,7 +113,7 @@ function Page() {
         {SEASON_PAGE.intro}
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-12">
-        <section className="tile p-6 lg:col-span-5">
+        <section className="tile p-4 sm:p-6 lg:col-span-5">
           <span className="eyebrow">The world</span>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {SEASON_PAGE.facts.map((f) => (
@@ -123,7 +124,7 @@ function Page() {
             <CopyIp />
           </div>
         </section>
-        <section className="tile p-6 lg:col-span-7">
+        <section className="tile p-4 sm:p-6 lg:col-span-7">
           <span className="eyebrow">Community rules</span>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             {SITE.rules.slice(0, 4).map((rule) => (
@@ -133,7 +134,7 @@ function Page() {
             ))}
           </ul>
         </section>
-        <section className="tile p-6 lg:col-span-12">
+        <section className="tile p-4 sm:p-6 lg:col-span-12">
           <span className="eyebrow">Season in numbers</span>
           <div className="mt-4">
             {q.isLoading ? (
@@ -153,7 +154,7 @@ function Page() {
             )}
           </div>
         </section>
-        <section className="tile p-6 lg:col-span-12">
+        <section className="tile p-4 sm:p-6 lg:col-span-12">
           <span className="eyebrow">Community milestones</span>
           <p className="mt-1 text-xs text-muted-foreground">
             All-time totals across tracked players.
@@ -170,11 +171,11 @@ function Page() {
                   {milestones.map((m) => (
                     <div
                       key={m.k}
-                      className="flex items-center gap-3 rounded-xl border border-hair/70 bg-ink/50 p-4"
+                      className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-hair/70 bg-ink/50 p-3 md:flex-row md:items-center"
                     >
                       <ItemSprite id={m.id} kind={m.kind} size={32} />
-                      <div>
-                        <p className="font-mono text-2xl">{m.v?.toLocaleString()}</p>
+                      <div className="min-w-0 max-w-full">
+                        <p className="font-mono text-lg sm:text-2xl [overflow-wrap:anywhere]">{m.v?.toLocaleString()}</p>
                         <p className="text-xs text-muted-foreground">{m.k}</p>
                       </div>
                     </div>
@@ -184,6 +185,7 @@ function Page() {
             )}
           </div>
         </section>
+        <WorldCounters />
       </div>
     </>
   );
@@ -192,10 +194,74 @@ function Page() {
 function Fact({ v, k }: { v: string; k: string }) {
   return (
     <div className="rounded-xl border border-hair/70 bg-ink/50 p-4">
-      <p className="font-mono text-2xl">
+      <p className="font-mono text-lg sm:text-2xl [overflow-wrap:anywhere]">
         <CountUp value={v} />
       </p>
       <p className="text-xs text-muted-foreground">{k}</p>
     </div>
+  );
+}
+
+const categories = { mined: "Blocks mined", picked_up: "Items picked up", dropped: "Items dropped" };
+
+function WorldCounters() {
+  const [category, setCategory] = useState<keyof typeof categories>("mined");
+  const [q, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const get = useServerFn(getWorldCounters);
+  const { data, isLoading } = useQuery({
+    queryKey: ["world-counters", category, q, page],
+    queryFn: () => get({ data: { category, q, page } }),
+    refetchInterval: query => query.state.data && "pending" in query.state.data ? 3000 : false,
+    staleTime: 60_000,
+  });
+  const result = data && "values" in data ? data : null;
+  const pages = result ? Math.ceil(result.total / result.limit) : 0;
+  return (
+    <section id="counters" className="tile scroll-mt-24 p-4 sm:p-6 lg:col-span-12">
+      <h2 className="font-mc text-lg">World counters</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Lifetime totals from saved player stats. Zero means no recorded activity for this ID.
+      </p>
+      <div className="my-4 flex flex-wrap gap-2">
+        <select aria-label="Counter category" value={category} onChange={e => {
+          setCategory(e.target.value as keyof typeof categories);
+          setPage(1);
+        }} className="rounded-lg border border-hair bg-ink p-2 max-sm:w-full">
+          {Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+        <form className="flex min-w-0 flex-1 gap-2" onSubmit={e => {
+          e.preventDefault();
+          setQuery(String(new FormData(e.currentTarget).get("q")).trim().toLowerCase().replaceAll(" ", "_"));
+          setPage(1);
+        }}>
+          <input name="q" type="search" aria-label="Search world counters" placeholder="Block or item"
+            maxLength={64} pattern="[A-Za-z0-9_ ]*" className="min-w-0 flex-1 rounded-lg border border-hair bg-ink/60 px-3 py-2" />
+          <button className="rounded-lg bg-crimson px-3 py-2 text-sm font-semibold text-crimson-foreground">Search</button>
+        </form>
+      </div>
+      {result ? <>
+        <p className="mb-3 text-xs text-muted-foreground" role="status">
+          {result.total.toLocaleString()} matches · Updated {new Date(result.updated_at).toLocaleTimeString()}
+          {result.skipped > 0 && " · Partial totals, unreadable files skipped: " + result.skipped}
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Object.entries(result.values).map(([id, value]) => (
+            <div key={id} className="flex items-center gap-3 rounded-lg border border-hair/60 bg-ink/50 p-3 text-sm">
+              <ItemSprite id={id} kind="item" size={24} />
+              <span className="min-w-0 capitalize [overflow-wrap:anywhere]">{id.replaceAll("_", " ")}</span>
+              <span className="ml-auto font-mono tabular-nums">{value.toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+        {pages > 1 && <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+          <button disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-hair p-2 disabled:opacity-40">Previous</button>
+          <span>{page} / {pages}</span>
+          <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded-lg border border-hair p-2 disabled:opacity-40">Next</button>
+        </div>}
+      </> : <p role="status" className="text-sm text-muted-foreground">
+        {isLoading || data ? "Reading saved world statistics…" : "World counters are unavailable."}
+      </p>}
+    </section>
   );
 }

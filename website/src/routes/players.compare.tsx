@@ -189,6 +189,8 @@ function Skin3D({ name, flip = false }: Skin3DProps) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (failed) return;
+    let observer: IntersectionObserver | undefined;
     let disposed = false;
 
     const urls = skinUrls(name);
@@ -203,6 +205,11 @@ function Skin3D({ name, flip = false }: Skin3DProps) {
           height: 300,
         });
 
+        viewer.current = { v, s };
+        observer = new IntersectionObserver(([entry]) => {
+          if (!disposed && entry) v.renderPaused = !entry.isIntersecting;
+        });
+        observer.observe(ref.current);
         v.zoom = 0.85;
         v.fov = 50;
 
@@ -216,16 +223,10 @@ function Skin3D({ name, flip = false }: Skin3DProps) {
         v.animation = new s.WalkingAnimation();
         v.animation.speed = 0.6;
 
-        viewer.current = { v, s };
-
         for (const url of urls) {
+          if (disposed) return;
           try {
             await v.loadSkin(url);
-
-            if (disposed) {
-              v.dispose();
-              return;
-            }
 
             return;
           } catch {
@@ -241,26 +242,27 @@ function Skin3D({ name, flip = false }: Skin3DProps) {
           setFailed(true);
         }
       }
-    });
+    }).catch(() => { if (!disposed) setFailed(true); });
 
     return () => {
       disposed = true;
+      observer?.disconnect();
 
       viewer.current?.v.dispose();
       viewer.current = null;
     };
-  }, [name]);
+  }, [name, failed]);
 
   if (failed) {
     return (
-      <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-xl bg-ink/40 text-xs text-muted-foreground sm:h-56 sm:w-56">
+      <div className="mx-auto flex aspect-square w-full max-w-40 items-center justify-center rounded-xl bg-ink/40 text-xs text-muted-foreground sm:max-w-56">
         Skin unavailable
       </div>
     );
   }
 
   return (
-    <div className="relative mx-auto h-40 w-40 overflow-hidden sm:h-56 sm:w-56">
+    <div className="relative mx-auto aspect-square w-full max-w-40 overflow-hidden sm:max-w-56">
       <canvas
         ref={ref}
         aria-label={`${name}'s 3D Minecraft skin`}
@@ -345,7 +347,7 @@ function Page() {
       </PageHeader>
 
       <form
-        className="tile mb-4 flex flex-wrap items-center gap-2 p-4"
+        className="tile mb-4 grid sm:flex items-center gap-2 p-4"
         onSubmit={(e) => {
           e.preventDefault();
 
@@ -365,7 +367,7 @@ function Page() {
           placeholder="First player"
         />
 
-        <span className="font-mc text-crimson">
+        <span className="hidden sm:block font-mc text-crimson">
           VS
         </span>
 
@@ -403,13 +405,13 @@ function Page() {
           </p>
         </StateBox>
       ) : (
-        <section className="tile rise p-6">
+        <section className="tile rise p-4 sm:p-6">
           <SampleNote
             show={!!(pa.mock || pb.mock)}
             className="mb-4"
           />
 
-          <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4 text-center">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-1 sm:gap-4 text-center [overflow-wrap:anywhere]">
             {[pa.data, pb.data].map((p, i) => {
               const arch = ARCHETYPES[classifyArchetype(p.raw).id];
               const foe = nemesis(p.raw);
@@ -456,7 +458,7 @@ function Page() {
               );
             })}
 
-            <span className="order-2 self-center font-mc text-3xl text-crimson">
+            <span className="order-2 self-center font-mc text-lg sm:text-3xl text-crimson">
               VS
             </span>
           </div>
@@ -492,14 +494,14 @@ function Page() {
               const sa = r.lowerWins ? Math.abs(r.vb) / t : Math.abs(r.va) / t;
               return (
                 <div key={r.key} className="text-sm">
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                    <span className={`flex items-center justify-end gap-1.5 font-mono ${r.aWins ? "font-bold text-crimson" : "text-muted-foreground opacity-60"}`}>
+                  <div className="grid grid-cols-2 items-center gap-x-2 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [overflow-wrap:anywhere]">
+                    <span className={`flex flex-wrap items-center sm:justify-end gap-1 font-mono ${r.aWins ? "font-bold text-crimson" : "text-muted-foreground opacity-60"}`}>
                       {r.aWins && <span className="text-[10px] text-live">{diff(r, r.va - r.vb)}</span>}
                       {r.aWins && <span aria-label="Winner">👑</span>}
                       {fmt(r, r.va)}
                     </span>
-                    <span className="w-32 text-center text-xs uppercase tracking-wider text-muted-foreground">{r.label}</span>
-                    <span className={`flex items-center gap-1.5 font-mono ${r.bWins ? "font-bold text-[#38bdf8]" : "text-muted-foreground opacity-60"}`}>
+                    <span className="max-sm:order-first max-sm:col-span-2 sm:w-32 text-center text-xs uppercase tracking-wider text-muted-foreground">{r.label}</span>
+                    <span className={`flex flex-wrap items-center max-sm:justify-end gap-1 font-mono ${r.bWins ? "font-bold text-[#38bdf8]" : "text-muted-foreground opacity-60"}`}>
                       {fmt(r, r.vb)}
                       {r.bWins && <span aria-label="Winner">👑</span>}
                       {r.bWins && <span className="text-[10px] text-live">{diff(r, r.vb - r.va)}</span>}
@@ -536,7 +538,7 @@ function CombatRadar({ rows, a, b }: { rows: { key: string; label: string; va: n
         <polygon points={poly("vb")} fill="#38bdf833" stroke="#38bdf8" strokeWidth={2} />
         {ax.map((r, i) => { const [x, y] = pt(i, 1.2).split(",").map(Number); return <text key={r.key} x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-[8px] uppercase">{r.label}</text>; })}
       </svg>
-      <p className="flex justify-center gap-4 text-xs"><span className="text-crimson">■ {a}</span><span style={{ color: "#38bdf8" }}>■ {b}</span></p>
+      <p className="flex flex-wrap justify-center gap-4 text-xs [overflow-wrap:anywhere]"><span className="text-crimson">■ {a}</span><span style={{ color: "#38bdf8" }}>■ {b}</span></p>
     </div>
   );
 }

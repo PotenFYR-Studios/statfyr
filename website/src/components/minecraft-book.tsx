@@ -17,7 +17,7 @@ export function MinecraftBook({ title, pages, tabs = [] }: { title: string; page
         <button key={t.label} type="button" className="book-tab" aria-current={current === t.page} onClick={() => setPage(t.page)}>{t.label}</button>))}</nav>}
       <img src={bookArtwork} alt="" className="minecraft-book-art" draggable={false} />
       <div className="minecraft-book-inner">
-        <div className="flex items-center justify-between gap-3 font-mc text-sm text-book-muted">
+        <div className="flex flex-wrap items-center justify-between gap-1 font-mc text-xs sm:text-sm text-book-muted">
           <span>{title}</span>
           <span className="whitespace-nowrap" aria-live="polite">Page {current + 1} of {pages.length}</span>
         </div>

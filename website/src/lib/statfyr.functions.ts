@@ -393,6 +393,30 @@ export const getServerSummary = createServerFn({ method: "GET" }).handler(async 
   orMock(await statfyrGet<ServerSummary>("/server/summary"), mockSummary),
 );
 
+export const getWorldCounters = createServerFn({ method: "GET" })
+  .validator(z.object({
+    category: z.enum(["mined", "picked_up", "dropped"]),
+    q: z.string().regex(/^[a-z0-9_]{0,64}$/),
+    page: z.number().int().min(1).max(10000),
+  }))
+  .handler(async ({ data }) => {
+    const result = await statfyrGet<unknown>(
+      "/server/counters?category=" + data.category + "&q=" + data.q + "&page=" + data.page + "&limit=12",
+    );
+    if (!result.ok) return null;
+    const response = z.union([
+      z.object({ pending: z.literal(true) }),
+      z.object({
+        total: z.number().int().nonnegative(),
+        limit: z.number().int().positive(),
+        updated_at: z.number(),
+        skipped: z.number().int().nonnegative(),
+        values: z.record(z.string().regex(/^[a-z0-9_]+$/), z.number().nonnegative()),
+      }),
+    ]).safeParse(result.data);
+    return response.success ? response.data : null;
+  });
+
 export type ServerTotals = {
   players: number;
   playerKills: number;

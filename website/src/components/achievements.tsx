@@ -41,7 +41,7 @@ export function Achievements({ raw }: { raw: ProfileRaw }) {
   const [cat, setCat] = useState<(typeof CATS)[number]>("All");
   const shown = open ? list.filter((a) => cat === "All" || a.cat === cat) : list.slice(0, 6);
   return (
-    <section className="tile rise p-6">
+    <section className="tile rise p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="eyebrow">Achievements</span>
         <span className="font-mono text-xs text-muted-foreground">
@@ -56,7 +56,7 @@ export function Achievements({ raw }: { raw: ProfileRaw }) {
           ))}
         </div>
       )}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {shown.map((a) => <Badge key={a.id} a={a} />)}
       </div>
       <button onClick={() => setOpen(!open)} className="mt-4 font-mc text-xs text-muted-foreground transition-colors hover:text-foreground">

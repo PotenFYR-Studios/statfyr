@@ -32,7 +32,7 @@ function Page() {
       <ol className="grid gap-4 sm:grid-cols-2">
         {RULES_PAGE.rules.map(({ title, text }, i) => (
           <li key={title} className="rise" style={{ animationDelay: `${i * 60}ms` }}>
-            <article className="tile tile-lift group relative h-full overflow-hidden p-6">
+            <article className="tile tile-lift group relative h-full overflow-hidden p-4 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <span className="mc-slot"><McIcon name={ICONS[i % ICONS.length]!} size={30} className="mc-icon mc-icon-hover" /></span>
                 <span className="font-mc text-sm text-muted-foreground/60 transition-colors group-hover:text-crimson">
@@ -47,7 +47,7 @@ function Page() {
         ))}
       </ol>
 
-      {SITE.discordUrl && <aside className="tile rise relative mt-8 overflow-hidden p-6" style={{ animationDelay: "520ms" }}>
+      {SITE.discordUrl && <aside className="tile rise relative mt-8 overflow-hidden p-4 sm:p-6" style={{ animationDelay: "520ms" }}>
         <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[480px] -translate-x-1/2 rounded-full blur-3xl red-glow opacity-20 breathe" />
         <div className="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>

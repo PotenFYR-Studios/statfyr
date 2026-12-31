@@ -48,7 +48,7 @@ function PoseSkin({ name, className, emote, onEmoteEnd }: { name: string; classN
 function PodiumCard({ e, stat, delta }: { e: Entry; stat: Stat; delta?: number | undefined }) {
   const first = e.rank === 1;
   const { v, u } = valueWithUnit(stat, e);
-  const h = first ? "h-[17rem] sm:h-[26rem]" : e.rank === 2 ? "h-[15.5rem] sm:h-[23.5rem]" : "h-[14.5rem] sm:h-[22rem]";
+  const h = first ? "h-[15rem] sm:h-[22rem]" : e.rank === 2 ? "h-[14rem] sm:h-[20rem]" : "h-[13rem] sm:h-[19rem]";
   const [emote, setEmote] = useState<"cheer" | "tilt" | null>(null);
   const navigate = useNavigate();
   // Play a quick emote before following the link so the animation is visible.
@@ -69,12 +69,12 @@ function PodiumCard({ e, stat, delta }: { e: Entry; stat: Stat; delta?: number |
         </div>
         <div className="podium-halo relative flex flex-1 items-end justify-center">
           <div aria-hidden className={`podium-trail trail-${e.rank} pointer-events-none absolute inset-0`}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ left: `${18 + i * 9}%`, animationDelay: `${i * -0.45}s` }} />)}</div>
-          <PoseSkin name={e.name} emote={emote} onEmoteEnd={() => setEmote(null)} className={`relative z-10 ${first ? "h-40 sm:h-72" : "h-36 sm:h-60"} w-full`} />
+          <PoseSkin name={e.name} emote={emote} onEmoteEnd={() => setEmote(null)} className={`relative z-10 ${first ? "h-32 sm:h-56" : "h-28 sm:h-48"} w-full`} />
         </div>
         <div className="podium-base relative z-20 -mt-4 border-t px-2 pb-3 pt-2 sm:px-3 sm:pb-4 sm:pt-3 text-center">
           <p className={`podium-name truncate font-mc ${first ? "text-sm sm:text-xl" : "text-xs sm:text-lg"}`}>{e.name}</p>
           <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-1.5 sm:mt-1.5">
-            <span className={`font-bold tabular-nums text-foreground ${first ? "text-xl sm:text-3xl" : "text-lg sm:text-2xl"}`}>{v}</span>
+            <span className={`font-bold [overflow-wrap:anywhere] tabular-nums text-foreground ${first ? "text-sm sm:text-2xl" : "text-sm sm:text-xl"}`}>{v}</span>
             {u && <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">{u}</span>}
           </p>
         </div>
@@ -118,7 +118,7 @@ export function Podium({ entries, title, icon, stat, deltas = {} }: { entries: E
   const [a, b, c] = entries;
   const order = [b, a, c].filter(Boolean) as Entry[];
   return (
-    <div className="podium-stage relative mb-6 overflow-hidden rounded-2xl px-2 pb-6 pt-8">
+    <div className="podium-stage relative mb-4 overflow-hidden rounded-2xl py-4">
       <PodiumParticles />
       {icon && (
         <>
@@ -126,11 +126,11 @@ export function Podium({ entries, title, icon, stat, deltas = {} }: { entries: E
           <div className="podium-float-r pointer-events-none absolute right-[6%] top-1/2 hidden lg:block"><McIcon name={icon} size={150} className="rotate-12 -scale-x-100 opacity-[0.12]" /></div>
         </>
       )}
-      {title && <h2 className="podium-title relative mb-6 text-center font-mc text-3xl sm:text-4xl">{title}</h2>}
-      <div className="relative flex items-end justify-center gap-2 sm:gap-4">
+      {title && <h2 className="podium-title relative mb-4 text-center font-mc text-xl sm:text-3xl">{title}</h2>}
+      <div className="relative flex items-end justify-center gap-1 sm:gap-4">
         {order.map((e) => <PodiumCard key={e.uuid} e={e} stat={stat} delta={deltas[e.uuid]} />)}
       </div>
-      <div className="relative mx-auto mt-8 h-px max-w-2xl bg-gradient-to-r from-transparent via-hair to-transparent" />
+      <div className="relative mx-auto mt-4 h-px max-w-2xl bg-gradient-to-r from-transparent via-hair to-transparent" />
     </div>
   );
 }
@@ -176,31 +176,31 @@ export function Rows({ entries, stat, deltas = {}, champ }: { entries: Entry[]; 
       {entries.map((e, i) => {
         const prev = entries[i - 1];
         // Race line: how far this entry trails the rank above (or leads #2).
-        const race = prev
+        const race = prev && prev.rank === e.rank - 1
           ? `${(prev.value - e.value).toLocaleString()} behind #${prev.rank}`
-          : entries[1] && e.rank === 1
+          : entries[1]?.rank === 2 && e.rank === 1
             ? `leads #2 by ${(e.value - entries[1].value).toLocaleString()}`
             : null;
         const body = (
           <>
-            <span className="flex w-10 flex-col items-center"><span className="font-mc text-lg text-muted-foreground">#{e.rank}</span><Delta n={deltas[e.uuid]} /></span>
-            <Avatar name={e.name} />
+            <span className="flex w-8 sm:w-10 shrink-0 flex-col items-center"><span className="font-mc text-sm sm:text-lg text-muted-foreground">#{e.rank}</span><Delta n={deltas[e.uuid]} /></span>
+            <span className="hidden min-[380px]:block"><Avatar name={e.name} /></span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{e.name}</p>
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><OnlineDot online={!!e.online} />{e.online ? "Online" : "Offline"}</p>
             </div>
-            <span className="ml-auto flex flex-col items-end gap-0.5">
-              <span className="flex items-baseline gap-1.5"><span className={`font-mono text-sm ${e.rank === 1 ? "text-crimson" : "text-foreground"}`}>{valueWithUnit(stat, e).v}</span><span className="text-[10px] uppercase tracking-wider text-muted-foreground">{valueWithUnit(stat, e).u}</span></span>
+            <span className="ml-auto flex max-w-[42%] flex-col text-right [overflow-wrap:anywhere] items-end gap-0.5">
+              <span className="flex flex-wrap justify-end items-baseline gap-x-1.5"><span className={`font-mono text-sm ${e.rank === 1 ? "text-crimson" : "text-foreground"}`}>{valueWithUnit(stat, e).v}</span><span className="text-[10px] uppercase tracking-wider text-muted-foreground">{valueWithUnit(stat, e).u}</span></span>
               {race && <span className="text-[10px] tabular-nums text-muted-foreground/80">{race}</span>}
             </span>
           </>
         );
-        const cls = "flex items-center gap-4 rounded-xl border border-hair/50 bg-ink/60 px-4 py-3 transition-colors hover:border-hair hover:bg-ink";
+        const cls = "flex min-w-0 flex-1 items-center gap-2 sm:gap-4 rounded-xl border border-hair/50 bg-ink/60 px-2 sm:px-4 py-2.5 transition-colors hover:border-hair hover:bg-ink";
         const foe = champ && champ !== e.name ? champ : entries.find((x) => x.name !== e.name)?.name;
         return (
-          <div key={e.uuid} className="group relative">
+          <div key={e.uuid} className="group relative flex items-center gap-1">
             <Link to="/players/$name" params={{ name: e.name }} className={cls}>{body}</Link>
-            {foe && <Link to="/players/compare" search={{ a: e.name, b: foe }} title={`Duel ${e.name} vs ${foe}`} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md border border-crimson/60 bg-ink px-2.5 py-1 font-mc text-xs text-crimson opacity-0 transition-opacity hover:bg-crimson hover:text-crimson-foreground focus:opacity-100 group-hover:opacity-100">VS</Link>}
+            {foe && <Link to="/players/compare" search={{ a: e.name, b: foe }} title={`Duel ${e.name} vs ${foe}`} className="shrink-0 sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-md border border-crimson/60 bg-ink px-2 py-3 sm:py-1 font-mc text-xs text-crimson sm:opacity-0 transition-opacity hover:bg-crimson hover:text-crimson-foreground focus:opacity-100 group-hover:opacity-100">VS</Link>}
           </div>
         );
       })}
@@ -208,7 +208,7 @@ export function Rows({ entries, stat, deltas = {}, champ }: { entries: Entry[]; 
   );
 }
 
-export function LeaderboardList({ stat, period = "all_time", limit = 4, podium = false, title, icon }: { stat: Stat; period?: Period; limit?: number; podium?: boolean; title?: string | undefined; icon?: McIconName | undefined }) {
+export function LeaderboardList({ stat, period = "all_time", limit = 4, filter = "", podium = false, title, icon }: { stat: Stat; period?: Period; limit?: number; filter?: string; podium?: boolean; title?: string | undefined; icon?: McIconName | undefined }) {
   const fn = useServerFn(getLeaderboard);
   const q = useQuery({ queryKey: ["lb", stat, period, limit], queryFn: () => fn({ data: { stat, period, limit, page: 1 } }), staleTime: 60_000 });
   const deltas = useDeltas(`${stat}:${period}`, q.data?.ok ? ((q.data.data.entries ?? []) as Entry[]) : [], q.data?.ok ? q.data.mock : false);
@@ -218,6 +218,13 @@ export function LeaderboardList({ stat, period = "all_time", limit = 4, podium =
   if (!r.ok) return <StateBox error={r.error} />;
   const entries = (r.data.entries ?? []) as Entry[];
   if (!entries.length) return <StateBox empty={stat === "balance" ? "No balances recorded. This board requires Vault and an economy provider." : "No entries yet for this board."} />;
+  const name = filter.trim().toLowerCase();
+  if (name) {
+    const matches = entries.filter(e => e.name.toLowerCase().includes(name));
+    return <><SampleNote show={r.mock} className="mb-3" />{matches.length
+      ? <Rows entries={matches} stat={stat} deltas={deltas} champ={entries[0]?.name} />
+      : <StateBox empty="No matching player in the top 25." />}</>;
+  }
   if (!podium) return <><SampleNote show={r.mock} className="mb-3" /><Rows entries={entries} stat={stat} deltas={deltas} champ={entries[0]?.name} /></>;
   return (
     <>

@@ -133,8 +133,8 @@ export function StatCardActions({ profile, ranks }: { profile: PlayerProfile; ra
   };
   return (
     <div className="mt-2 grid w-full grid-cols-2 gap-2">
-      <Button variant="outline" size="sm" className="btn-soft font-mc" disabled={busy} onClick={download}>{busy ? "Drawing…" : "Download card"}</Button>
-      <Button variant="outline" size="sm" className="btn-soft font-mc" onClick={copy}>Copy for Discord</Button>
+      <Button variant="outline" size="sm" className="btn-soft h-auto min-h-9 whitespace-normal px-1 font-mc text-xs" disabled={busy} onClick={download}>{busy ? "Drawing…" : "Download card"}</Button>
+      <Button variant="outline" size="sm" className="btn-soft h-auto min-h-9 whitespace-normal px-1 font-mc text-xs" onClick={copy}>Copy for Discord</Button>
     </div>
   );
 }

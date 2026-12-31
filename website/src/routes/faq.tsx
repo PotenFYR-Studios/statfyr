@@ -37,7 +37,7 @@ function Page() {
   return (
     <>
       <PageHeader centered eyebrow="Help" title="FAQ" />
-      <div id="join"><MinecraftBook title="Server handbook" pages={pages} tabs={[{ label: "Join", page: 0 }, { label: "Server", page: 1 }, { label: "World", page: 2 }, { label: "Help", page: pages.length - 1 }]} /></div>
+      <div id="join" className="scroll-mt-24"><MinecraftBook title="Server handbook" pages={pages} tabs={[{ label: "Join", page: 0 }, { label: "Server", page: 1 }, { label: "World", page: 2 }, { label: "Help", page: pages.length - 1 }]} /></div>
       {SITE.discordUrl && <div className="mt-7 flex justify-center">
         <Button asChild variant="outline" className="font-mc">
           <a href={SITE.discordUrl} target="_blank" rel="noreferrer">Join the Discord ↗</a>

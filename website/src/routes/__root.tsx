@@ -84,16 +84,15 @@ function RootComponent() {
   const admin = useRouterState({ select: state => state.location.pathname.startsWith("/admin") });
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="relative flex min-h-screen flex-col">
+      <div className="relative flex min-h-dvh flex-col">
         <Backdrop />
         <RouteProgress />
         <SiteHeader />
-        <main className="relative mx-auto w-full max-w-7xl flex-1 px-6 pb-10 pt-32">
+        <main className="relative mx-auto site-width flex-1 pb-8 pt-20 sm:pt-24">
           <Outlet />
         </main>
-        <SiteFooter />
+        <SiteFooter>{!admin && SITE.effects && <BiomeSwitcher />}</SiteFooter>
       </div>
-      {!admin && SITE.effects && <BiomeSwitcher />}
       {!admin && SITE.chat && <MinecraftChat />}
       <Toaster theme="dark" position="bottom-center" />
     </QueryClientProvider>

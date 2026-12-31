@@ -41,11 +41,18 @@ export function SkinViewer({ name, uuid, status, children }: { name: string; uui
   });
 
   useEffect(() => {
+    if (failed) return;
+    let observer: IntersectionObserver | undefined;
     let disposed = false;
     const urls = skinUrls(name);
     import("skinview3d").then(async (s) => {
       if (disposed || !ref.current) return;
       const v = new s.SkinViewer({ canvas: ref.current, width: 260, height: 340 });
+      viewer.current = { v, s };
+      observer = new IntersectionObserver(([entry]) => {
+        if (!disposed && entry) v.renderPaused = !entry.isIntersecting;
+      });
+      observer.observe(ref.current);
       // Narrow FOV + studio lighting reads closer to Minecraft's inventory paperdoll.
       v.fov = 30;
       v.zoom = 0.9;
@@ -71,15 +78,20 @@ export function SkinViewer({ name, uuid, status, children }: { name: string; uui
       v.controls.enablePan = false;
       v.animation = new s.WalkingAnimation();
       v.animation.speed = 0.6;
-      viewer.current = { v, s };
       setReady((n) => n + 1);
       for (const u of urls) {
+        if (disposed) return;
         try { await v.loadSkin(u); if (!disposed) setSkinUrl(u); return; } catch { /* try next provider */ }
       }
       if (!disposed) setFailed(true);
-    });
-    return () => { disposed = true; viewer.current?.v.dispose(); viewer.current = null; };
-  }, [name]);
+    }).catch(() => { if (!disposed) setFailed(true); });
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      viewer.current?.v.dispose();
+      viewer.current = null;
+    };
+  }, [name, failed]);
 
   useEffect(() => {
     const c = viewer.current; if (!c) return;
@@ -120,16 +132,16 @@ export function SkinViewer({ name, uuid, status, children }: { name: string; uui
     if (!cape) { c.v.resetCape(); return; }
     if (capeQuery.isPending) return;
     let live = true;
-    const fallback = () => { if (live) c.v.loadCape(serverCape()); };
+    const fallback = () => { if (live && !c.v.disposed) c.v.loadCape(serverCape()); };
     // Real cape resolved server-side (name → premium UUID → Mojang session textures → OptiFine); server cape only when the player owns none.
     if (capeQuery.data) c.v.loadCape(capeQuery.data).catch(fallback); else fallback();
     return () => { live = false; };
-  }, [cape, ready, name, capeQuery.data, capeQuery.isPending]);
+  }, [cape, ready, name, capeQuery.data, capeQuery.isPending, failed]);
   useEffect(() => {
     look.current.on = follow;
     if (!follow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { look.current.on = false; return; }
     const onMove = (e: PointerEvent) => {
-      const el = ref.current, c = viewer.current; if (!el || !c || e.buttons) return;
+      const el = ref.current, c = viewer.current; if (!el || !c || c.v.renderPaused || e.buttons) return;
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / 400;
       const dy = (e.clientY - (r.top + r.height * 0.2)) / 400;

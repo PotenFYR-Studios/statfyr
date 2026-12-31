@@ -114,7 +114,11 @@
 
 @utility rise { animation: rise .55s cubic-bezier(.32,.72,0,1) both; }
 @utility blink { animation: blink 1.8s ease-in-out infinite; }
+@utility site-width {
+  width: min(88rem, 100% - clamp(1.5rem, 5vw, 5rem));
+}
 @utility tile {
+  min-width: 0;
   border-radius: var(--radius-tile);
   border: 1px solid color-mix(in oklab, var(--hair) 70%, transparent);
   background: color-mix(in oklab, var(--glass) 50%, transparent);
@@ -326,6 +330,12 @@ html, body { overflow-x: clip; }
 @keyframes portal-light { 0%,100% { filter: drop-shadow(0 5px 4px var(--desk-shadow)) drop-shadow(0 0 7px color-mix(in oklab, var(--desk-portal) 20%, transparent)); } 50% { filter: drop-shadow(0 5px 4px var(--desk-shadow)) drop-shadow(0 0 12px color-mix(in oklab, var(--desk-portal) 35%, transparent)); } }
 @keyframes desk-mote { 0%,100% { opacity: .1; transform: translateY(0); } 50% { opacity: .4; transform: translateY(-9px); } }
 @media (prefers-reduced-motion: reduce) { .desk-object img, .desk-particles i { animation: none; transition: none; } .desk-object:hover img, .desk-object[data-dragging="true"] img { transform: rotate(var(--object-angle)); } }
+@media (max-width: 560px) {
+  .book-stage::before { inset-inline: 0; }
+  .book-tabs { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .book-tab { flex: auto; width: auto; writing-mode: horizontal-tb; padding: 10px 6px; border-radius: 6px; }
+  .book-tab:hover, .book-tab[aria-current="true"] { transform: none; outline: 2px solid currentColor; }
+}
 @media (max-width: 480px) {
   .minecraft-book-inner { min-height: 520px; padding: 28px 30px; }
   .book-page-copy { padding-block: 22px; }

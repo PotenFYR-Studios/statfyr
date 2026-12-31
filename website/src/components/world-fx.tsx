@@ -13,7 +13,7 @@ export const BIOMES = [
 ] as const;
 type Biome = (typeof BIOMES)[number]["id"];
 
-/** Floating biome dock; the choice tints the global ambience via html[data-biome]. Nether is default. */
+/** Biome dock; the choice tints the global ambience via html[data-biome]. Nether is default. */
 export function BiomeSwitcher() {
   const [biome, setBiome] = useState<Biome>("nether");
   const [open, setOpen] = useState(false);
@@ -21,7 +21,7 @@ export function BiomeSwitcher() {
   useEffect(() => { document.documentElement.dataset["biome"] = biome; localStorage.setItem("biome", biome); }, [biome]);
   const cur = BIOMES.find((b) => b.id === biome)!;
   return (
-    <div className="fixed bottom-4 left-4 z-40 flex items-center gap-1 rounded-xl border border-hair/70 bg-ink/80 p-1 backdrop-blur-md">
+    <div className="flex items-center gap-1 rounded-xl border border-hair/70 bg-ink/80 p-1 backdrop-blur-md">
       <button type="button" aria-label={`Ambience: ${cur.label}`} aria-expanded={open} onClick={() => setOpen(!open)} className="btn-soft grid size-9 place-items-center rounded-lg hover:bg-hair/40">
         {cur.icon ? <ItemSprite id={cur.icon} kind="item" size={22} /> : <span className="font-mc text-base text-muted-foreground">✕</span>}
       </button>
