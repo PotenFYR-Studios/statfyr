@@ -1005,6 +1005,2317 @@
           "alt": "statfyr · Leaderboard"
         }
       ]
+    },
+    {
+      "slug": "analytics",
+      "title": "Analytics & History",
+      "summary": "StatFYR is analytics infrastructure for Minecraft servers. This page explains what it records, how it is stored, and how the derived metrics are computed.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "StatFYR is analytics infrastructure for Minecraft servers. This page explains what it records, how it is stored, and how the derived metrics are computed."
+        },
+        {
+          "type": "heading",
+          "text": "Data model"
+        },
+        {
+          "type": "paragraph",
+          "text": "Each player has a small JSON profile (identity, first/last seen, session totals, all-time metric counters, period baselines, custom metrics and milestones). Time-series data is stored separately as append-only JSON Lines. Nothing is written per Minecraft event."
+        },
+        {
+          "type": "paragraph",
+          "text": "plugins/statfyr/data/ text"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "server.json # peaks, unique players per day, session counts, milestones\nplayers/<uuid>.json # per-player profile\nhistory/ server.jsonl # concurrency snapshots archives.jsonl # archived period leaderboards players/<uuid>.jsonl # metric snapshots activity/<uuid>.jsonl # activity timeline"
+        },
+        {
+          "type": "heading",
+          "text": "Sessions"
+        },
+        {
+          "type": "paragraph",
+          "text": "Join/leave sessions survive restarts. StatFYR tracks first seen, last seen, join/leave timestamps, session duration, total sessions, average and longest session, total playtime, active playtime and AFK time."
+        },
+        {
+          "type": "paragraph",
+          "text": "GET /api/player/Steve/sessions json"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"player\": \"Steve\", \"sessions\": 127, \"total_playtime\": 98234, \"active_time\": 86320, \"afk_time\": 11914, \"average_session\": 773, \"longest_session\": 24100, \"first_seen\": 1710000000000, \"last_seen\": 1760103600000\n}"
+        },
+        {
+          "type": "heading",
+          "text": "History & storage"
+        },
+        {
+          "type": "paragraph",
+          "text": "Online players are snapshotted on a configurable interval (default 5 minutes). Snapshots are appended to history/players/<uuid>.jsonl and queried by streaming the file and filtering by time range - the full dataset is never loaded into memory."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "collection: enabled: true snapshot-interval-seconds: 300 history: enabled: true retention-days: 365 # 0 = unlimited"
+        },
+        {
+          "type": "heading",
+          "text": "Periods & archives"
+        },
+        {
+          "type": "paragraph",
+          "text": "Leaderboards support daily, weekly, monthly and all_time. Period values are computed as the delta between a player's current totals and a baseline captured at the start of the window."
+        },
+        {
+          "type": "paragraph",
+          "text": "When a window rolls over, StatFYR archives the finished leaderboards before resetting the baselines, so historical standings remain available at /api/archive/<metric>."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "leaderboards: default-period: all_time weekly-reset-day: MONDAY weekly-reset-hour: 0 monthly-reset-day: 1 minimums: kdr: kills: 10"
+        },
+        {
+          "type": "heading",
+          "text": "Server analytics"
+        },
+        {
+          "type": "paragraph",
+          "text": "/api/server/summary aggregates current online, peak today/week/month/all-time, average concurrency, unique players, total playtime, average session, sessions per day, and new vs returning players."
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"online\": 24, \"peak_today\": 47, \"peak_all_time\": 128, \"unique_players_today\": 73, \"unique_players_week\": 318, \"unique_players_month\": 812, \"total_players\": 4218, \"average_session\": 38\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Retention"
+        },
+        {
+          "type": "paragraph",
+          "text": "D1/D7/D14/D30 retention is computed from first-seen cohorts and the per-day distinct player sets, without expensive scans. Exposed at /api/server/retention."
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"d1\": 0.61, \"d7\": 0.38, \"d14\": 0.27, \"d30\": 0.19\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Segmentation"
+        },
+        {
+          "type": "paragraph",
+          "text": "Players are classified into new, active, highly_active, at_risk, inactive and churned based on recency and session count. Exposed at /api/server/segments and per-player via /api/player/{player}/retention."
+        },
+        {
+          "type": "heading",
+          "text": "AFK & active time"
+        },
+        {
+          "type": "paragraph",
+          "text": "Optional AFK detection splits playtime into active and AFK time. The inactivity threshold is configurable, and movement/commands mark a player active. StatFYR does not interfere with other AFK plugins."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "collection: afk: enabled: true threshold-seconds: 300"
+        },
+        {
+          "type": "heading",
+          "text": "Heatmaps"
+        },
+        {
+          "type": "paragraph",
+          "text": "/api/server/activity returns sessions by hour, sessions by weekday, peak by day, sessions by day and new players by day - enough to build activity heatmaps externally."
+        },
+        {
+          "type": "heading",
+          "text": "Privacy"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Disable collection entirely with collection.enabled: false .",
+            "Exclude specific metrics with collection.disabled-metrics .",
+            "Delete a player's data with /statfyr purge <player> .",
+            "Only information required for server analytics is stored."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Performance"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "All collection, storage and aggregation runs off the main thread.",
+            "Snapshots are batched on an interval - never per event.",
+            "Time-series reads stream files and filter by time; profiles are small and cached.",
+            "Folia's regionised scheduler is used automatically on Folia servers."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "api-reference",
+      "title": "API Reference",
+      "summary": "Every GET endpoint, all returning application/json. Each card below mirrors the handler as it ships.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Every GET endpoint, all returning application/json. Each card below mirrors the handler as it ships."
+        },
+        {
+          "type": "heading",
+          "text": "Base URL & auth"
+        },
+        {
+          "type": "paragraph",
+          "text": "All routes are served from the plugin's embedded HTTP server at the host and port you configure (default 0.0.0.0:8080). Every response is application/json."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "All routes are GET-only ; any other method gets 405.",
+            "When security.enable-api-key is on with a non-blank key, every route requires Authorization: Bearer <key> .",
+            "When security.enable-cors is on, OPTIONS preflights return 204."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Health check",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Liveness probe with server, memory, feature-flag, and executor snapshots. Ideal for uptime monitors and status pages."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/health \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"system\": { \"status\": \"ok\", \"timestamp\": \"2026-09-12T18:42:07.113Z\", \"uptime_seconds\": 86412, \"plugin_version\": \"1.0.0\", \"minecraft_version\": \"26.3\", \"server_version\": \"git-Paper-156\", \"bukkit_version\": \"26.3-R0.1-SNAPSHOT\", \"platform\": \"Paper 26.3\", \"legacy\": false, \"folia\": false }, \"players\": { \"online\": 42, \"max\": 100 }, \"memory\": { \"used_mb\": 2048, \"free_mb\": 1024, \"max_mb\": 4096, \"heap_used_mb\": 1980, \"heap_committed_mb\": 3072, \"heap_max_mb\": 4096 }, \"features\": { \"https_enabled\": false, \"compression_enabled\": true, \"async_enabled\": true, \"rate_limit_enabled\": true, \"api_auth_enabled\": true, \"docs_enabled\": true }, \"executor\": { \"active\": 2 }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "API index",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Minimal service descriptor. Handy as a smoke test that the HTTP server is up and which build is running."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api"
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"name\": \"Statfyr\", \"version\": \"1.0.0\", \"supported_versions\": \"1.8.x - 26.x\", \"platform\": \"Paper 26.3\", \"docs\": \"/api/docs\"\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Self-hosted route index",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Machine-readable index of the live API routes served by this instance. Consumed by generators and SDK scaffolding."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/docs"
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"name\": \"Statfyr\", \"version\": \"1.0.0\", \"supported_versions\": \"1.8.x - 26.x\", \"platform\": \"Paper 26.3\", \"base_url\": \"/api\", \"endpoints\": [ { \"path\": \"/api/health\", \"method\": \"GET\" }, { \"path\": \"/api/players\", \"method\": \"GET\" }, { \"path\": \"/api/player/{player}\", \"method\": \"GET\" }, { \"path\": \"/api/player/{player}/summary\", \"method\": \"GET\" }, { \"path\": \"/api/player/{player}/history\", \"method\": \"GET\" }, { \"path\": \"/api/player/{player}/activity\", \"method\": \"GET\" }, { \"path\": \"/api/player/{player}/sessions\", \"method\": \"GET\" }, { \"path\": \"/api/leaderboard/{type}\", \"method\": \"GET\" }, { \"path\": \"/api/server/summary\", \"method\": \"GET\" }, { \"path\": \"/api/network\", \"method\": \"GET\" }, { \"path\": \"/api/custom/{metric}\", \"method\": \"GET\" }, { \"path\": \"/api/archive/{metric}\", \"method\": \"GET\" } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "List players",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Paginated roster of tracked players, sorted by name, with live online status. Supports search by name substring and an online-only filter."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl \"http://localhost:8080/api/players?limit=2&page=0&search=ste\" \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"total\": 1, \"limit\": 2, \"page\": 0, \"offset\": 0, \"players\": [ { \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"name\": \"Notch\", \"online\": true } ], \"metadata\": { \"generated_at\": \"2026-09-12T18:42:07.401Z\", \"execution_time_ms\": 3, \"ascending\": true, \"online_only\": false, \"search\": \"ste\" }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Full player statistics",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Complete statistic profile for a player by UUID or exact current name: computed summary metrics plus raw per-category Minecraft statistic maps. Reads live Bukkit statistics for online players and the world/stats JSON files for offline players."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/player/069a79f4-44e9-4726-a5be-fca90e38aaf5 \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"name\": \"Notch\", \"online\": true, \"readTimestamp\": \"2026-09-12T18:42:07.552Z\", \"summary\": { \"playTimeTicks\": 21894400, \"playTimeFormatted\": \"15d 4h 50m\", \"deaths\": 128, \"playerKills\": 41, \"mobKills\": 3140, \"damageDealt\": 512094, \"damageTaken\": 388712, \"jumps\": 92044, \"distanceCm\": 482034118, \"distanceKm\": 4820.34, \"chestsOpened\": 7433, \"itemsCrafted\": 21843, \"itemsBroken\": 812, \"itemsUsed\": 104552, \"itemsDropped\": 4211, \"itemsPickedUp\": 88210, \"blocksMined\": 318402 }, \"minecraft:mined\": { \"minecraft:sand\": 12044, \"minecraft:stone\": 184022 }, \"minecraft:custom\": { \"minecraft:deaths\": 128, \"minecraft:player_kills\": 41 }, \"stats\": { \"...\": \"full unmodified Bukkit statistic dump\" }, \"metadata\": { \"generated_at\": \"2026-09-12T18:42:07.552Z\", \"execution_time_ms\": 12, \"summary_enabled\": true, \"raw_enabled\": true, \"categories_filter\": null }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Player summary",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Aggregated, snake_case view of a player optimized for dashboards and cards. Each section (combat, movement, activity) can be toggled off to slim the payload."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/player/Notch/summary \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"name\": \"Notch\", \"online\": true, \"playtime_ticks\": 21894400, \"playtime_seconds\": 1094720, \"playtime_formatted\": \"15d 4h 50m\", \"combat\": { \"deaths\": 128, \"player_kills\": 41, \"mob_kills\": 3140, \"damage_dealt\": 512094, \"damage_taken\": 388712 }, \"movement\": { \"distance_walked_cm\": 221034511, \"distance_walked_m\": 2210345.11, \"distance_sprinted_cm\": 150223044, \"distance_sprinted_m\": 1502230.44, \"distance_flown_cm\": 4102299, \"distance_flown_m\": 41022.99, \"distance_swum_cm\": 8823011, \"distance_swum_m\": 88230.11, \"total_distance_cm\": 482034118, \"total_distance_m\": 4820341.18, \"total_distance_km\": 4820.34, \"jumps\": 92044 }, \"activity\": { \"chests_opened\": 7433, \"items_crafted\": 21843, \"items_broken\": 812, \"items_used\": 104552, \"items_picked_up\": 88210, \"items_dropped\": 4211, \"blocks_mined\": 318402 }, \"metadata\": { \"generated_at\": \"2026-09-12T18:42:07.601Z\", \"execution_time_ms\": 8 }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Leaderboard",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Ranked standings for a statistic. Accepts built-in metric names, dotted category.key aliases, full vanilla stat keys, and custom stats registered by other plugins."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl \"http://localhost:8080/api/leaderboard/playtime?limit=3\" \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"stat\": \"playtime\", \"total\": 1284, \"limit\": 3, \"offset\": 0, \"page\": 0, \"entries\": [ { \"rank\": 1, \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"name\": \"Notch\", \"online\": true, \"value\": 21894400, \"formatted\": \"15d 4h 50m\" }, { \"rank\": 2, \"uuid\": \"853c80ef-3c37-49fd-aa49-938b674adae6\", \"name\": \"jeb_\", \"online\": false, \"value\": 19020044, \"formatted\": \"13d 4h 20m\" }, { \"rank\": 3, \"uuid\": \"61699b2e-d327-4a01-9f1e-0ea8c3f06bc6\", \"name\": \"Dinnerbone\", \"online\": false, \"value\": 15411220, \"formatted\": \"10d 17h 25m\" } ], \"metadata\": { \"generated_at\": \"2026-09-12T18:42:07.733Z\", \"execution_time_ms\": 21, \"ascending\": false, \"online_only\": false }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Player history",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Historical metric snapshots captured on the configured interval, streamed from append-only storage and filterable by time range."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl \"http://localhost:8080/api/player/Notch/history?from=7d&limit=100\" \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"name\": \"Notch\", \"from\": 1759700000000, \"to\": 1760300000000, \"count\": 2, \"history\": [ { \"timestamp\": 1760100000000, \"metrics\": { \"kills\": 320, \"deaths\": 128, \"playtime\": 1094720 } } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Player activity timeline",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Meaningful, low-volume activity events: joins, leaves, session summaries, kills, deaths and milestones."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl \"http://localhost:8080/api/player/Notch/activity?from=7d\" \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"name\": \"Notch\", \"count\": 2, \"activity\": [ { \"timestamp\": 1760100000000, \"type\": \"join\", \"detail\": \"Notch\", \"value\": 0 }, { \"timestamp\": 1760103600000, \"type\": \"session\", \"value\": 3600 } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Player sessions",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Session-level statistics: totals, averages, longest session, current session, first/last seen and online state."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/player/Notch/sessions \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"player\": \"Notch\", \"uuid\": \"069a79f4-44e9-4726-a5be-fca90e38aaf5\", \"sessions\": 127, \"total_playtime\": 98234, \"active_time\": 86320, \"afk_time\": 11914, \"average_session\": 773, \"longest_session\": 24100, \"current_session\": 0, \"first_seen\": 1710000000000, \"last_seen\": 1760103600000, \"online\": false\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Server analytics",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Aggregated server analytics: peaks, unique players, total playtime, average session, new vs returning players and average concurrency."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/server/summary \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"online\": 24, \"peak_today\": 47, \"peak_week\": 61, \"peak_month\": 74, \"peak_all_time\": 128, \"average_concurrent\": 18.4, \"unique_players_today\": 73, \"unique_players_week\": 318, \"unique_players_month\": 812, \"total_players\": 4218, \"total_playtime_seconds\": 9823400, \"average_session_seconds\": 2280, \"sessions_per_day\": 42.1, \"new_players_today\": 6, \"returning_players_today\": 67, \"sessions_total\": 18234, \"server_id\": \"server-1\", \"server_name\": \"Survival\"\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Server history",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Concurrency time series captured alongside player snapshots. Useful for graphing player counts over time."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl \"http://localhost:8080/api/server/history?from=24h\" \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"from\": 1760213600000, \"to\": 1760300000000, \"count\": 2, \"history\": [ { \"timestamp\": 1760296000000, \"online\": 21, \"unique_today\": 73 }, { \"timestamp\": 1760299600000, \"online\": 24, \"unique_today\": 73 } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Activity heatmap",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Aggregated activity data for heatmaps: sessions by hour, by weekday, peak by day, sessions by day and new players by day."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/server/activity \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"sessions_by_hour\": { \"18\": 412, \"19\": 388, \"20\": 501 }, \"sessions_by_weekday\": { \"SATURDAY\": 921, \"SUNDAY\": 874 }, \"peak_by_day\": { \"2026-10-05\": 47 }, \"sessions_by_day\": { \"2026-10-05\": 128 }, \"new_players_by_day\": { \"2026-10-05\": 6 }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Retention",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "D1/D7/D14/D30 retention across first-seen cohorts, with the raw cohort and retained counts."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/server/retention \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"d1\": 0.61, \"d7\": 0.38, \"d14\": 0.27, \"d30\": 0.19, \"cohorts\": { \"d1\": 420, \"d7\": 398, \"d14\": 351, \"d30\": 280 }, \"retained\": { \"d1\": 256, \"d7\": 151, \"d14\": 95, \"d30\": 53 }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Player segmentation",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Configurable player classifications (new, active, highly_active, at_risk, inactive, churned) plus a per-player list."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/server/segments \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"segments\": { \"new\": 312, \"active\": 1840, \"highly_active\": 220, \"at_risk\": 640, \"inactive\": 900, \"churned\": 306 }, \"players\": [ { \"uuid\": \"069a79f4-...\", \"name\": \"Notch\", \"segment\": \"active\" } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Economy analytics",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Read-only Vault economy analytics. Returns { enabled: false } when Vault or an economy provider is absent - StatFYR never implements an economy."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/server/economy \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"enabled\": true, \"players\": 4218, \"total_in_circulation\": 91827364.5, \"average\": 21765.4, \"median\": 12000.0, \"highest\": 9123456.0, \"lowest\": 0.0\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Network aggregation",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Multi-server ready aggregation shape. A single-server install returns just this server; BungeeCord/Velocity aggregators can merge multiple."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/network \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"network_players\": 24, \"network_total_players\": 4218, \"servers\": [ { \"id\": \"server-1\", \"name\": \"Survival\", \"online\": 24, \"total_players\": 4218, \"sessions\": 18234 } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Custom metrics",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Metrics registered by other plugins through the StatFYR metrics API. Without a metric name, lists every known custom metric."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/custom/economy.balance \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"metric\": \"economy.balance\", \"players\": { \"069a79f4-44e9-4726-a5be-fca90e38aaf5\": 12500.0 }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Archived leaderboards",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Leaderboard results archived when a daily/weekly/monthly window rolls over, so historical standings stay accessible after counters reset."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl \"http://localhost:8080/api/archive/kills?period=weekly&limit=10\" \\ -H \"Authorization: Bearer YOUR_API_KEY\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"metric\": \"kills\", \"period\": \"weekly\", \"count\": 1, \"archives\": [ { \"period\": \"weekly\", \"metric\": \"kills\", \"start\": 1759536000000, \"end\": 1760140800000, \"generated_at\": \"2026-10-11T00:05:00Z\", \"entries\": [ { \"rank\": 1, \"uuid\": \"069a79f4-...\", \"name\": \"Notch\", \"value\": 328, \"decimal\": 328.0 } ] } ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Prometheus metrics",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Prometheus text exposition format (when integrations.prometheus.enabled is true). Scrape directly into Prometheus → Grafana. No Prometheus dependency required."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/metrics"
+        },
+        {
+          "type": "paragraph",
+          "text": "Response"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "# HELP statfyr_online_players Players currently online\n# TYPE statfyr_online_players gauge\nstatfyr_online_players 24\n# HELP statfyr_peak_players_all_time Peak concurrent players all time\n# TYPE statfyr_peak_players_all_time gauge\nstatfyr_peak_players_all_time 128\n# HELP statfyr_player_sessions Total sessions recorded\n# TYPE statfyr_player_sessions gauge\nstatfyr_player_sessions 18234"
+        },
+        {
+          "type": "heading",
+          "text": "Leaderboard stat keys"
+        },
+        {
+          "type": "paragraph",
+          "text": "Built-in stat names (bare words), dotted category.key aliases, full vanilla keys like minecraft:mined:minecraft:sand, and custom plugin stats are all accepted. These are the built-in ranked metrics:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Measures"
+          ],
+          "rows": [
+            [
+              "kills",
+              "Player + mob kills"
+            ],
+            [
+              "deaths",
+              "Death count"
+            ],
+            [
+              "kdr",
+              "Kill/death ratio (requires a minimum kills threshold)"
+            ],
+            [
+              "player_kills",
+              "Players killed"
+            ],
+            [
+              "mob_kills",
+              "Mobs killed"
+            ],
+            [
+              "damage_dealt",
+              "Damage dealt"
+            ],
+            [
+              "damage_taken",
+              "Damage taken"
+            ],
+            [
+              "playtime",
+              "Total play time (human-readable formatted)"
+            ],
+            [
+              "active_time",
+              "Non-AFK time"
+            ],
+            [
+              "afk_time",
+              "AFK time"
+            ],
+            [
+              "sessions",
+              "Number of sessions"
+            ],
+            [
+              "blocks_mined",
+              "Blocks mined"
+            ],
+            [
+              "blocks_broken",
+              "Tools/items broken"
+            ],
+            [
+              "items_crafted",
+              "Items crafted"
+            ],
+            [
+              "items_used",
+              "Items used"
+            ],
+            [
+              "items_picked_up",
+              "Items picked up"
+            ],
+            [
+              "items_dropped",
+              "Items dropped"
+            ],
+            [
+              "chests_opened",
+              "Chests and shulker boxes opened"
+            ],
+            [
+              "jumps",
+              "Jumps"
+            ],
+            [
+              "distance_traveled",
+              "Total distance (metres in formatted)"
+            ],
+            [
+              "distance_walked",
+              "Distance walked"
+            ],
+            [
+              "distance_sprinted",
+              "Distance sprinted"
+            ],
+            [
+              "distance_swum",
+              "Distance swum"
+            ],
+            [
+              "distance_flown",
+              "Distance flown"
+            ],
+            [
+              "balance",
+              "Vault balance (when Vault is present)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Error shape"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every error response (except the \"Stats not found\" soft error) follows this schema:"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"success\": false, \"status\": 429, \"error\": \"Rate limit exceeded\", \"timestamp\": \"2026-09-12T18:42:08.101Z\"\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Status codes"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Code",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "200",
+              "Success (including the \"Stats not found\" soft-error body)."
+            ],
+            [
+              "400",
+              "Malformed query parameter or path argument."
+            ],
+            [
+              "401",
+              "Missing/invalid Bearer key while security.enable-api-key is on."
+            ],
+            [
+              "403",
+              "Requester IP not in security.allowed-ips while the whitelist is enabled."
+            ],
+            [
+              "404",
+              "Unknown route, unknown player, or unknown leaderboard stat."
+            ],
+            [
+              "405",
+              "Method other than GET (all routes are GET-only)."
+            ],
+            [
+              "429",
+              "Per-IP fixed-window rate limit exceeded."
+            ],
+            [
+              "500",
+              "Internal handler error."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "commands",
+      "title": "Commands & Permissions",
+      "summary": "StatFYR exposes a focused, permission-gated command surface. Everything works with vanilla Bukkit permissions and is fully compatible with LuckPerms.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "StatFYR exposes a focused, permission-gated command surface. Everything works with vanilla Bukkit permissions and is fully compatible with LuckPerms."
+        },
+        {
+          "type": "heading",
+          "text": "Player commands"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Command",
+            "Description"
+          ],
+          "rows": [
+            [
+              "/statfyr stats",
+              "Your own statistics, including derived values (K/D, active time, sessions, segment)."
+            ],
+            [
+              "/statfyr stats <player>",
+              "Another player's statistics. Offline players are supported."
+            ],
+            [
+              "/statfyr top",
+              "Default leaderboard (kills, all-time)."
+            ],
+            [
+              "/statfyr top <stat>",
+              "Leaderboard for a metric, e.g. kills, playtime, mined, kdr, sessions."
+            ],
+            [
+              "/statfyr top <stat> <period>",
+              "Time-scoped leaderboard: daily, weekly, monthly, alltime."
+            ],
+            [
+              "/statfyr help",
+              "Lists every command you have permission to run."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Admin commands"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Command",
+            "Description"
+          ],
+          "rows": [
+            [
+              "/statfyr reload",
+              "Reload config, messages, analytics settings and the HTTP server in place."
+            ],
+            [
+              "/statfyr status",
+              "HTTP state, port, platform, tracked profiles and online players."
+            ],
+            [
+              "/statfyr database",
+              "Storage statistics: profiles, retention, known players, sessions."
+            ],
+            [
+              "/statfyr purge <player>",
+              "Delete a player's analytics data (profile, history, activity)."
+            ],
+            [
+              "/statfyr purge-history",
+              "Delete all historical snapshots and activity (profiles are kept)."
+            ],
+            [
+              "/statfyr debug",
+              "Dump analytics diagnostics and integration state."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Permissions"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Permission",
+            "Default",
+            "Grants"
+          ],
+          "rows": [
+            [
+              "statfyr.*",
+              "op",
+              "Every StatFYR permission."
+            ],
+            [
+              "statfyr.use",
+              "everyone",
+              "Basic StatFYR usage."
+            ],
+            [
+              "statfyr.stats",
+              "everyone",
+              "View statistics (implies statfyr.stats.self)."
+            ],
+            [
+              "statfyr.stats.self",
+              "everyone",
+              "/statfyr stats for yourself."
+            ],
+            [
+              "statfyr.stats.others",
+              "op",
+              "/statfyr stats <player>."
+            ],
+            [
+              "statfyr.top",
+              "everyone",
+              "All leaderboards."
+            ],
+            [
+              "statfyr.top.<stat>",
+              "op",
+              "A single leaderboard, e.g. statfyr.top.kills."
+            ],
+            [
+              "statfyr.help",
+              "everyone",
+              "The help menu."
+            ],
+            [
+              "statfyr.admin",
+              "op",
+              "Administrative commands."
+            ],
+            [
+              "statfyr.reload",
+              "op",
+              "/statfyr reload."
+            ],
+            [
+              "statfyr.status",
+              "op",
+              "/statfyr status."
+            ],
+            [
+              "statfyr.database",
+              "op",
+              "/statfyr database."
+            ],
+            [
+              "statfyr.purge",
+              "op",
+              "Purge commands."
+            ],
+            [
+              "statfyr.debug",
+              "op",
+              "/statfyr debug."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "LuckPerms"
+        },
+        {
+          "type": "paragraph",
+          "text": "StatFYR uses the standard Bukkit permission API, so LuckPerms manages it naturally with no plugin dependency."
+        },
+        {
+          "type": "paragraph",
+          "text": "LuckPerms bash"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "/lp group default permission set statfyr.use true\n/lp group default permission set statfyr.stats true\n/lp group default permission set statfyr.top true\n/lp group moderator permission set statfyr.stats.others true\n/lp group moderator permission set statfyr.admin true"
+        },
+        {
+          "type": "heading",
+          "text": "Tab completion"
+        },
+        {
+          "type": "paragraph",
+          "text": "Suggestions are permission-aware and never reveal commands a sender cannot run:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "/statfyr <TAB> → subcommands the sender may use.",
+            "/statfyr top <TAB> → metric keys.",
+            "/statfyr top kills <TAB> → periods ( daily , weekly , monthly , alltime ).",
+            "/statfyr stats <TAB> / /statfyr purge <TAB> → known player names."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Aliases"
+        },
+        {
+          "type": "paragraph",
+          "text": "/sf is registered in plugin.yml and can be extended in config.yml:"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "commands: aliases: [ sf ]"
+        }
+      ]
+    },
+    {
+      "slug": "configuration",
+      "title": "Configuration Reference",
+      "summary": "statfyr is configured entirely through plugins/statfyr/config.yml. This page documents every key in the shipped default file and what each one actually does in v1.0.0-BETA.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "statfyr is configured entirely through plugins/statfyr/config.yml. This page documents every key in the shipped default file and what each one actually does in v1.0.0-BETA."
+        },
+        {
+          "type": "heading",
+          "text": "File location"
+        },
+        {
+          "type": "paragraph",
+          "text": "plugins/statfyr/config.yml, created automatically on first boot with the defaults shown below. config-version is managed by the plugin; do not edit it."
+        },
+        {
+          "type": "heading",
+          "text": "Full example"
+        },
+        {
+          "type": "paragraph",
+          "text": "This is the file the plugin ships, verbatim:"
+        },
+        {
+          "type": "paragraph",
+          "text": "plugins/statfyr/config.yml (default) yaml"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# Statfyr Configuration\nconfig-version: 1 http: port: 8080 bind-address: \"0.0.0.0\" # 0.0.0.0 = public, 127.0.0.1 = localhost only request-timeout-seconds: 15 max-request-body-kb: 512 https: enabled: false keystore-path: \"plugins/statfyr/keystore.jks\" keystore-password: \"changeit\" compression: enabled: true async: enabled: true docs: enabled: true debug: false security: enable-api-key: false api-key: \"\" enable-rate-limit: true rate-limit-requests: 120 rate-limit-window-seconds: 60 enable-cors: true allowed-origins: - \"*\" enable-ip-whitelist: false allowed-ips: [] query: max-limit: 100 pagination: default-limit: 25 max-limit: 100 sorting: default-order: \"desc\" # asc | desc cache: ttl-seconds: 60 refresh-seconds: 10 collection: enabled: true snapshot-interval-seconds: 300 session-tracking: true activity-timeline: true afk: enabled: true threshold-seconds: 300 disabled-metrics: [] history: enabled: true retention-days: 365 # 0 = unlimited leaderboards: default-period: all_time # daily | weekly | monthly | all_time weekly-reset-day: MONDAY weekly-reset-hour: 0 monthly-reset-day: 1 minimums: kdr: kills: 10 integrations: placeholderapi: enabled: true vault: enabled: true discord: enabled: false webhook-url: \"\" peak-milestone: 100 events: weekly-leaderboard: true monthly-leaderboard: true peak-milestone: true new-player: false server-status: false prometheus: enabled: false dashboard: enabled: false network: server-id: \"server-1\" server-name: \"Survival\" milestones: enabled: true broadcast: true playtime-hours: [ 10, 100 ] kills: [ 100 ] blocks-mined: [ 1000 ] unique-players: [ 100, 1000 ] peak-players: [ 100 ] commands: aliases: [ sf ]"
+        },
+        {
+          "type": "heading",
+          "text": "Key reference"
+        },
+        {
+          "type": "paragraph",
+          "text": "Status reflects v1.0.0-BETA behavior: enforced keys change runtime behavior today; reserved keys are read into the config but not yet wired to the feature they name."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Default",
+            "Status",
+            "Behavior"
+          ],
+          "rows": [
+            [
+              "http.port",
+              "8080",
+              "Enforced",
+              "Port the embedded HTTP server binds (clamped to 1 - 65535)."
+            ],
+            [
+              "http.bind-address",
+              "0.0.0.0",
+              "Enforced",
+              "Bind address. Use 127.0.0.1 to keep the API local-only."
+            ],
+            [
+              "http.request-timeout-seconds",
+              "15",
+              "Reserved",
+              "Loaded but not applied to exchanges yet."
+            ],
+            [
+              "http.max-request-body-kb",
+              "512",
+              "Reserved",
+              "Loaded but not applied (all routes are GET with no body)."
+            ],
+            [
+              "https.enabled",
+              "false",
+              "Enforced",
+              "Serve over HTTPS using the JKS keystore instead of plain HTTP."
+            ],
+            [
+              "https.keystore-path",
+              "plugins/statfyr/keystore.jks",
+              "Enforced",
+              "Path to the JKS keystore."
+            ],
+            [
+              "https.keystore-password",
+              "changeit",
+              "Enforced",
+              "Keystore password; STATFYR_KEYSTORE_PASSWORD wins if set."
+            ],
+            [
+              "compression.enabled",
+              "true",
+              "Reserved",
+              "Reported in /api/health features. Gzip is actually driven by each client's Accept-Encoding."
+            ],
+            [
+              "async.enabled",
+              "true",
+              "Reserved",
+              "Reported in /api/health features. Request handling is always asynchronous."
+            ],
+            [
+              "docs.enabled",
+              "true",
+              "Reserved",
+              "Reported in /api/health features. /api and /api/docs are always registered."
+            ],
+            [
+              "debug",
+              "false",
+              "Enforced",
+              "Verbose request logging (method, path, status) to the server console."
+            ],
+            [
+              "security.enable-api-key",
+              "false",
+              "Enforced",
+              "Require Authorization: Bearer <key>. Auth only activates when a non-blank key is configured."
+            ],
+            [
+              "security.api-key",
+              "(empty)",
+              "Enforced",
+              "The Bearer key. STATFYR_API_KEY wins if set."
+            ],
+            [
+              "security.enable-rate-limit",
+              "true",
+              "Enforced",
+              "Per-IP fixed-window rate limiting; excess requests get HTTP 429."
+            ],
+            [
+              "security.rate-limit-requests",
+              "120",
+              "Enforced",
+              "Requests allowed per window per IP."
+            ],
+            [
+              "security.rate-limit-window-seconds",
+              "60",
+              "Enforced",
+              "Window length in seconds."
+            ],
+            [
+              "security.enable-cors",
+              "true",
+              "Enforced",
+              "Sends CORS headers and answers OPTIONS preflights with 204."
+            ],
+            [
+              "security.allowed-origins",
+              "[\"*\"]",
+              "Reserved",
+              "Loaded but not used for matching: when CORS is on, Access-Control-Allow-Origin: * is always sent."
+            ],
+            [
+              "security.enable-ip-whitelist",
+              "false",
+              "Enforced",
+              "Reject clients whose IP is not in allowed-ips with HTTP 403."
+            ],
+            [
+              "security.allowed-ips",
+              "[]",
+              "Enforced",
+              "Whitelist entries (exact IPs)."
+            ],
+            [
+              "query.max-limit",
+              "100",
+              "Reserved",
+              "Loaded but unused; pagination.max-limit is what clamps limit."
+            ],
+            [
+              "pagination.default-limit",
+              "25",
+              "Enforced",
+              "Default page size for /api/players and leaderboards."
+            ],
+            [
+              "pagination.max-limit",
+              "100",
+              "Enforced",
+              "Maximum accepted limit; larger values are clamped."
+            ],
+            [
+              "sorting.default-order",
+              "desc",
+              "Enforced",
+              "Default sort direction when order is omitted."
+            ],
+            [
+              "cache.ttl-seconds",
+              "60",
+              "Reserved",
+              "Loaded but unused; the statistic cache TTL is hard-coded at 30 seconds."
+            ],
+            [
+              "cache.refresh-seconds",
+              "10",
+              "Reserved",
+              "Loaded but unused; the background refresh runs every 5 seconds."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Analytics & integrations"
+        },
+        {
+          "type": "paragraph",
+          "text": "These keys drive the analytics engine and optional integrations. All of them areenforced; every integration is independent and safe to leave disabled."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Default",
+            "Behavior"
+          ],
+          "rows": [
+            [
+              "collection.enabled",
+              "true",
+              "Master switch for background analytics collection."
+            ],
+            [
+              "collection.snapshot-interval-seconds",
+              "300",
+              "How often online players are snapshotted into history (minimum 30s)."
+            ],
+            [
+              "collection.session-tracking",
+              "true",
+              "Track join/leave sessions, first/last seen and durations."
+            ],
+            [
+              "collection.activity-timeline",
+              "true",
+              "Record a lightweight activity timeline."
+            ],
+            [
+              "collection.afk.enabled",
+              "true",
+              "Enable AFK detection for active/AFK time split."
+            ],
+            [
+              "collection.afk.threshold-seconds",
+              "300",
+              "Inactivity before a player counts as AFK."
+            ],
+            [
+              "collection.disabled-metrics",
+              "[]",
+              "Metrics that are never collected (privacy)."
+            ],
+            [
+              "history.enabled",
+              "true",
+              "Persist historical snapshots."
+            ],
+            [
+              "history.retention-days",
+              "365",
+              "Retention window; 0 keeps data forever."
+            ],
+            [
+              "leaderboards.default-period",
+              "all_time",
+              "Default period for leaderboards and /statfyr top."
+            ],
+            [
+              "leaderboards.weekly-reset-day",
+              "MONDAY",
+              "Weekly reset day (server time)."
+            ],
+            [
+              "leaderboards.weekly-reset-hour",
+              "0",
+              "Weekly reset hour."
+            ],
+            [
+              "leaderboards.monthly-reset-day",
+              "1",
+              "Monthly reset day of month."
+            ],
+            [
+              "leaderboards.minimums.kdr.kills",
+              "10",
+              "Minimum kills required to rank on the KDR leaderboard."
+            ],
+            [
+              "integrations.placeholderapi.enabled",
+              "true",
+              "Register the PlaceholderAPI expansion when present."
+            ],
+            [
+              "integrations.vault.enabled",
+              "true",
+              "Read-only Vault economy analytics when present."
+            ],
+            [
+              "integrations.discord.enabled",
+              "false",
+              "Enable Discord webhook notifications."
+            ],
+            [
+              "integrations.discord.webhook-url",
+              "(empty)",
+              "Discord webhook URL."
+            ],
+            [
+              "integrations.discord.events.*",
+              "varies",
+              "Per-event toggles (weekly/monthly leaderboard, peak, new player, status)."
+            ],
+            [
+              "integrations.prometheus.enabled",
+              "false",
+              "Expose the Prometheus /metrics endpoint."
+            ],
+            [
+              "integrations.dashboard.enabled",
+              "false",
+              "Serve the optional API-first web dashboard at /dashboard."
+            ],
+            [
+              "network.server-id",
+              "server-1",
+              "Unique id used by /api/network."
+            ],
+            [
+              "network.server-name",
+              "Survival",
+              "Friendly server name."
+            ],
+            [
+              "network.hub-url",
+              "(empty)",
+              "Push this server's summary to a hub; blank disables pushing."
+            ],
+            [
+              "network.report-key",
+              "(empty)",
+              "Shared secret (X-StatFYR-Key) for pushing and accepting reports."
+            ],
+            [
+              "network.accept-reports",
+              "true",
+              "Accept POST /api/network/report from other servers."
+            ],
+            [
+              "network.report-interval-seconds",
+              "60",
+              "How often to push to the hub."
+            ],
+            [
+              "network.report-ttl-seconds",
+              "180",
+              "How long a received report stays valid."
+            ],
+            [
+              "milestones.*",
+              "varies",
+              "Configurable player/server milestones that can broadcast and notify Discord."
+            ],
+            [
+              "commands.aliases",
+              "[sf]",
+              "Aliases for /statfyr."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Environment overrides"
+        },
+        {
+          "type": "paragraph",
+          "text": "Two secrets can be supplied through the environment instead of the config file:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Overrides",
+            "Use"
+          ],
+          "rows": [
+            [
+              "STATFYR_API_KEY",
+              "security.api-key",
+              "Keep the Bearer key out of config.yml and backups."
+            ],
+            [
+              "STATFYR_KEYSTORE_PASSWORD",
+              "https.keystore-password",
+              "Keep the keystore password out of config.yml and backups."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "HTTPS setup"
+        },
+        {
+          "type": "paragraph",
+          "text": "statfyr serves HTTPS from a Java JKS keystore. Generate one with keytool(ships with your JDK), then flip https.enabled to true and restart:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "keytool -genkeypair -alias statfyr \\ -keyalg RSA -keysize 2048 \\ -storetype JKS \\ -keystore keystore.jks \\ -validity 3650"
+        },
+        {
+          "type": "heading",
+          "text": "Reserved keys"
+        },
+        {
+          "type": "heading",
+          "text": "Applying changes"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run /statfyr reload (permission statfyr.reload or statfyr.admin) to re-read the file without a restart, or /statfyr status to confirm what the server picked up: bind address, port, HTTPS, auth, rate limiting, platform, profiles and online players. Analytics settings are reloaded in place; the storage engine keeps running."
+        }
+      ]
+    },
+    {
+      "slug": "examples",
+      "title": "Integration Examples",
+      "summary": "Working recipes against the real API. Swap in your host, port, and Bearer key and each one runs as-is.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Working recipes against the real API. Swap in your host, port, and Bearer key and each one runs as-is."
+        },
+        {
+          "type": "heading",
+          "text": "A tiny API client"
+        },
+        {
+          "type": "paragraph",
+          "text": "One helper covers every recipe below: it prefixes the base URL, attaches the Bearer key, unwraps JSON, and throws on non-2xx."
+        },
+        {
+          "type": "paragraph",
+          "text": "statfyr-client.js javascript"
+        },
+        {
+          "type": "code",
+          "language": "javascript",
+          "text": "export function createClient({ baseUrl = \"http://localhost:8080\", apiKey = \"\" } = {}) { async function get(path) { const res = await fetch(`${baseUrl}${path}`, { headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {}, }); if (!res.ok) throw new Error(`${res.status} ${res.statusText}`); return res.json(); } return { health: () => get(\"/api/health\"), players: (q = \"\") => get(`/api/players${q}`), playerStats: (id, q = \"\") => get(`/api/player/${id}${q}`), playerSummary: (id, q = \"\") => get(`/api/player/${id}/summary${q}`), leaderboard: (stat, q = \"\") => get(`/api/leaderboard/${stat}${q}`), };\n}"
+        },
+        {
+          "type": "heading",
+          "text": "Live dashboard"
+        },
+        {
+          "type": "paragraph",
+          "text": "Poll the summary endpoint every 30 seconds, which matches the plugin's cache TTL, so no request ever pays for a full statistic re-read."
+        },
+        {
+          "type": "code",
+          "language": "javascript",
+          "text": "import { createClient } from \"./statfyr-client.js\"; const api = createClient({ baseUrl, apiKey }); async function renderPlayer(uuid) { const s = await api.playerSummary(uuid); document.querySelector(\"#playtime\").textContent = s.playtime_formatted; document.querySelector(\"#kills\").textContent = `${s.combat.player_kills} players · ${s.combat.mob_kills} mobs`; document.querySelector(\"#distance\").textContent = `${s.movement.total_distance_km.toFixed(1)} km walked`; document.querySelector(\"#mined\").textContent = s.activity.blocks_mined.toLocaleString();\n} renderPlayer(\"069a79f4-44e9-4726-a5be-fca90e38aaf5\");\nsetInterval(() => renderPlayer(\"069a79f4-44e9-4726-a5be-fca90e38aaf5\"), 30_000);"
+        },
+        {
+          "type": "heading",
+          "text": "Leaderboard page"
+        },
+        {
+          "type": "paragraph",
+          "text": "rank is computed as offset + position, so paging through with limit and page keeps continuous global ranks:"
+        },
+        {
+          "type": "code",
+          "language": "javascript",
+          "text": "const api = createClient({ baseUrl, apiKey }); async function topPlaytime(page = 0, limit = 10) { const lb = await api.leaderboard( \"playtime\", `?limit=${limit}&page=${page}&order=desc`, ); for (const e of lb.entries) { console.log(`#${e.rank} ${e.name} · ${e.formatted}`); } console.log(`page ${lb.page} of ${Math.ceil(lb.total / lb.limit)}`);\n} topPlaytime();"
+        },
+        {
+          "type": "heading",
+          "text": "Discord bot"
+        },
+        {
+          "type": "paragraph",
+          "text": "A discord.js command that answers /top with the playtime leaderboard and can look up a player's summary by name:"
+        },
+        {
+          "type": "paragraph",
+          "text": "bot.js javascript"
+        },
+        {
+          "type": "code",
+          "language": "javascript",
+          "text": "import { Client, GatewayIntentBits, EmbedBuilder } from \"discord.js\";\nimport { createClient } from \"./statfyr-client.js\"; const api = createClient({ baseUrl: process.env.STATFYR_URL, apiKey: process.env.STATFYR_API_KEY });\nconst discord = new Client({ intents: [GatewayIntentBits.Guilds] }); discord.on(\"interactionCreate\", async (interaction) => { if (!interaction.isChatInputCommand()) return; if (interaction.commandName === \"top\") { const lb = await api.leaderboard(\"playtime\", \"?limit=10\"); const lines = lb.entries.map((e) => `**#${e.rank}** ${e.name} · ${e.formatted}`); await interaction.reply({ embeds: [new EmbedBuilder() .setTitle(\"Playtime leaderboard\") .setDescription(lines.join(\"\\n\"))], }); } if (interaction.commandName === \"stats\") { const name = interaction.options.getString(\"player\"); const s = await api.playerSummary(name); await interaction.reply( `${s.name}: ${s.playtime_formatted} played, ${s.combat.deaths} deaths, ${s.activity.blocks_mined} blocks mined`, ); }\n}); discord.login(process.env.DISCORD_TOKEN);"
+        },
+        {
+          "type": "heading",
+          "text": "Polling tips"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Align polling with the 30-second statistic cache: faster cycles burn your rate limit (120 requests / 60 s by default) without fresher data.",
+            "Use /api/health for uptime checks and /api/players?online_only=true for live rosters.",
+            "Need one section? /api/player/<id>/summary?movement=false&combat=false slims the payload to activity only.",
+            "Send Accept-Encoding: gzip (fetch and axios do by default); large raw dumps compress well."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "examples-setup",
+      "title": "Examples",
+      "summary": "Two copy-paste blocks to go from install to a working, authenticated API: a hardened config.yml and a curl walkthrough of every endpoint. For full integrations (dashboards, leaderboards, a Discord bot), see the integration examples.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Two copy-paste blocks to go from install to a working, authenticated API: a hardened config.yml and a curl walkthrough of every endpoint. For full integrations (dashboards, leaderboards, a Discord bot), see the integration examples."
+        },
+        {
+          "type": "heading",
+          "text": "The config.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "On first run the plugin writes plugins/statfyr/config.yml. This excerpt sets the values you almost certainly want to change before exposing the API beyond localhost; all keys and defaults are straight from the shipped config file:"
+        },
+        {
+          "type": "paragraph",
+          "text": "plugins/statfyr/config.yml yaml"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "https: enabled: true keystore-path: \"plugins/statfyr/keystore.jks\" keystore-password: \"changeit\" # set your own, or env STATFYR_KEYSTORE_PASSWORD security: # Bearer auth: Authorization: Bearer <your-key> enable-api-key: true api-key: \"GENERATE_ME\" # e.g. openssl rand -hex 32, or env STATFYR_API_KEY # Rate limiting (per client IP) enable-rate-limit: true rate-limit-requests: 120 rate-limit-window-seconds: 60 # CORS enable-cors: true allowed-origins: - \"https://dashboard.example.com\" http: port: 8080 bind-address: \"0.0.0.0\" # 127.0.0.1 keeps the API localhost-only"
+        },
+        {
+          "type": "paragraph",
+          "text": "After editing, apply changes without a restart: /statfyr reload. Generate the key once, hand it only to trusted clients; it grants full read access to every statistic."
+        },
+        {
+          "type": "heading",
+          "text": "Endpoint walkthrough"
+        },
+        {
+          "type": "paragraph",
+          "text": "With enable-api-key: true, every route requires the header, including /api/health included. Requests are GET-only (anything else answers 405; CORS preflight OPTIONS answers 204)."
+        },
+        {
+          "type": "paragraph",
+          "text": "first-requests.sh bash"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "BASE=\"http://127.0.0.1:8080\"\nKEY=\"GENERATE_ME\" # API index and self-describing endpoint list\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/docs\" # Health and player roster\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/health\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/players?online_only=true\" # Full stats and computed summary for one player\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/player/Notch\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/player/Notch/summary\" # Sessions, history and activity timeline\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/player/Notch/sessions\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/player/Notch/history?from=7d\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/player/Notch/activity?from=7d\" # Leaderboards (all-time and weekly)\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/leaderboard/kills?limit=5\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/leaderboard/kills?period=weekly&limit=5\" # Server analytics, retention and heatmaps\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/server/summary\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/server/retention\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/server/activity\" # Archived weekly leaderboards and network shape\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/archive/kills?period=weekly\"\ncurl -s -H \"Authorization: Bearer $KEY\" \"$BASE/api/network\""
+        },
+        {
+          "type": "heading",
+          "text": "Fetch it from JavaScript"
+        },
+        {
+          "type": "paragraph",
+          "text": "The whole client is one wrapper: base URL plus Bearer header:"
+        },
+        {
+          "type": "paragraph",
+          "text": "statfyr.js javascript"
+        },
+        {
+          "type": "code",
+          "language": "javascript",
+          "text": "const BASE = \"http://127.0.0.1:8080\"; export async function statfyr(path) { const res = await fetch(BASE + path, { headers: { Authorization: \"Bearer \" + process.env.STATFYR_API_KEY }, }); if (!res.ok) throw new Error(\"statfyr \" + res.status); return res.json();\n} const health = await statfyr(\"/api/health\");\nconst top = await statfyr(\"/api/leaderboard/playtime?limit=10\");"
+        },
+        {
+          "type": "heading",
+          "text": "Manage it in game"
+        },
+        {
+          "type": "paragraph",
+          "text": "Admin commands need statfyr.admin (or the granular statfyr.reload / statfyr.status); player commands are available to everyone by default:"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/statfyr stats [player] # view statistics\n/statfyr top [stat] [period] # leaderboards\n/statfyr help # list commands\n/statfyr reload # re-read config and restart the HTTP server\n/statfyr status # current runtime status\n/statfyr database # storage statistics"
+        },
+        {
+          "type": "paragraph",
+          "text": "See Commands & Permissions for the full list."
+        },
+        {
+          "type": "heading",
+          "text": "Go deeper"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "API reference : every endpoint's parameters, response fields, and error shapes.",
+            "Commands & Permissions : the full command and permission surface, plus LuckPerms examples.",
+            "PlaceholderAPI : player and server placeholders.",
+            "Integrations : Vault, Discord, Prometheus, the dashboard and the custom metrics API.",
+            "Analytics & History : sessions, history, retention and segmentation.",
+            "Integration examples : a live dashboard, a paginated leaderboard, and a Discord bot built on this API.",
+            "Configuration reference : every key in config.yml, with enforced/reserved status flagged per key."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "title": "Frequently Asked Questions",
+      "summary": "Short answers to the questions that come up most. Anything else lands in the issue tracker.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Short answers to the questions that come up most. Anything else lands in the issue tracker."
+        },
+        {
+          "type": "heading",
+          "text": "Answers"
+        },
+        {
+          "type": "paragraph",
+          "text": "No. Statistics are read asynchronously on a background thread pool, and the embedded HTTP server runs its own executor, so API requests never touch the main server thread. A 30-second statistic cache means repeated polls hit memory, not the Bukkit API."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can confirm live behavior any time: /statfyr status shows the async worker state, and /api/health reports the executor's active threads."
+        },
+        {
+          "type": "paragraph",
+          "text": "Yes. For players currently online, stats are read live from the Bukkit Statistic API. For offline players, statfyr parses the vanilla world/stats/<uuid>.json files, so leaderboards and lookups include everyone who has ever played."
+        },
+        {
+          "type": "paragraph",
+          "text": "Names are resolved the same way in both cases: a UUID always works, and an exact current name works for any player the server has seen before."
+        },
+        {
+          "type": "paragraph",
+          "text": "Bukkit, Spigot, Paper, Purpur, and Folia - Minecraft 1.8.x through 26.x. Versions 1.8.x - 1.16.x are supported as legacy. The plugin compiles against the Paper 1.16.5 API, emits Java 8 bytecode, and reaches newer or older API surface through a reflection-based compatibility layer."
+        },
+        {
+          "type": "heading",
+          "text": "Still stuck?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bug reports, feature ideas, and questions each have a template in theissue chooser (https://github.com/PotenFYR-Studios/statfyr/issues/new/choose). For anything sensitive, see the contact channel inSECURITY.md (https://github.com/PotenFYR-Studios/statfyr/blob/master/SECURITY.md)."
+        },
+        {
+          "type": "paragraph",
+          "text": "Before filing, it helps to capture one failing request with debug mode on:"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# plugins/statfyr/config.yml\ndebug: true"
+        }
+      ]
+    },
+    {
+      "slug": "getting-started",
+      "title": "Getting Started",
+      "summary": "Get the plugin on your server, set an API key, and make your first API call, about five minutes end to end.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Get the plugin on your server, set an API key, and make your first API call, about five minutes end to end."
+        },
+        {
+          "type": "heading",
+          "text": "Requirements"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A Bukkit-family server (Bukkit, Spigot, Paper, Purpur or Folia) running Minecraft 1.8.x - 26.x.",
+            "Java 8 or newer on the server host (a single JAR runs on Java 8 through Java 25).",
+            "A free TCP port reachable from wherever your clients run (default 8080 )."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Install"
+        },
+        {
+          "type": "paragraph",
+          "text": "Download the latest statfyr-1.0.0-BETA.jar fromModrinth (https://modrinth.com/plugin/statfyr)and drop it into your server's plugins/ folder, then restart the server. On first boot statfyr writes its default plugins/statfyr/config.yml and starts listening immediately."
+        },
+        {
+          "type": "heading",
+          "text": "Secure the API"
+        },
+        {
+          "type": "paragraph",
+          "text": "The API is open by default (anyone who can reach the port can read stats). Before exposing it beyond localhost, set a Bearer key in plugins/statfyr/config.yml:"
+        },
+        {
+          "type": "paragraph",
+          "text": "plugins/statfyr/config.yml yaml"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "security: enable-api-key: true api-key: \"pick-a-long-random-string\""
+        },
+        {
+          "type": "heading",
+          "text": "Verify"
+        },
+        {
+          "type": "paragraph",
+          "text": "From the server host, confirm the API answers:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/health \\ -H \"Authorization: Bearer pick-a-long-random-string\""
+        },
+        {
+          "type": "paragraph",
+          "text": "A JSON object with system.status set to \"ok\" means statfyr is up. Then try your first player lookup: substitute a real player name:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl http://localhost:8080/api/player/Notch/summary \\ -H \"Authorization: Bearer pick-a-long-random-string\""
+        },
+        {
+          "type": "paragraph",
+          "text": "The response shape is documented route by route on the API reference page."
+        },
+        {
+          "type": "heading",
+          "text": "What's next"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Tune ports, HTTPS, caching, and rate limits in the configuration reference .",
+            "Browse every route with real payloads in the API reference .",
+            "Copy a dashboard, leaderboard, or Discord bot recipe from examples ."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "integrations",
+      "title": "Integrations",
+      "summary": "Every integration is optional and independently toggleable. StatFYR starts and runs normally with all of them absent.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Every integration is optional and independently toggleable. StatFYR starts and runs normally with all of them absent."
+        },
+        {
+          "type": "heading",
+          "text": "All optional"
+        },
+        {
+          "type": "paragraph",
+          "text": "Integrations are configured under integrations: in plugins/statfyr/config.yml. None of them are hard dependencies, and none add a bundled runtime dependency."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "integrations: placeholderapi: enabled: true vault: enabled: true discord: enabled: false webhook-url: \"\" peak-milestone: 100 events: weekly-leaderboard: true monthly-leaderboard: true peak-milestone: true new-player: false server-status: false prometheus: enabled: false dashboard: enabled: false"
+        },
+        {
+          "type": "heading",
+          "text": "PlaceholderAPI"
+        },
+        {
+          "type": "paragraph",
+          "text": "When PlaceholderAPI is installed the statfyr expansion registers automatically. See the Placeholders page for the full list."
+        },
+        {
+          "type": "heading",
+          "text": "Vault"
+        },
+        {
+          "type": "paragraph",
+          "text": "With Vault and a compatible economy provider, StatFYR reads balances for analytics - player balance, and server aggregates at /api/server/economy (total in circulation, average, median, highest, lowest). It also exposes a balance leaderboard."
+        },
+        {
+          "type": "heading",
+          "text": "Discord"
+        },
+        {
+          "type": "paragraph",
+          "text": "Optional Discord webhook notifications, sent asynchronously over plain HttpURLConnection. Configure the webhook URL and enable the events you want:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Event",
+            "Trigger"
+          ],
+          "rows": [
+            [
+              "weekly-leaderboard",
+              "Shortly after the configured weekly reset."
+            ],
+            [
+              "monthly-leaderboard",
+              "Shortly after the monthly reset."
+            ],
+            [
+              "peak-milestone",
+              "When concurrency reaches peak-milestone."
+            ],
+            [
+              "new-player",
+              "A player joins for the first time."
+            ],
+            [
+              "server-status",
+              "Reserved for periodic status posts."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Prometheus"
+        },
+        {
+          "type": "paragraph",
+          "text": "Set integrations.prometheus.enabled: true to expose /metrics in Prometheus text exposition format. No Prometheus dependency is required - scrape it directly:"
+        },
+        {
+          "type": "paragraph",
+          "text": "prometheus.yml yaml"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "scrape_configs: - job_name: statfyr static_configs: - targets: [\"your-server:8080\"]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Exported metrics include:"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "statfyr_online_players\nstatfyr_unique_players_today\nstatfyr_peak_players_today\nstatfyr_peak_players_all_time\nstatfyr_player_sessions\nstatfyr_server_playtime_seconds\nstatfyr_new_players_today\nstatfyr_returning_players_today\nstatfyr_profiles_total"
+        },
+        {
+          "type": "heading",
+          "text": "Web dashboard"
+        },
+        {
+          "type": "paragraph",
+          "text": "Set integrations.dashboard.enabled: true to serve a lightweight, API-first dashboard at /dashboard. It consumes the same public REST API - enter your API key in the page. There is no separate analytics implementation."
+        },
+        {
+          "type": "heading",
+          "text": "Multi-server"
+        },
+        {
+          "type": "paragraph",
+          "text": "StatFYR can aggregate a whole BungeeCord/Velocity network without a shared database. Point each server at a hub and it will push its summary every interval; the hub stores reports (expiring after a TTL) and aggregates them at /api/network."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "network: server-id: \"survival\" server-name: \"Survival\" hub-url: \"http://hub.example.com:8080\" # blank = don't push report-key: \"shared-secret\" # X-StatFYR-Key accept-reports: true # accept POST /api/network/report report-interval-seconds: 60 report-ttl-seconds: 180"
+        },
+        {
+          "type": "heading",
+          "text": "Custom metrics API"
+        },
+        {
+          "type": "paragraph",
+          "text": "Other plugins can register arbitrary metrics (economy, quests, minigame wins, votes, jobs, skills, …). They are stored per player and exposed at /api/custom/<metric>."
+        },
+        {
+          "type": "paragraph",
+          "text": "AnotherPlugin.java java"
+        },
+        {
+          "type": "code",
+          "language": "java",
+          "text": "Statfyr.getInstance().getAnalytics().setCustomMetric( \"economy.balance\", player.getUniqueId(), 12500.0\n); // Optional: register a metric for offline players by UUID\nStatfyr.getInstance().getAnalytics().setCustomMetric( \"quests.completed\", uuid, 42.0\n);"
+        }
+      ]
+    },
+    {
+      "slug": "license",
+      "title": "Free to build on. Not for resale.",
+      "summary": "Statfyr is released under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0) with one extra term, the Commons Clause (https://github.com/PotenFYR-Studios/statfyr/blob/master/COMMONS-CLAUSE). The combination is called \"Apache-2.0 with Commons Clause\", and this page explains what it means in plain terms.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Statfyr is released under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0) with one extra term, the Commons Clause (https://github.com/PotenFYR-Studios/statfyr/blob/master/COMMONS-CLAUSE). The combination is called \"Apache-2.0 with Commons Clause\", and this page explains what it means in plain terms."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Use it for anything. Personal servers, networks, commercial servers: statfyr is free for any purpose, including commercial use.",
+            "Fork and modify it. Change the code, fix bugs, add features; your changes are yours.",
+            "Self-host it. Run it on as many servers as you like. No license keys, no seat limits, no phone-home.",
+            "Redistribute it. Share original or modified copies, as long as the license notices stay attached.",
+            "Build on top of it. Dashboards, Discord bots, server panels, stat sites: tools built on statfyr's API can be free or paid, and they are yours to shape."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What you can't do"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Sell statfyr itself. The Commons Clause forbids selling the plugin, or offering a paid product or service whose value comes entirely or substantially from statfyr's functionality, without a separate agreement with PotenFYR Studios.",
+            "Use our names and marks. \"Statfyr\", \"PotenFYR\", and the studio's logos may not brand or promote a derivative product without permission."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Attribution requirement"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every copy or redistribution, original or modified, must carry the license notices: the Apache-2.0 text plus the Commons Clause notice. Keep the LICENSE file intact and your project complies."
+        },
+        {
+          "type": "heading",
+          "text": "The fine print"
+        },
+        {
+          "type": "paragraph",
+          "text": "This page is a plain-terms summary, not the license. The authoritative text is the LICENSE file in the repository (https://github.com/PotenFYR-Studios/statfyr/blob/master/LICENSE) (plus the COMMONS-CLAUSE (https://github.com/PotenFYR-Studios/statfyr/blob/master/COMMONS-CLAUSE) file); if this page and that file ever disagree, the file wins. Questions? The about page lists how to reach us."
+        }
+      ]
+    },
+    {
+      "slug": "placeholders",
+      "title": "PlaceholderAPI",
+      "summary": "When PlaceholderAPI is installed the statfyr expansion registers automatically. Without it, StatFYR works exactly the same - PlaceholderAPI is never a hard dependency.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When PlaceholderAPI is installed the statfyr expansion registers automatically. Without it, StatFYR works exactly the same - PlaceholderAPI is never a hard dependency."
+        },
+        {
+          "type": "heading",
+          "text": "Overview"
+        },
+        {
+          "type": "paragraph",
+          "text": "Self placeholders (no suffix) resolve against the requesting player. Append a player name to query someone else. All values come from the same analytics engine that powers the REST API."
+        },
+        {
+          "type": "heading",
+          "text": "Player placeholders"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Placeholder",
+            "Value"
+          ],
+          "rows": [
+            [
+              "%statfyr_kills%",
+              "Player + mob kills."
+            ],
+            [
+              "%statfyr_deaths%",
+              "Deaths."
+            ],
+            [
+              "%statfyr_kdr%",
+              "Kill/death ratio (2 decimals)."
+            ],
+            [
+              "%statfyr_player_kills%",
+              "Player kills."
+            ],
+            [
+              "%statfyr_mob_kills%",
+              "Mob kills."
+            ],
+            [
+              "%statfyr_playtime%",
+              "Total playtime, human readable (e.g. 82h 14m)."
+            ],
+            [
+              "%statfyr_active_time%",
+              "Non-AFK time."
+            ],
+            [
+              "%statfyr_afk_time%",
+              "AFK time."
+            ],
+            [
+              "%statfyr_afk%",
+              "yes / no."
+            ],
+            [
+              "%statfyr_sessions%",
+              "Number of sessions."
+            ],
+            [
+              "%statfyr_blocks_mined%",
+              "Blocks mined."
+            ],
+            [
+              "%statfyr_blocks_broken%",
+              "Tools/items broken."
+            ],
+            [
+              "%statfyr_items_crafted%",
+              "Items crafted."
+            ],
+            [
+              "%statfyr_distance_traveled%",
+              "Total distance in metres."
+            ],
+            [
+              "%statfyr_rank%",
+              "All-time kills rank (#12 or unranked)."
+            ],
+            [
+              "%statfyr_segment%",
+              "Player segment (new, active, highly_active, …)."
+            ],
+            [
+              "%statfyr_first_seen%",
+              "Relative first-seen time."
+            ],
+            [
+              "%statfyr_last_seen%",
+              "Relative last-seen time."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Other players"
+        },
+        {
+          "type": "paragraph",
+          "text": "Append _<player> to any player placeholder. Metric names containing underscores (such as active_time) are matched longest-first, so they resolve correctly."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "%statfyr_kills_Steve%\n%statfyr_playtime_Steve%\n%statfyr_rank_Steve%\n%statfyr_kdr_Steve%"
+        },
+        {
+          "type": "heading",
+          "text": "Server placeholders"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Placeholder",
+            "Value"
+          ],
+          "rows": [
+            [
+              "%statfyr_server_online%",
+              "Players online."
+            ],
+            [
+              "%statfyr_server_peak_today%",
+              "Peak concurrent players today."
+            ],
+            [
+              "%statfyr_server_peak_week%",
+              "Peak this week."
+            ],
+            [
+              "%statfyr_server_peak_month%",
+              "Peak this month."
+            ],
+            [
+              "%statfyr_server_peak_all_time%",
+              "All-time peak."
+            ],
+            [
+              "%statfyr_server_unique_today%",
+              "Unique players today."
+            ],
+            [
+              "%statfyr_server_unique_week%",
+              "Unique players this week."
+            ],
+            [
+              "%statfyr_server_unique_month%",
+              "Unique players this month."
+            ],
+            [
+              "%statfyr_server_total_players%",
+              "Total tracked players."
+            ],
+            [
+              "%statfyr_server_sessions%",
+              "Total sessions recorded."
+            ],
+            [
+              "%statfyr_server_playtime%",
+              "Total server playtime, human readable."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Examples"
+        },
+        {
+          "type": "paragraph",
+          "text": "Scoreboard / tab plugin yaml"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "lines: - \"&6Kills: &f%statfyr_kills%\" - \"&6K/D: &f%statfyr_kdr%\" - \"&6Rank: &f%statfyr_rank%\" - \"&7Online: &a%statfyr_server_online% / &f%statfyr_server_peak_all_time% peak\""
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "statfyr reference",
+      "summary": "A fast REST API plugin for Minecraft that turns live player statistics into a clean JSON interface. Dashboards, Discord bots, leaderboard sites and analytics tools read from your server over plain HTTP without ever touching the game thread.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A fast REST API plugin for Minecraft that turns live player statistics into a clean JSON interface. Dashboards, Discord bots, leaderboard sites and analytics tools read from your server over plain HTTP without ever touching the game thread."
+        },
+        {
+          "type": "heading",
+          "text": "What it does"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Full stat access - all nine vanilla statistic categories for online players, parsed live; offline players are read from their vanilla stat files.",
+            "Analytics engine - sessions, playtime, active and AFK time, first and last seen, derived stats such as kill/death ratio, and player segmentation.",
+            "Historical snapshots - append-only, restart-safe history with configurable retention, so dashboards can query yesterday, this week, this month or all time.",
+            "Leaderboards - ranked metric endpoints with daily, weekly, monthly and all-time periods, including minimum activity thresholds and resettable windows.",
+            "Custom metrics - other plugins can register arbitrary metrics (economy, quests, event wins) and expose them through the same API."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Design goals"
+        },
+        {
+          "type": "paragraph",
+          "text": "Stats are read asynchronously off the main thread and served from an in-memory cache, so API traffic never affects TPS. The HTTP surface ships with bearer-token auth, per-IP rate limiting, CORS support and optional TLS - the endpoints a public dashboard actually needs."
+        },
+        {
+          "type": "heading",
+          "text": "Getting started"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Drop the Statfyr jar into plugins/ and restart the server.",
+            "The API starts on port 8080 by default; set api.port and api.auth.token in config.yml.",
+            "Point your dashboard at http://your-server:8080/api/... and authenticate with the bearer token. Commands: /statfyr (alias /sf) with tab completion, plus a PlaceholderAPI expansion for in-game reads. Folia is supported alongside Paper, Spigot and Purpur for 1.8.x through current releases."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Where the detail lives"
+        },
+        {
+          "type": "paragraph",
+          "text": "The sidebar pages carry the complete endpoint reference (api data), the analytics and placeholder references, examples, and the integration guide (Prometheus, Discord webhooks, Vault)."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Source: github.com/PotenFYR-Studios/statfyr (https://github.com/PotenFYR-Studios/statfyr)",
+            "Modrinth: modrinth.com/plugin/statfyr (https://modrinth.com/plugin/statfyr)"
+          ]
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"
