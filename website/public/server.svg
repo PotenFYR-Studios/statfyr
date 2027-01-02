@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#141419"/><path fill="#f43f5e" d="M5 17h6v10H5zm8-6h6v16h-6zm8-6h6v22h-6z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="base" x2=".35" y2="1"><stop stop-color="#27e0c4" stop-opacity=".24"/><stop offset="1" stop-color="#27e0c4" stop-opacity=".035"/></linearGradient>
+    <linearGradient id="face" x2=".55" y2="1"><stop stop-color="white"/><stop offset=".42" stop-color="#27e0c4"/><stop offset="1" stop-color="#27e0c4" stop-opacity=".76"/></linearGradient>
+    <linearGradient id="edge" x2=".8" y2="1"><stop stop-color="#27e0c4"/><stop offset=".9" stop-color="#27e0c4" stop-opacity=".18"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="23" fill="#090f20"/>
+  <rect x="1" y="1" width="98" height="98" rx="23" fill="url(#base)" stroke="url(#edge)" stroke-width="1.6"/>
+  <g transform="translate(6 6) scale(.88)">
+    <path fill="url(#face)" d="M10 56H30V85H10ZM40 39H60V85H40ZM70 16H90V85H70Z"/>
+    <path fill="#27e0c4" d="M10 56H30L10 85ZM40 39H60L40 85ZM70 16H90L70 85ZM8 23H18V13H28V23H38V33H28V43H18V33H8Z"/>
+  </g>
+</svg>

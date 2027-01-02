@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="statfyr logo"></p>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:ec4899,100:f97316&height=220&section=header&text=Statfyr&fontSize=52&fontColor=ffffff&fontAlignY=34&desc=A%20blazing-fast%20REST%20API%20for%20Minecraft%20player%20statistics&descSize=20&descAlignY=55&animation=twinkling" width="100%" alt="Statfyr banner"/>
@@ -19,6 +21,16 @@ Stats are read **asynchronously, off the main thread**, and served from an in-me
 📚 **Full documentation → [https://docs.potenfyr.in/repo/statfyr](https://docs.potenfyr.in/repo/statfyr)**
 
 ---
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Open the server dashboard and compare players on the leaderboard. Both views use sample server data.
+
+[![Server homepage followed by leaderboard](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/statfyr/)
+
+[1. Server homepage](docs/assets/preview.png) · [2. Leaderboard](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/statfyr/)
+<!-- /walkthrough -->
 
 ## Embedded website
 

@@ -1,0 +1,1011 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Minecraft Tooling",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "statfyr",
+      "summary": "Minecraft player statistics for dashboards, leaderboards and integrations.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Minecraft events",
+            "StatFYR plugin",
+            "HTTP API and dashboard"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "src/shared/java/in/potenfyr/statfyr/http/handlers/DashboardHandler.java",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "http.port",
+              "Choose the API listener port."
+            ],
+            [
+              "http.public-dashboard",
+              "Keep the dashboard private unless deliberately sharing it."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "http:\n  port: 8080\n  bind-address: \"127.0.0.1\"\n  public-dashboard: false"
+        },
+        {
+          "type": "source",
+          "path": "src/bukkit/resources/config.yml",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Restart the server and open /dashboard on the configured local port. Check that the dashboard loads and updates when a player joins."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/build.yml",
+          "text": "Build plugin and mods"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/release.yml",
+          "text": "Release"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Connect a server dashboard",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in statfyr.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose either the Bukkit plugin or the mod matching the server loader. Start the server once and locate the generated settings for that distribution."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "For the plugin, review config.yml and dashboard.yml. For a mod, check config/statfyr.properties and config/statfyr-dashboard.properties. Match the world directory to the server's actual save."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl -fsS http://127.0.0.1:8080/api/health\ncurl -fsS http://127.0.0.1:8080/api/server/summary"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "For a local mod instance using the default port, request the endpoints below. Use the configured authorization method where required. Open /dashboard/ and compare the online count with the game."
+        },
+        {
+          "type": "details",
+          "title": "The API works but the leaderboard is empty",
+          "text": "Check the save directory, metric and visible modules. Join and leave once to generate a session. Allow the offline cache to refresh before comparing."
+        },
+        {
+          "type": "source",
+          "path": "src/bukkit/resources/config.yml",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace statfyr through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Player events",
+            "Session tracking",
+            "HTTP handler",
+            "Dashboard"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The mod reads world statistics and tracks sessions from the point of installation. Existing world statistics can predate the first session record. The Bukkit implementation uses its own listener and HTTP router. Both distributions share the dashboard renderer."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "http.bind-address",
+              "Keep the plugin listener local when serving through a local proxy."
+            ],
+            [
+              "http.public-dashboard",
+              "Also check the website switch in dashboard.yml before expecting a public view."
+            ],
+            [
+              "http.public.uuids",
+              "Choose show, hide or mask for UUIDs in the public response."
+            ],
+            [
+              "world",
+              "On the mod, set the path explicitly if level-name resolves to the wrong save."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Mod server and API",
+          "path": "src/mods/common/java/in/potenfyr/statfyr/mod/ModServer.java"
+        },
+        {
+          "type": "source",
+          "text": "Plugin player lifecycle",
+          "path": "src/bukkit/java/in/potenfyr/statfyr/listeners/PlayerListener.java"
+        },
+        {
+          "type": "source",
+          "text": "Plugin request routing",
+          "path": "src/bukkit/java/in/potenfyr/statfyr/http/Router.java"
+        },
+        {
+          "type": "source",
+          "text": "Optional standalone site settings",
+          "path": "website/site.example.json"
+        }
+      ]
+    },
+    {
+      "slug": "variable-catalog",
+      "title": "Configuration reference",
+      "summary": "Inspect the settings in src/bukkit/resources/config.yml by section. These are the checked-in examples, not the active configuration of a running server.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Compare these values with the file shipped on this branch before editing your deployment. Lists are summarized by length. Check the original file for ordering and nested entries."
+        },
+        {
+          "type": "source",
+          "text": "Open the complete configuration",
+          "path": "src/bukkit/resources/config.yml"
+        },
+        {
+          "type": "heading",
+          "text": "Top-level values"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "config-version",
+              "number",
+              "1"
+            ],
+            [
+              "debug",
+              "boolean",
+              "false"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "http"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "http.port",
+              "number",
+              "8080"
+            ],
+            [
+              "http.bind-address",
+              "string",
+              "127.0.0.1"
+            ],
+            [
+              "http.public-dashboard",
+              "boolean",
+              "false"
+            ],
+            [
+              "http.public.names",
+              "string",
+              "show"
+            ],
+            [
+              "http.public.uuids",
+              "string",
+              "hide"
+            ],
+            [
+              "http.public.presence",
+              "string",
+              "show"
+            ],
+            [
+              "http.public.session-times",
+              "string",
+              "hide"
+            ],
+            [
+              "http.public.sessions",
+              "string",
+              "show"
+            ],
+            [
+              "http.public.statistics",
+              "string",
+              "show"
+            ],
+            [
+              "http.public.favorites",
+              "string",
+              "show"
+            ],
+            [
+              "http.public.totals",
+              "string",
+              "show"
+            ],
+            [
+              "http.request-timeout-seconds",
+              "number",
+              "15"
+            ],
+            [
+              "http.max-request-body-kb",
+              "number",
+              "512"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "https"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "https.enabled",
+              "boolean",
+              "false"
+            ],
+            [
+              "https.keystore-path",
+              "string",
+              "plugins/statfyr/keystore.jks"
+            ],
+            [
+              "https.keystore-password",
+              "string",
+              "See sample file"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "compression"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "compression.enabled",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "async"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "async.enabled",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "docs"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "docs.enabled",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "security"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "security.enable-api-key",
+              "boolean",
+              "false"
+            ],
+            [
+              "security.api-key",
+              "string",
+              "Blank"
+            ],
+            [
+              "security.enable-rate-limit",
+              "boolean",
+              "true"
+            ],
+            [
+              "security.rate-limit-requests",
+              "number",
+              "120"
+            ],
+            [
+              "security.rate-limit-window-seconds",
+              "number",
+              "60"
+            ],
+            [
+              "security.enable-cors",
+              "boolean",
+              "false"
+            ],
+            [
+              "security.allowed-origins",
+              "List",
+              "0 entries"
+            ],
+            [
+              "security.enable-ip-whitelist",
+              "boolean",
+              "false"
+            ],
+            [
+              "security.allowed-ips",
+              "List",
+              "0 entries"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "query"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "query.max-limit",
+              "number",
+              "100"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "pagination"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "pagination.default-limit",
+              "number",
+              "25"
+            ],
+            [
+              "pagination.max-limit",
+              "number",
+              "100"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "sorting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "sorting.default-order",
+              "string",
+              "desc"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "cache"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "cache.ttl-seconds",
+              "number",
+              "60"
+            ],
+            [
+              "cache.refresh-seconds",
+              "number",
+              "10"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "collection"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "collection.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "collection.snapshot-interval-seconds",
+              "number",
+              "300"
+            ],
+            [
+              "collection.live-stats-interval-seconds",
+              "number",
+              "1"
+            ],
+            [
+              "collection.persistence-interval-seconds",
+              "number",
+              "5"
+            ],
+            [
+              "collection.session-tracking",
+              "boolean",
+              "true"
+            ],
+            [
+              "collection.activity-timeline",
+              "boolean",
+              "true"
+            ],
+            [
+              "collection.afk.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "collection.afk.threshold-seconds",
+              "number",
+              "300"
+            ],
+            [
+              "collection.disabled-metrics",
+              "List",
+              "0 entries"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "history"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "history.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "history.retention-days",
+              "number",
+              "365"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "leaderboards"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "leaderboards.default-period",
+              "string",
+              "all_time"
+            ],
+            [
+              "leaderboards.weekly-reset-day",
+              "string",
+              "MONDAY"
+            ],
+            [
+              "leaderboards.weekly-reset-hour",
+              "number",
+              "0"
+            ],
+            [
+              "leaderboards.monthly-reset-day",
+              "number",
+              "1"
+            ],
+            [
+              "leaderboards.minimums.kdr.kills",
+              "number",
+              "10"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "integrations"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "integrations.placeholderapi.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "integrations.vault.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "integrations.discord.enabled",
+              "boolean",
+              "false"
+            ],
+            [
+              "integrations.discord.webhook-url",
+              "string",
+              "Blank"
+            ],
+            [
+              "integrations.discord.peak-milestone",
+              "number",
+              "100"
+            ],
+            [
+              "integrations.discord.events.weekly-leaderboard",
+              "boolean",
+              "true"
+            ],
+            [
+              "integrations.discord.events.monthly-leaderboard",
+              "boolean",
+              "true"
+            ],
+            [
+              "integrations.discord.events.peak-milestone",
+              "boolean",
+              "true"
+            ],
+            [
+              "integrations.discord.events.new-player",
+              "boolean",
+              "false"
+            ],
+            [
+              "integrations.discord.events.server-status",
+              "boolean",
+              "false"
+            ],
+            [
+              "integrations.prometheus.enabled",
+              "boolean",
+              "false"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "network"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "network.server-id",
+              "string",
+              "server-1"
+            ],
+            [
+              "network.server-name",
+              "string",
+              "Survival"
+            ],
+            [
+              "network.hub-url",
+              "string",
+              "Blank"
+            ],
+            [
+              "network.report-key",
+              "string",
+              "Blank"
+            ],
+            [
+              "network.accept-reports",
+              "boolean",
+              "false"
+            ],
+            [
+              "network.report-interval-seconds",
+              "number",
+              "60"
+            ],
+            [
+              "network.report-ttl-seconds",
+              "number",
+              "180"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "milestones"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "milestones.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "milestones.broadcast",
+              "boolean",
+              "true"
+            ],
+            [
+              "milestones.playtime-hours",
+              "List",
+              "2 entries"
+            ],
+            [
+              "milestones.kills",
+              "List",
+              "1 entries"
+            ],
+            [
+              "milestones.blocks-mined",
+              "List",
+              "1 entries"
+            ],
+            [
+              "milestones.unique-players",
+              "List",
+              "2 entries"
+            ],
+            [
+              "milestones.peak-players",
+              "List",
+              "1 entries"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "commands"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "commands.aliases",
+              "List",
+              "1 entries"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to statfyr reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bash .github/scripts/test-changelog.sh"
+        },
+        {
+          "type": "paragraph",
+          "text": "Check the mod and plugin separately. Confirm a known player appears after a reconnect and that a private field stays hidden in public dashboard responses."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "src/test/java/in/potenfyr/statfyr/mod/ModServerTest.java"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "The release workflow calls the build workflow. A master push or version tag can reach publication. Check the plugin and mod artifacts separately and verify the website bundle against the intended server release."
+        },
+        {
+          "type": "source",
+          "text": "Build plugin and mods",
+          "path": ".github/workflows/build.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by workflow call · workflow dispatch · push · pull request (branches master)."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "build",
+              "No prerequisite job",
+              "Upload Fabric-Forge-NeoForge / Upload Sources / Upload failed test reports"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Release",
+          "path": ".github/workflows/release.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master / tags v*) · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "build",
+              "No prerequisite job",
+              "./.github/workflows/build.yml"
+            ],
+            [
+              "publish",
+              "build",
+              "Publish only the latest stable release and refresh changelog"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/statfyr/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/statfyr/releases"
+        }
+      ]
+    },
+    {
+      "slug": "walkthrough",
+      "title": "statfyr walkthrough",
+      "summary": "Open the server dashboard and compare players on the leaderboard. Both views use sample server data.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Server homepage"
+        },
+        {
+          "type": "paragraph",
+          "text": "Find a player on the homepage or open the server-wide rankings. The example dashboard shows sample player and season statistics."
+        },
+        {
+          "type": "image",
+          "src": "assets/preview.png",
+          "alt": "statfyr · Server homepage"
+        },
+        {
+          "type": "heading",
+          "text": "Leaderboard"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose a leaderboard metric and time period to compare the top players, then open a player profile for more detail."
+        },
+        {
+          "type": "image",
+          "src": "assets/detail.png",
+          "alt": "statfyr · Leaderboard"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}

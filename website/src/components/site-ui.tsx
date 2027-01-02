@@ -30,7 +30,7 @@ function NavLink({ n }: { n: NavItem }) {
 function Logo() {
   return (
     <Link to="/" className="btn-soft relative z-10 flex min-w-0 items-center gap-2 rounded-xl border border-hair/80 bg-ink px-3 py-2.5 hover:border-crimson/50">
-      {SITE.logo && <img alt="" src={SITE.logo} className="size-7 object-contain" />}
+      <img alt="" src={SITE.logo || "/server.svg"} className="size-7 object-contain" />
       <span className="max-w-[52vw] truncate font-mc text-xl font-bold leading-none tracking-tight text-crimson lg:max-w-44">{SITE.name}</span>
     </Link>
   );
